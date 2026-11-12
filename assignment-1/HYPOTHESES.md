@@ -1,5 +1,7 @@
 # Hypotheses log
 
+Українською: [HYPOTHESES.uk.md](HYPOTHESES.uk.md).
+
 Each block was written and committed before its experiments were run. The "Outcome" sections were
 added after the results (see the git history of this file).
 

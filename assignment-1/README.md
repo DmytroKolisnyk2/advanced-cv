@@ -1,5 +1,7 @@
 # AI401 Assignment 1: soil grain-size distribution from photos
 
+Українською: [README.uk.md](README.uk.md).
+
 Kaggle: [Predicting Soil Grain Size Distributions from Images](https://www.kaggle.com/competitions/soil-grain-size-from-photos).
 From smartphone photos of a soil sample, predict the cumulative percentage passing 11 sieves (0.002-200 mm).
 The same problem is solved with CNNs, with Vision Transformers and with self-supervised encoders, on one tiling
@@ -383,12 +385,13 @@ are kept out of git (492 MB). `scripts/predict.py` uses them. Every other run is
 | `scripts/run.py` | runs experiments from the config (`--family cnn|vit|ssl`, `--only a,b`) |
 | `scripts/baselines.py` | image-free baselines and shortcut controls |
 | `scripts/interpret.py` | Grad-CAM / attention rollout maps for the best model of each family |
+| `scripts/harmonise.py` | block 8: test-time harmonisation of the test photos and re-prediction |
 | `scripts/ensemble.py`, `report.py`, `submit.py` | OOF error correlation and ensembles; tables and figures; Kaggle submission |
 | `scripts/predict.py` | inference: photo(s) + pixels-per-mm -> valid curve |
 | `notebooks/assignment1.ipynb` | EDA, metric analysis and all result tables/figures (reads `results/` only) |
-| `HYPOTHESES.md` | hypotheses written before each block of experiments, outcomes after |
+| `HYPOTHESES.md`, `HYPOTHESES.uk.md` | hypotheses written before each block of experiments, outcomes after (original and Ukrainian translation) |
 | `results/` | per-experiment config, OOF, test predictions, metrics, compute (`results/exps/<name>/`), tables, figures |
-| `remote/` | RunPod helpers (`runpod_ctl.py`, `pod.sh`, `setup.sh`, `run_all.sh`) |
+| `remote/` | RunPod helpers (`runpod_ctl.py`, `pod.sh`, `setup.sh`, `run_all.sh`, `run_block8.sh`) |
 
 Reproduce (one GPU, about 2 GPU-hours):
 
