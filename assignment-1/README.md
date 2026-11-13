@@ -65,6 +65,10 @@ Main findings:
   it without labels: the radially averaged texture spectrum (in cycles per mm) of the Samsung photos is matched to
   the Motorola photos of the same 21 soils. It gives 4.8 px/mm against the table's 4.55, the same +5% bias that
   the method shows on a Motorola-vs-Motorola self-check (`results/calibration/samsung_ppm.png`).
+![grading curves](results/figures/eda_curves.png)
+
+![Samsung scale check](results/calibration/samsung_ppm.png)
+
 - **Domain shift.** The training photos are low resolution and recompressed. The test photos come from two
   phones never seen in training, at 3-4x the pixel density.
 - **Curves are bimodal.** 9 fine soils (D50 0.02-0.1 mm, 37-90% finer than 0.063 mm), 11 gravels (D50 2.5-6 mm, 52-77%
@@ -130,6 +134,15 @@ batch draws a physical sample uniformly, then a tile.
 | ResNet-18, 24 mm / 96 mm tiles | 41.9 / 43.1 | 48 mm is fine |
 | ResNet-18, 48 mm tile at 112 px | 42.5 | half the pixels, same result |
 | ResNet-50 / EfficientNet-B0 / ConvNeXt-T AdamW / ConvNeXt-T SGD | 41.4 / 42.8 / 44.6 / 39.5 | bigger does not help |
+
+Training curves (fold 0, smoothed training EMD) for the six best runs of each family:
+
+![training curves](results/figures/training_curves.png)
+
+The 2-soil batches (cnn, blue/orange) jump with the pair of soils in each batch. LoRA (ssl) reaches the lowest
+training EMD (about 10) but the worst CV of the SSL tuning runs (44.9): overfitting. DINOv3 FT stays near 30 on
+the training tiles and has the best CV (34.1). Validation is scored only once at the end (no early stopping, so
+the validation soils never steer training).
 
 **Which CNN inductive biases help.** Locality and translation equivariance followed by global average pooling
 produce an orderless texture descriptor: the prediction does not depend on where a grain lies. That is exactly
@@ -288,7 +301,9 @@ only the named information):
 
 The robustness columns re-tile the validation photos of every fold: "res" = the same photo at half or a quarter of
 the pixel density with the correct ppm (the reference with the same protocol: CNN 36.4, ViT 34.9, DINOv3 34.2, k-NN
-36.9). "ppm" = a mis-calibrated scale. Plot: `results/figures/scale_robustness.png`.
+36.9). "ppm" = a mis-calibrated scale.
+
+![scale robustness](results/figures/scale_robustness.png)
 
 - **Quality:** the three families are within 2 EMD of each other, well inside one fold-std. Self-supervised
   pretraining gives the best single model and the most stable frozen model.
