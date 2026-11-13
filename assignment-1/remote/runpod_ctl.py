@@ -1,17 +1,3 @@
-"""Minimal RunPod controller (GraphQL API) for creating, inspecting and stopping one pod.
-
-The API key is read from RUNPOD_API_KEY or from the repository-level .env file and is
-only ever sent in the Authorization header.
-
-    python remote/runpod_ctl.py balance
-    python remote/runpod_ctl.py create --gpu "NVIDIA GeForce RTX 4090"
-    python remote/runpod_ctl.py status
-    python remote/runpod_ctl.py ssh        # prints the ssh target of the running pod
-    python remote/runpod_ctl.py stop | terminate
-"""
-
-from __future__ import annotations
-
 import argparse
 import json
 import os
@@ -28,11 +14,10 @@ SSH_KEY = Path.home() / ".ssh" / "runpod_a_nlp"
 DEFAULT_IMAGE = "runpod/base:1.4.1-ubuntu2404"
 
 
-def api_key() -> str:
+def api_key():
     key = os.environ.get("RUNPOD_API_KEY")
     if not key:
-        env_file = REPO_ROOT / ".env"
-        for line in env_file.read_text().splitlines():
+        for line in (REPO_ROOT / ".env").read_text().splitlines():
             if line.startswith("RUNPOD_API_KEY="):
                 key = line.split("=", 1)[1].strip()
     if not key:
@@ -40,7 +25,7 @@ def api_key() -> str:
     return key
 
 
-def gql(query: str, variables: dict | None = None) -> dict:
+def gql(query, variables=None):
     resp = requests.post(
         API_URL,
         json={"query": query, "variables": variables or {}},
@@ -54,23 +39,26 @@ def gql(query: str, variables: dict | None = None) -> dict:
     return data["data"]
 
 
-def load_state() -> dict:
-    return json.loads(STATE_FILE.read_text()) if STATE_FILE.exists() else {}
+def load_state():
+    if not STATE_FILE.exists():
+        return {}
+    return json.loads(STATE_FILE.read_text())
 
 
-def save_state(state: dict) -> None:
+def save_state(state):
     STATE_FILE.write_text(json.dumps(state, indent=1))
 
 
-def cmd_balance(_: argparse.Namespace) -> None:
+def cmd_balance(_):
     me = gql("query { myself { clientBalance currentSpendPerHr pods { id name desiredStatus costPerHr } } }")["myself"]
     print(json.dumps(me, indent=1))
 
 
-def cmd_create(args: argparse.Namespace) -> None:
+def cmd_create(args):
     if load_state().get("pod_id"):
         sys.exit(f"A pod is already tracked in {STATE_FILE}; terminate it first")
     pub_key = SSH_KEY.with_suffix(".pub").read_text().strip()
+
     query = """
     mutation($input: PodFindAndDeployOnDemandInput) {
       podFindAndDeployOnDemand(input: $input) { id costPerHr machine { gpuDisplayName } }
@@ -93,12 +81,13 @@ def cmd_create(args: argparse.Namespace) -> None:
     }
     if args.cuda:
         pod_input["allowedCudaVersions"] = args.cuda
+
     pod = gql(query, {"input": pod_input})["podFindAndDeployOnDemand"]
     save_state({"pod_id": pod["id"], "created": time.time(), "cost_per_hr": pod["costPerHr"]})
     print(json.dumps(pod, indent=1))
 
 
-def pod_info(pod_id: str) -> dict:
+def pod_info(pod_id):
     query = """
     query($input: PodFilter) {
       pod(input: $input) {
@@ -110,7 +99,7 @@ def pod_info(pod_id: str) -> dict:
     return gql(query, {"input": {"podId": pod_id}})["pod"]
 
 
-def ssh_target(info: dict) -> tuple[str, int] | None:
+def ssh_target(info):
     runtime = info.get("runtime") or {}
     for port in runtime.get("ports") or []:
         if port["privatePort"] == 22 and port["isIpPublic"]:
@@ -118,7 +107,7 @@ def ssh_target(info: dict) -> tuple[str, int] | None:
     return None
 
 
-def cmd_status(_: argparse.Namespace) -> None:
+def cmd_status(_):
     state = load_state()
     if not state.get("pod_id"):
         sys.exit("no tracked pod")
@@ -129,7 +118,7 @@ def cmd_status(_: argparse.Namespace) -> None:
     print(json.dumps(info, indent=1))
 
 
-def cmd_ssh(args: argparse.Namespace) -> None:
+def cmd_ssh(args):
     state = load_state()
     deadline = time.time() + args.wait
     while True:
@@ -139,29 +128,33 @@ def cmd_ssh(args: argparse.Namespace) -> None:
         time.sleep(10)
     if not target:
         sys.exit("ssh port not ready")
+
     ip, port = target
     state["ssh"] = {"ip": ip, "port": port}
     save_state(state)
     print(f"root@{ip} -p {port} -i {SSH_KEY}")
 
 
-def cmd_stop(_: argparse.Namespace) -> None:
+def cmd_stop(_):
     state = load_state()
-    print(gql("mutation($input: PodStopInput!) { podStop(input: $input) { id desiredStatus } }",
-              {"input": {"podId": state["pod_id"]}}))
+    query = "mutation($input: PodStopInput!) { podStop(input: $input) { id desiredStatus } }"
+    print(gql(query, {"input": {"podId": state["pod_id"]}}))
 
 
-def cmd_terminate(_: argparse.Namespace) -> None:
+def cmd_terminate(_):
     state = load_state()
-    gql("mutation($input: PodTerminateInput!) { podTerminate(input: $input) }", {"input": {"podId": state["pod_id"]}})
+    query = "mutation($input: PodTerminateInput!) { podTerminate(input: $input) }"
+    gql(query, {"input": {"podId": state["pod_id"]}})
     STATE_FILE.unlink()
     print(f"terminated {state['pod_id']}")
 
 
-def main() -> None:
+def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
+
     sub.add_parser("balance").set_defaults(func=cmd_balance)
+
     create = sub.add_parser("create")
     create.add_argument("--gpu", default="NVIDIA GeForce RTX 4090")
     create.add_argument("--cloud", default="COMMUNITY", choices=["COMMUNITY", "SECURE"])
@@ -171,12 +164,16 @@ def main() -> None:
     create.add_argument("--volume", type=int, default=80)
     create.add_argument("--cuda", nargs="*", default=["12.6", "12.7", "12.8", "12.9", "13.0"])
     create.set_defaults(func=cmd_create)
+
     sub.add_parser("status").set_defaults(func=cmd_status)
+
     ssh = sub.add_parser("ssh")
     ssh.add_argument("--wait", type=int, default=300)
     ssh.set_defaults(func=cmd_ssh)
+
     sub.add_parser("stop").set_defaults(func=cmd_stop)
     sub.add_parser("terminate").set_defaults(func=cmd_terminate)
+
     args = parser.parse_args()
     args.func(args)
 

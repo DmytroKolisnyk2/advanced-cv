@@ -1,13 +1,8 @@
-"""Competition files -> photo table (sample, camera, ppm), labels, group-aware folds and tile caches."""
-
-from __future__ import annotations
-
 import json
 import os
 import re
 import zlib
 from multiprocessing import Pool
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -20,85 +15,111 @@ from .tiles import tile_photo
 IMG_EXT = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".webp"}
 
 
-def _norm_col(c: str) -> str:
+def _norm_col(c):
     try:
         return f"{float(c):g}"
     except ValueError:
         return c.strip()
 
 
-def load_labels(data_dir: Path) -> pd.DataFrame:
-    """Training curves, one row per sample, columns sample_id + COLS (percent passing)."""
-    files = sorted(p for p in data_dir.rglob("*.csv") if "label" in p.name.lower() or p.name.lower() == "train.csv")
-    df = pd.read_csv(files[0])
+def load_labels(data_dir):
+    files = []
+    for path in data_dir.rglob("*.csv"):
+        name = path.name.lower()
+        if "label" in name or name == "train.csv":
+            files.append(path)
+
+    df = pd.read_csv(sorted(files)[0])
     df.columns = [_norm_col(c) for c in df.columns]
     df = df.rename(columns={df.columns[0]: "sample_id"})
     df["sample_id"] = df["sample_id"].astype(str).str.strip()
     return df[["sample_id"] + COLS].reset_index(drop=True)
 
 
-def load_test_ids(data_dir: Path) -> list[str]:
+def load_test_ids(data_dir):
     for name in ("test.csv", "sample_submission.csv"):
-        hits = list(data_dir.rglob(name))
-        if hits:
-            return pd.read_csv(hits[0]).iloc[:, 0].astype(str).str.strip().tolist()
+        found = list(data_dir.rglob(name))
+        if found:
+            ids = pd.read_csv(found[0]).iloc[:, 0]
+            return ids.astype(str).str.strip().tolist()
     raise FileNotFoundError("test.csv / sample_submission.csv")
 
 
-def load_ppm(data_dir: Path) -> pd.DataFrame:
+def load_ppm(data_dir):
     df = pd.read_csv(next(data_dir.rglob("ppm*.csv")))
     df.columns = [c.strip() for c in df.columns]
     return df
 
 
-def _camera_col(ppm: pd.DataFrame) -> str:
+def _camera_col(ppm):
     return next(c for c in ppm.columns if not pd.api.types.is_numeric_dtype(ppm[c]))
 
 
-def _ppm_col(ppm: pd.DataFrame) -> str:
-    num = [c for c in ppm.columns if pd.api.types.is_numeric_dtype(ppm[c])]
-    return next((c for c in num if re.search(r"ppm|px.*mm|pixel", c, re.I)), num[0])
+def _ppm_col(ppm):
+    numeric = [c for c in ppm.columns if pd.api.types.is_numeric_dtype(ppm[c])]
+    for c in numeric:
+        if re.search(r"ppm|px.*mm|pixel", c, re.I):
+            return c
+    return numeric[0]
 
 
-def _key(s: str) -> str:
-    s = s.lower().replace("ü", "ue").replace("ö", "oe").replace("ä", "ae").replace("ß", "ss")
+def _key(s):
+    s = s.lower()
+    for umlaut, plain in (("ü", "ue"), ("ö", "oe"), ("ä", "ae"), ("ß", "ss")):
+        s = s.replace(umlaut, plain)
     return re.sub(r"[^a-z0-9]", "", s)
 
 
-def _strip_photo_suffix(stem: str) -> str:
-    """'iPhone14_HPC_Audorfring (3)' -> 'iPhone14_HPC_Audorfring', 'Motorola_Edge_F827_01' -> 'Motorola_Edge_F827'."""
+def _strip_photo_suffix(stem):
     return re.sub(r"(\s*\(\d+\)|_\d{1,2})$", "", stem)
 
 
-def index_photos(data_dir: Path, extra_ppm: dict[str, float] | None = None) -> pd.DataFrame:
-    """Every photo with its split, sample_id, camera and pixels-per-mm.
+def index_photos(data_dir, extra_ppm=None):
+    labels = load_labels(data_dir)
+    test_ids = load_test_ids(data_dir)
+    ppm = load_ppm(data_dir)
 
-    ppm.csv gives ppm at the camera's native resolution (width x height); photos stored at a lower resolution
-    (e.g. 1600 px instead of 4000) get ppm scaled by the size ratio. Cameras missing from ppm.csv take their
-    value from `extra_ppm` (pixels per mm at the stored resolution)."""
-    labels, test_ids, ppm = load_labels(data_dir), load_test_ids(data_dir), load_ppm(data_dir)
     cam_col = _camera_col(ppm)
-    ref = {_key(r[cam_col]): r for _, r in ppm.iterrows()}
-    extra = {_key(k): v for k, v in (extra_ppm or {}).items()}
-    cams = sorted(set(ref) | set(extra), key=len, reverse=True)
-    ids = {**{_key(s): (s, "train") for s in labels.sample_id}, **{_key(s): (s, "test") for s in test_ids}}
+    known = {_key(row[cam_col]): row for _, row in ppm.iterrows()}
+    extra = {_key(name): value for name, value in (extra_ppm or {}).items()}
+    cameras = sorted(set(known) | set(extra), key=len, reverse=True)
+
+    sample_ids = {}
+    for s in labels.sample_id:
+        sample_ids[_key(s)] = (s, "train")
+    for s in test_ids:
+        sample_ids[_key(s)] = (s, "test")
+
     rows = []
-    for p in sorted(data_dir.rglob("*")):
-        if p.suffix.lower() not in IMG_EXT:
+    for path in sorted(data_dir.rglob("*")):
+        if path.suffix.lower() not in IMG_EXT:
             continue
-        key = _key(_strip_photo_suffix(p.stem))
-        cam = next((c for c in cams if key.startswith(c)), None)
-        rest = key[len(cam):] if cam else key
-        sid, split = ids.get(rest, (None, None))
-        with Image.open(p) as im:
-            w, h = im.size
-        if cam in ref:
-            r = ref[cam]
-            ppm_v = float(r["ppm"]) * max(w, h) / max(float(r["width"]), float(r["height"]))
+
+        key = _key(_strip_photo_suffix(path.stem))
+        camera = next((c for c in cameras if key.startswith(c)), None)
+        rest = key[len(camera):] if camera else key
+        sample_id, split = sample_ids.get(rest, (None, None))
+
+        with Image.open(path) as im:
+            width, height = im.size
+        if camera in known:
+            row = known[camera]
+            native_side = max(float(row["width"]), float(row["height"]))
+            photo_ppm = float(row["ppm"]) * max(width, height) / native_side
         else:
-            ppm_v = extra.get(cam, np.nan)
-        rows.append({"photo": p.stem, "path": str(p), "sample_id": sid, "split": split, "camera": cam,
-                     "width": w, "height": h, "ppm": ppm_v})
+            photo_ppm = extra.get(camera, np.nan)
+
+        rows.append({
+            "photo": path.stem,
+            "path": str(path),
+            "sample_id": sample_id,
+            "split": split,
+            "camera": camera,
+            "width": width,
+            "height": height,
+            "ppm": photo_ppm,
+        })
+
     df = pd.DataFrame(rows)
     bad = df[df.sample_id.isna() | df.camera.isna() | df.ppm.isna()]
     if len(bad):
@@ -106,9 +127,7 @@ def index_photos(data_dir: Path, extra_ppm: dict[str, float] | None = None) -> p
     return df.drop(bad.index).reset_index(drop=True)
 
 
-def make_folds(labels: pd.DataFrame, k: int, seed: int = 0) -> pd.DataFrame:
-    """Group-aware folds over physical samples, stratified by D50: sort by D50, deal each block of k
-    consecutive samples to the k folds in random order (every fold gets fine and coarse soils)."""
+def make_folds(labels, k, seed=0):
     d50 = d_value(labels[COLS].to_numpy(), 50)
     order = np.argsort(d50, kind="stable")
     rng = np.random.default_rng(seed)
@@ -119,32 +138,45 @@ def make_folds(labels: pd.DataFrame, k: int, seed: int = 0) -> pd.DataFrame:
     return pd.DataFrame({"sample_id": labels.sample_id, "fold": fold, "log10_d50": d50})
 
 
-def build_cache(photos: pd.DataFrame, out: Path, tile_mm: float, out_px: int, overlap: float, roi: float,
-                max_tiles: int | None, ppm_error: float = 1.0, resolution: float = 1.0) -> None:
-    """Tile every photo once; tiles.npy (uint8 [N,px,px,3]) + tiles.csv (photo, sample_id, split)."""
+def build_cache(photos, out, tile_mm, out_px, overlap, roi, max_tiles, ppm_error=1.0, resolution=1.0):
     out.mkdir(parents=True, exist_ok=True)
     if (out / "tiles.csv").exists():
         return
-    jobs = [(r.path, r.ppm, tile_mm, out_px, overlap, roi, max_tiles, ppm_error, resolution,
-             zlib.crc32(r.photo.encode())) for r in photos.itertuples()]
-    with Pool(min(8, os.cpu_count() or 1)) as pool:
+
+    jobs = []
+    for r in photos.itertuples():
+        seed = zlib.crc32(r.photo.encode())
+        jobs.append((r.path, r.ppm, tile_mm, out_px, overlap, roi, max_tiles, ppm_error, resolution, seed))
+
+    workers = min(8, os.cpu_count() or 1)
+    with Pool(workers) as pool:
         chunks = list(tqdm(pool.imap(_tile_job, jobs), total=len(jobs), desc=out.name))
+
     rows = []
-    for r, t in zip(photos.itertuples(), chunks):
-        rows += [{"photo": r.photo, "sample_id": r.sample_id, "split": r.split, "camera": r.camera}] * len(t)
+    for r, tiles in zip(photos.itertuples(), chunks):
+        info = {"photo": r.photo, "sample_id": r.sample_id, "split": r.split, "camera": r.camera}
+        rows += [info] * len(tiles)
+
     np.save(out / "tiles.npy", np.concatenate(chunks))
     pd.DataFrame(rows).to_csv(out / "tiles.csv", index=False)
-    (out / "meta.json").write_text(json.dumps({"tile_mm": tile_mm, "out_px": out_px, "overlap": overlap,
-                                               "roi": roi, "max_tiles": max_tiles, "ppm_error": ppm_error,
-                                               "resolution": resolution}))
+    meta = {
+        "tile_mm": tile_mm,
+        "out_px": out_px,
+        "overlap": overlap,
+        "roi": roi,
+        "max_tiles": max_tiles,
+        "ppm_error": ppm_error,
+        "resolution": resolution,
+    }
+    (out / "meta.json").write_text(json.dumps(meta))
 
 
-def _tile_job(args) -> np.ndarray:
-    *a, seed = args
-    return tile_photo(*a, seed=seed)
+def _tile_job(args):
+    *params, seed = args
+    return tile_photo(*params, seed=seed)
 
 
-def cache_name(tile_mm: float, ppm_error: float = 1.0, resolution: float = 1.0) -> str:
+def cache_name(tile_mm, ppm_error=1.0, resolution=1.0):
     name = f"tiles_{tile_mm:g}mm"
     if ppm_error != 1.0:
         name += f"_ppmerr{ppm_error:g}"
