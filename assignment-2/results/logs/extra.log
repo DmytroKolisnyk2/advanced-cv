@@ -1,0 +1,216 @@
+Using CPython 3.12.3 interpreter at: /usr/local/bin/python
+Creating virtual environment at: /root/venv
+   Building alseg @ file:///workspace/a2
+Downloading pillow (6.8MiB)
+Downloading pygments (1.2MiB)
+Downloading nvidia-nvjitlink-cu12 (37.9MiB)
+Downloading sympy (6.0MiB)
+Downloading kiwisolver (1.4MiB)
+Downloading transformers (12.9MiB)
+Downloading scikit-learn (8.7MiB)
+Downloading tokenizers (3.2MiB)
+Downloading nvidia-cusparselt-cu12 (273.9MiB)
+Downloading pydantic-core (2.2MiB)
+Downloading hf-xet (4.1MiB)
+Downloading numpy (15.0MiB)
+Downloading nvidia-cusparse-cu12 (206.5MiB)
+Downloading nvidia-cublas-cu12 (374.9MiB)
+Downloading matplotlib (9.4MiB)
+Downloading nvidia-curand-cu12 (53.7MiB)
+Downloading nvidia-cusolver-cu12 (150.9MiB)
+Downloading triton (236.5MiB)
+Downloading nvidia-cuda-cupti-cu12 (8.5MiB)
+Downloading nvidia-cuda-nvrtc-cu12 (22.6MiB)
+Downloading cuda-bindings (5.8MiB)
+Downloading fonttools (5.2MiB)
+Downloading nvidia-cufile-cu12 (1.1MiB)
+Downloading scipy (33.7MiB)
+Downloading networkx (2.0MiB)
+Downloading nvidia-cudnn-cu12 (674.0MiB)
+Downloading timm (2.7MiB)
+Downloading nvidia-cufft-cu12 (190.9MiB)
+Downloading pandas (11.5MiB)
+Downloading nvidia-nvshmem-cu12 (132.7MiB)
+Downloading nvidia-nccl-cu12 (276.3MiB)
+Downloading torch (828.9MiB)
+Downloading torchvision (6.9MiB)
+ Downloaded nvidia-cufile-cu12
+ Downloaded pygments
+ Downloaded kiwisolver
+ Downloaded torchvision
+ Downloaded networkx
+ Downloaded pydantic-core
+ Downloaded timm
+ Downloaded tokenizers
+ Downloaded hf-xet
+ Downloaded fonttools
+ Downloaded cuda-bindings
+ Downloaded sympy
+ Downloaded pillow
+ Downloaded nvidia-cuda-cupti-cu12
+ Downloaded scikit-learn
+ Downloaded matplotlib
+ Downloaded transformers
+ Downloaded pandas
+      Built alseg @ file:///workspace/a2
+ Downloaded numpy
+ Downloaded nvidia-cuda-nvrtc-cu12
+ Downloaded scipy
+ Downloaded nvidia-nvjitlink-cu12
+ Downloaded nvidia-curand-cu12
+ Downloaded nvidia-nvshmem-cu12
+ Downloaded nvidia-cusolver-cu12
+ Downloaded nvidia-cufft-cu12
+ Downloaded nvidia-cusparse-cu12
+ Downloaded triton
+ Downloaded nvidia-cusparselt-cu12
+ Downloaded nvidia-nccl-cu12
+ Downloaded nvidia-cublas-cu12
+ Downloaded nvidia-cudnn-cu12
+ Downloaded torch
+Prepared 105 packages in 11.84s
+Installed 105 packages in 1.48s
+ + alseg==0.1.0 (from file:///workspace/a2)
+ + annotated-doc==0.0.7
+ + annotated-types==0.8.0
+ + anyio==4.16.0
+ + attrs==26.1.0
+ + bleach==6.4.0
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + click==8.5.1
+ + cloudpickle==3.1.3
+ + contourpy==1.4.0
+ + cuda-bindings==12.9.11
+ + cuda-pathfinder==1.9.1
+ + cuda-toolkit==12.6.3
+ + cycler==0.12.1
+ + fastjsonschema==2.22.3
+ + filelock==4.3.0
+ + fonttools==4.68.0
+ + fsspec==2026.9.0
+ + h11==0.16.0
+ + hf-xet==1.8.0
+ + httpcore2==2.16.2
+ + httpx2==2.16.2
+ + huggingface-hub==2.4.0
+ + idna==3.20
+ + iniconfig==2.3.1
+ + jinja2==3.1.6
+ + joblib==1.6.0
+ + jsonschema==4.26.0
+ + jsonschema-specifications==2025.9.1
+ + jupyter-core==5.9.1
+ + jupytext==1.19.7
+ + kaggle==2.2.5
+ + kagglesdk==0.1.38
+ + kiwisolver==1.5.1
+ + markdown-it-py==4.3.0
+ + markupsafe==3.0.4
+ + matplotlib==3.11.2
+ + mdit-py-plugins==0.7.0
+ + mdurl==0.1.2
+ + mpmath==1.3.0
+ + narwhals==2.29.0
+ + nbformat==5.11.1
+ + networkx==3.7
+ + numpy==2.5.5
+ + nvidia-cublas-cu12==12.6.4.1
+ + nvidia-cuda-cupti-cu12==12.6.80
+ + nvidia-cuda-nvrtc-cu12==12.6.85
+ + nvidia-cuda-runtime-cu12==12.6.77
+ + nvidia-cudnn-cu12==9.10.2.21
+ + nvidia-cufft-cu12==11.3.0.4
+ + nvidia-cufile-cu12==1.11.1.6
+ + nvidia-curand-cu12==10.3.7.77
+ + nvidia-cusolver-cu12==11.7.1.2
+ + nvidia-cusparse-cu12==12.5.4.2
+ + nvidia-cusparselt-cu12==0.7.1
+ + nvidia-nccl-cu12==2.29.3
+ + nvidia-nvjitlink-cu12==12.9.86
+ + nvidia-nvshmem-cu12==3.4.5
+ + nvidia-nvtx-cu12==12.6.77
+ + packaging==26.3
+ + pandas==3.1.1
+ + pillow==13.0.0
+ + platformdirs==4.14.8
+ + pluggy==1.7.0
+ + protobuf==7.36.2
+ + pydantic==2.14.4
+ + pydantic-core==2.50.5
+ + pygments==2.21.0
+ + pyparsing==3.3.3
+ + pytest==9.2.0
+ + python-dateutil==4.0.0
+ + python-dotenv==1.2.4
+ + python-slugify==9.2.0
+ + pyyaml==6.0.4
+ + referencing==0.37.0
+ + regex==2026.11.19
+ + requests==2.34.2
+ + rich==15.0.0
+ + rpds-py==2026.9.1
+ + safetensors==0.8.0
+ + scikit-learn==1.9.1
+ + scipy==1.18.1
+ + setuptools==84.2.1
+ + shellingham==1.5.4
+ + six==1.17.0
+ + sympy==1.14.0
+ + tabulate==0.10.0
+ + text-unidecode==1.3
+ + threadpoolctl==3.8.0
+ + timm==1.0.31
+ + tokenizers==0.23.3
+ + torch==2.14.1+cu126
+ + torchvision==0.29.1+cu126
+ + tqdm==4.70.1
+ + traitlets==5.16.1
+ + transformers==5.24.0
+ + triton==3.8.0
+ + truststore==0.10.5
+ + typer==0.29.2
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.5
+ + tzdata==2026.6
+ + urllib3==2.8.0
+ + webencodings==0.6.1
+name, driver_version, memory.total [MiB]
+NVIDIA A40, 595.112.07, 46068 MiB
+2.14.1+cu126 12.6 NVIDIA A40 1.0.31
+Dataset URL: https://www.kaggle.com/datasets/gopalbhattrai/pascal-voc-2012-dataset
+License(s): unknown
+Downloading pascal-voc-2012-dataset.zip to data/raw
+  0%|          | 0.00/3.52G [00:00<?, ?B/s]  0%|          | 8.00M/3.52G [00:00<00:47, 79.0MB/s]  0%|          | 16.0M/3.52G [00:00<01:38, 38.2MB/s]  1%|          | 23.0M/3.52G [00:00<01:29, 41.8MB/s]  1%|          | 33.0M/3.52G [00:00<01:12, 51.9MB/s]  1%|          | 39.0M/3.52G [00:00<01:08, 54.3MB/s]  1%|▏         | 51.0M/3.52G [00:00<00:51, 72.5MB/s]  2%|▏         | 59.0M/3.52G [00:01<00:50, 73.6MB/s]  2%|▏         | 67.0M/3.52G [00:01<00:51, 72.7MB/s]  2%|▏         | 79.0M/3.52G [00:01<00:43, 84.6MB/s]  2%|▏         | 88.0M/3.52G [00:01<00:48, 75.8MB/s]  3%|▎         | 96.0M/3.52G [00:01<00:59, 62.0MB/s]  3%|▎         | 107M/3.52G [00:01<00:49, 73.5MB/s]   3%|▎         | 115M/3.52G [00:01<00:51, 70.5MB/s]  4%|▎         | 127M/3.52G [00:01<00:45, 79.6MB/s]  4%|▍         | 141M/3.52G [00:02<00:38, 95.3MB/s]  4%|▍         | 154M/3.52G [00:02<00:34, 104MB/s]   5%|▍         | 165M/3.52G [00:02<00:35, 101MB/s]  5%|▍         | 179M/3.52G [00:02<00:31, 113MB/s]  5%|▌         | 195M/3.52G [00:02<00:28, 125MB/s]  6%|▌         | 209M/3.52G [00:02<00:27, 128MB/s]  6%|▌         | 222M/3.52G [00:02<00:30, 117MB/s]  7%|▋         | 236M/3.52G [00:02<00:28, 125MB/s]  7%|▋         | 249M/3.52G [00:02<00:27, 128MB/s]  7%|▋         | 262M/3.52G [00:03<00:32, 108MB/s]  8%|▊         | 277M/3.52G [00:03<00:31, 111MB/s]  8%|▊         | 292M/3.52G [00:03<00:28, 120MB/s]  9%|▊         | 309M/3.52G [00:03<00:25, 134MB/s]  9%|▉         | 323M/3.52G [00:03<00:33, 104MB/s]  9%|▉         | 335M/3.52G [00:03<00:36, 93.2MB/s] 10%|▉         | 352M/3.52G [00:03<00:30, 111MB/s]  10%|█         | 366M/3.52G [00:04<00:28, 118MB/s] 11%|█         | 384M/3.52G [00:04<00:25, 133MB/s] 11%|█         | 398M/3.52G [00:04<00:24, 135MB/s] 11%|█▏        | 412M/3.52G [00:04<00:25, 129MB/s] 12%|█▏        | 425M/3.52G [00:04<00:31, 105MB/s] 12%|█▏        | 436M/3.52G [00:04<00:32, 101MB/s] 12%|█▏        | 447M/3.52G [00:04<00:43, 75.8MB/s] 13%|█▎        | 457M/3.52G [00:05<00:40, 81.0MB/s] 13%|█▎        | 469M/3.52G [00:05<00:36, 89.4MB/s] 13%|█▎        | 480M/3.52G [00:05<00:34, 94.5MB/s] 14%|█▎        | 490M/3.52G [00:05<00:38, 85.1MB/s] 14%|█▍        | 504M/3.52G [00:05<00:32, 99.2MB/s] 14%|█▍        | 515M/3.52G [00:05<00:34, 94.3MB/s] 15%|█▍        | 525M/3.52G [00:05<00:42, 76.9MB/s] 15%|█▍        | 537M/3.52G [00:06<00:37, 86.6MB/s] 15%|█▌        | 550M/3.52G [00:06<00:33, 96.2MB/s] 16%|█▌        | 560M/3.52G [00:06<00:41, 76.9MB/s] 16%|█▌        | 573M/3.52G [00:06<00:41, 76.4MB/s] 16%|█▋        | 587M/3.52G [00:06<00:34, 90.6MB/s] 17%|█▋        | 598M/3.52G [00:06<00:33, 95.4MB/s] 17%|█▋        | 608M/3.52G [00:06<00:32, 96.8MB/s] 17%|█▋        | 621M/3.52G [00:06<00:29, 106MB/s]  18%|█▊        | 636M/3.52G [00:07<00:26, 120MB/s] 18%|█▊        | 649M/3.52G [00:07<00:25, 123MB/s] 18%|█▊        | 662M/3.52G [00:07<00:24, 125MB/s] 19%|█▉        | 679M/3.52G [00:07<00:22, 138MB/s] 19%|█▉        | 693M/3.52G [00:07<00:25, 120MB/s] 20%|█▉        | 706M/3.52G [00:07<00:26, 115MB/s] 20%|█▉        | 721M/3.52G [00:07<00:27, 109MB/s] 20%|██        | 732M/3.52G [00:07<00:28, 107MB/s] 21%|██        | 746M/3.52G [00:08<00:25, 117MB/s] 21%|██        | 758M/3.52G [00:08<00:27, 110MB/s] 21%|██▏       | 772M/3.52G [00:08<00:24, 119MB/s] 22%|██▏       | 787M/3.52G [00:08<00:23, 128MB/s] 22%|██▏       | 800M/3.52G [00:08<00:27, 107MB/s] 23%|██▎       | 814M/3.52G [00:08<00:25, 117MB/s] 23%|██▎       | 826M/3.52G [00:08<00:26, 110MB/s] 23%|██▎       | 838M/3.52G [00:08<00:25, 113MB/s] 24%|██▎       | 850M/3.52G [00:08<00:25, 114MB/s] 24%|██▍       | 862M/3.52G [00:09<00:31, 91.4MB/s] 24%|██▍       | 872M/3.52G [00:09<00:32, 89.5MB/s] 25%|██▍       | 887M/3.52G [00:09<00:27, 105MB/s]  25%|██▌       | 905M/3.52G [00:09<00:22, 125MB/s] 26%|██▌       | 921M/3.52G [00:09<00:20, 135MB/s] 26%|██▌       | 938M/3.52G [00:09<00:19, 143MB/s] 26%|██▋       | 953M/3.52G [00:09<00:19, 144MB/s] 27%|██▋       | 968M/3.52G [00:10<00:24, 112MB/s] 27%|██▋       | 981M/3.52G [00:10<00:23, 117MB/s] 28%|██▊       | 994M/3.52G [00:10<00:23, 116MB/s] 28%|██▊       | 0.99G/3.52G [00:10<00:21, 129MB/s] 28%|██▊       | 1.00G/3.52G [00:10<00:23, 117MB/s] 29%|██▉       | 1.01G/3.52G [00:10<00:21, 124MB/s] 29%|██▉       | 1.03G/3.52G [00:10<00:19, 138MB/s] 30%|██▉       | 1.05G/3.52G [00:10<00:19, 136MB/s] 30%|███       | 1.06G/3.52G [00:10<00:20, 130MB/s] 31%|███       | 1.07G/3.52G [00:11<00:21, 124MB/s] 31%|███       | 1.09G/3.52G [00:11<00:20, 129MB/s] 31%|███▏      | 1.10G/3.52G [00:11<00:18, 138MB/s] 32%|███▏      | 1.12G/3.52G [00:11<00:17, 145MB/s] 32%|███▏      | 1.14G/3.52G [00:11<00:16, 154MB/s] 33%|███▎      | 1.15G/3.52G [00:11<00:15, 163MB/s] 33%|███▎      | 1.17G/3.52G [00:11<00:16, 154MB/s] 34%|███▎      | 1.18G/3.52G [00:12<00:28, 89.5MB/s] 34%|███▍      | 1.20G/3.52G [00:12<00:24, 103MB/s]  34%|███▍      | 1.21G/3.52G [00:12<00:29, 85.0MB/s] 35%|███▍      | 1.23G/3.52G [00:12<00:26, 94.6MB/s] 35%|███▌      | 1.24G/3.52G [00:12<00:25, 97.9MB/s] 35%|███▌      | 1.25G/3.52G [00:12<00:29, 82.4MB/s] 36%|███▌      | 1.26G/3.52G [00:12<00:24, 98.8MB/s] 36%|███▋      | 1.28G/3.52G [00:13<00:23, 103MB/s]  37%|███▋      | 1.29G/3.52G [00:13<00:22, 107MB/s] 37%|███▋      | 1.30G/3.52G [00:13<00:21, 108MB/s] 37%|███▋      | 1.31G/3.52G [00:13<00:20, 118MB/s] 38%|███▊      | 1.33G/3.52G [00:13<00:17, 135MB/s] 38%|███▊      | 1.35G/3.52G [00:13<00:16, 143MB/s] 39%|███▊      | 1.36G/3.52G [00:13<00:16, 142MB/s] 39%|███▉      | 1.38G/3.52G [00:13<00:16, 143MB/s] 39%|███▉      | 1.39G/3.52G [00:14<00:17, 130MB/s] 40%|███▉      | 1.40G/3.52G [00:14<00:17, 133MB/s] 40%|████      | 1.42G/3.52G [00:14<00:17, 128MB/s] 41%|████      | 1.43G/3.52G [00:14<00:18, 124MB/s] 41%|████      | 1.44G/3.52G [00:14<00:16, 131MB/s] 41%|████▏     | 1.46G/3.52G [00:14<00:16, 135MB/s] 42%|████▏     | 1.47G/3.52G [00:14<00:15, 139MB/s] 42%|████▏     | 1.49G/3.52G [00:14<00:16, 135MB/s] 43%|████▎     | 1.50G/3.52G [00:14<00:17, 125MB/s] 43%|████▎     | 1.51G/3.52G [00:15<00:18, 119MB/s] 43%|████▎     | 1.53G/3.52G [00:15<00:16, 128MB/s] 44%|████▍     | 1.54G/3.52G [00:15<00:17, 124MB/s] 44%|████▍     | 1.55G/3.52G [00:15<00:18, 117MB/s] 45%|████▍     | 1.57G/3.52G [00:15<00:17, 123MB/s] 45%|████▍     | 1.58G/3.52G [00:15<00:15, 132MB/s] 45%|████▌     | 1.59G/3.52G [00:15<00:17, 121MB/s] 46%|████▌     | 1.61G/3.52G [00:15<00:16, 126MB/s] 46%|████▌     | 1.62G/3.52G [00:15<00:15, 134MB/s] 47%|████▋     | 1.64G/3.52G [00:16<00:14, 138MB/s] 47%|████▋     | 1.65G/3.52G [00:16<00:14, 134MB/s] 47%|████▋     | 1.67G/3.52G [00:16<00:14, 135MB/s] 48%|████▊     | 1.68G/3.52G [00:16<00:13, 150MB/s] 48%|████▊     | 1.70G/3.52G [00:16<00:12, 163MB/s] 49%|████▉     | 1.72G/3.52G [00:16<00:21, 90.2MB/s] 49%|████▉     | 1.73G/3.52G [00:16<00:18, 104MB/s]  50%|████▉     | 1.75G/3.52G [00:17<00:16, 115MB/s] 50%|█████     | 1.76G/3.52G [00:17<00:15, 121MB/s] 50%|█████     | 1.78G/3.52G [00:17<00:14, 130MB/s] 51%|█████     | 1.79G/3.52G [00:17<00:15, 118MB/s] 51%|█████     | 1.80G/3.52G [00:17<00:14, 124MB/s] 52%|█████▏    | 1.82G/3.52G [00:17<00:14, 124MB/s] 52%|█████▏    | 1.83G/3.52G [00:17<00:15, 118MB/s] 52%|█████▏    | 1.85G/3.52G [00:17<00:13, 132MB/s] 53%|█████▎    | 1.86G/3.52G [00:18<00:13, 134MB/s] 53%|█████▎    | 1.88G/3.52G [00:18<00:13, 131MB/s] 54%|█████▎    | 1.89G/3.52G [00:18<00:12, 135MB/s] 54%|█████▍    | 1.90G/3.52G [00:18<00:12, 143MB/s] 54%|█████▍    | 1.92G/3.52G [00:18<00:12, 140MB/s] 55%|█████▍    | 1.93G/3.52G [00:18<00:15, 113MB/s] 55%|█████▌    | 1.94G/3.52G [00:18<00:15, 113MB/s] 56%|█████▌    | 1.96G/3.52G [00:18<00:12, 129MB/s] 56%|█████▌    | 1.97G/3.52G [00:18<00:13, 128MB/s] 56%|█████▋    | 1.99G/3.52G [00:19<00:12, 132MB/s] 57%|█████▋    | 2.00G/3.52G [00:19<00:12, 131MB/s] 57%|█████▋    | 2.01G/3.52G [00:19<00:12, 134MB/s] 58%|█████▊    | 2.03G/3.52G [00:19<00:19, 81.2MB/s] 58%|█████▊    | 2.04G/3.52G [00:19<00:17, 89.5MB/s] 58%|█████▊    | 2.06G/3.52G [00:19<00:14, 107MB/s]  59%|█████▉    | 2.07G/3.52G [00:19<00:12, 123MB/s] 59%|█████▉    | 2.09G/3.52G [00:20<00:14, 110MB/s] 60%|█████▉    | 2.10G/3.52G [00:20<00:12, 118MB/s] 60%|██████    | 2.11G/3.52G [00:20<00:14, 103MB/s] 60%|██████    | 2.13G/3.52G [00:20<00:13, 114MB/s] 61%|██████    | 2.14G/3.52G [00:20<00:13, 111MB/s] 61%|██████    | 2.16G/3.52G [00:20<00:11, 124MB/s] 62%|██████▏   | 2.17G/3.52G [00:20<00:11, 129MB/s] 62%|██████▏   | 2.18G/3.52G [00:20<00:11, 122MB/s] 62%|██████▏   | 2.19G/3.52G [00:21<00:11, 123MB/s] 63%|██████▎   | 2.21G/3.52G [00:21<00:11, 119MB/s] 63%|██████▎   | 2.22G/3.52G [00:21<00:11, 122MB/s] 63%|██████▎   | 2.23G/3.52G [00:21<00:11, 125MB/s] 64%|██████▍   | 2.25G/3.52G [00:21<00:09, 137MB/s] 64%|██████▍   | 2.26G/3.52G [00:21<00:11, 122MB/s] 65%|██████▍   | 2.28G/3.52G [00:21<00:09, 134MB/s] 65%|██████▌   | 2.29G/3.52G [00:21<00:09, 133MB/s] 66%|██████▌   | 2.31G/3.52G [00:22<00:18, 71.8MB/s] 66%|██████▌   | 2.32G/3.52G [00:22<00:14, 89.7MB/s] 66%|██████▋   | 2.34G/3.52G [00:22<00:12, 105MB/s]  67%|██████▋   | 2.35G/3.52G [00:22<00:15, 81.2MB/s] 67%|██████▋   | 2.37G/3.52G [00:22<00:13, 92.8MB/s] 68%|██████▊   | 2.38G/3.52G [00:22<00:11, 110MB/s]  68%|██████▊   | 2.40G/3.52G [00:23<00:10, 113MB/s] 68%|██████▊   | 2.41G/3.52G [00:23<00:10, 109MB/s] 69%|██████▉   | 2.42G/3.52G [00:23<00:10, 117MB/s] 69%|██████▉   | 2.44G/3.52G [00:23<00:09, 120MB/s] 70%|██████▉   | 2.46G/3.52G [00:23<00:08, 130MB/s] 70%|███████   | 2.47G/3.52G [00:23<00:15, 74.1MB/s] 70%|███████   | 2.48G/3.52G [00:24<00:13, 80.6MB/s] 71%|███████   | 2.49G/3.52G [00:24<00:16, 68.4MB/s] 71%|███████   | 2.51G/3.52G [00:24<00:12, 85.2MB/s] 72%|███████▏  | 2.52G/3.52G [00:24<00:11, 91.0MB/s] 72%|███████▏  | 2.53G/3.52G [00:24<00:16, 64.8MB/s] 72%|███████▏  | 2.55G/3.52G [00:25<00:14, 74.5MB/s] 73%|███████▎  | 2.56G/3.52G [00:25<00:11, 89.5MB/s] 73%|███████▎  | 2.57G/3.52G [00:25<00:14, 72.7MB/s] 73%|███████▎  | 2.58G/3.52G [00:25<00:12, 81.1MB/s] 74%|███████▎  | 2.59G/3.52G [00:25<00:11, 89.1MB/s] 74%|███████▍  | 2.61G/3.52G [00:25<00:10, 93.0MB/s] 74%|███████▍  | 2.62G/3.52G [00:26<00:13, 72.6MB/s] 75%|███████▍  | 2.63G/3.52G [00:26<00:12, 77.5MB/s] 75%|███████▍  | 2.63G/3.52G [00:26<00:12, 74.5MB/s] 75%|███████▌  | 2.65G/3.52G [00:26<00:11, 83.4MB/s] 75%|███████▌  | 2.66G/3.52G [00:26<00:10, 88.0MB/s] 76%|███████▌  | 2.67G/3.52G [00:26<00:08, 109MB/s]  76%|███████▋  | 2.69G/3.52G [00:26<00:08, 108MB/s] 77%|███████▋  | 2.70G/3.52G [00:26<00:08, 102MB/s] 77%|███████▋  | 2.71G/3.52G [00:26<00:08, 102MB/s] 77%|███████▋  | 2.72G/3.52G [00:27<00:10, 82.0MB/s] 77%|███████▋  | 2.73G/3.52G [00:27<00:10, 82.8MB/s] 78%|███████▊  | 2.74G/3.52G [00:27<00:09, 92.6MB/s] 78%|███████▊  | 2.75G/3.52G [00:27<00:10, 82.3MB/s] 79%|███████▊  | 2.76G/3.52G [00:27<00:08, 98.2MB/s] 79%|███████▉  | 2.78G/3.52G [00:27<00:08, 94.7MB/s] 79%|███████▉  | 2.79G/3.52G [00:27<00:08, 90.9MB/s] 79%|███████▉  | 2.80G/3.52G [00:28<00:07, 98.5MB/s] 80%|███████▉  | 2.81G/3.52G [00:28<00:07, 99.0MB/s] 80%|████████  | 2.82G/3.52G [00:28<00:06, 120MB/s]  81%|████████  | 2.84G/3.52G [00:28<00:05, 127MB/s] 81%|████████  | 2.85G/3.52G [00:28<00:05, 129MB/s] 81%|████████▏ | 2.86G/3.52G [00:28<00:05, 132MB/s] 82%|████████▏ | 2.88G/3.52G [00:28<00:05, 116MB/s] 82%|████████▏ | 2.89G/3.52G [00:28<00:05, 132MB/s] 83%|████████▎ | 2.91G/3.52G [00:29<00:09, 72.7MB/s] 83%|████████▎ | 2.92G/3.52G [00:29<00:07, 82.0MB/s] 83%|████████▎ | 2.93G/3.52G [00:29<00:06, 95.8MB/s] 84%|████████▍ | 2.95G/3.52G [00:29<00:05, 113MB/s]  84%|████████▍ | 2.96G/3.52G [00:29<00:05, 119MB/s] 85%|████████▍ | 2.98G/3.52G [00:29<00:04, 122MB/s] 85%|████████▌ | 3.00G/3.52G [00:29<00:04, 138MB/s] 85%|████████▌ | 3.01G/3.52G [00:29<00:03, 143MB/s] 86%|████████▌ | 3.02G/3.52G [00:30<00:03, 140MB/s] 86%|████████▋ | 3.04G/3.52G [00:30<00:03, 142MB/s] 87%|████████▋ | 3.05G/3.52G [00:30<00:04, 101MB/s] 87%|████████▋ | 3.07G/3.52G [00:30<00:05, 81.6MB/s] 87%|████████▋ | 3.08G/3.52G [00:30<00:05, 89.5MB/s] 88%|████████▊ | 3.09G/3.52G [00:30<00:04, 97.1MB/s] 88%|████████▊ | 3.11G/3.52G [00:31<00:03, 115MB/s]  89%|████████▊ | 3.12G/3.52G [00:31<00:03, 118MB/s] 89%|████████▉ | 3.13G/3.52G [00:31<00:04, 101MB/s] 89%|████████▉ | 3.14G/3.52G [00:31<00:04, 81.6MB/s] 90%|████████▉ | 3.15G/3.52G [00:31<00:04, 88.2MB/s] 90%|████████▉ | 3.17G/3.52G [00:31<00:04, 95.0MB/s] 90%|█████████ | 3.17G/3.52G [00:31<00:04, 81.4MB/s] 91%|█████████ | 3.19G/3.52G [00:32<00:03, 102MB/s]  91%|█████████ | 3.20G/3.52G [00:32<00:03, 101MB/s] 91%|█████████▏| 3.22G/3.52G [00:32<00:02, 115MB/s] 92%|█████████▏| 3.23G/3.52G [00:32<00:03, 79.3MB/s] 92%|█████████▏| 3.24G/3.52G [00:32<00:03, 89.4MB/s] 92%|█████████▏| 3.25G/3.52G [00:32<00:02, 102MB/s]  93%|█████████▎| 3.27G/3.52G [00:32<00:02, 108MB/s] 93%|█████████▎| 3.28G/3.52G [00:32<00:02, 117MB/s] 94%|█████████▎| 3.29G/3.52G [00:33<00:02, 110MB/s] 94%|█████████▍| 3.31G/3.52G [00:33<00:02, 103MB/s] 94%|█████████▍| 3.32G/3.52G [00:33<00:02, 78.1MB/s] 95%|█████████▍| 3.33G/3.52G [00:33<00:02, 88.6MB/s] 95%|█████████▍| 3.34G/3.52G [00:33<00:02, 90.6MB/s] 95%|█████████▌| 3.35G/3.52G [00:33<00:01, 107MB/s]  96%|█████████▌| 3.37G/3.52G [00:33<00:01, 109MB/s] 96%|█████████▌| 3.38G/3.52G [00:34<00:01, 115MB/s] 96%|█████████▋| 3.39G/3.52G [00:34<00:01, 87.9MB/s] 97%|█████████▋| 3.41G/3.52G [00:34<00:01, 93.4MB/s] 97%|█████████▋| 3.42G/3.52G [00:34<00:01, 108MB/s]  97%|█████████▋| 3.43G/3.52G [00:34<00:00, 110MB/s] 98%|█████████▊| 3.44G/3.52G [00:34<00:00, 115MB/s] 98%|█████████▊| 3.46G/3.52G [00:34<00:00, 107MB/s] 99%|█████████▊| 3.47G/3.52G [00:34<00:00, 110MB/s] 99%|█████████▉| 3.48G/3.52G [00:35<00:00, 116MB/s] 99%|█████████▉| 3.49G/3.52G [00:35<00:00, 117MB/s]100%|█████████▉| 3.51G/3.52G [00:35<00:00, 120MB/s]100%|█████████▉| 3.52G/3.52G [00:35<00:00, 116MB/s]100%|██████████| 3.52G/3.52G [00:35<00:00, 107MB/s]
+
+2.0G	data/raw
+ 1464 data/raw/VOC2012_train_val/VOC2012_train_val/ImageSets/Segmentation/train.txt
+ 2913 data/raw/VOC2012_train_val/VOC2012_train_val/ImageSets/Segmentation/trainval.txt
+ 1449 data/raw/VOC2012_train_val/VOC2012_train_val/ImageSets/Segmentation/val.txt
+ 5826 total
+dinov2_s14 {"timm": "vit_small_patch14_dinov2.lvd142m", "patch": 14, "img_size": 448, "prefix_tokens": 1, "params_m": 21.923712, "train_seconds": 5.608450651168823, "train_images": 1464, "grid": [32, 32], "dim": 384, "train_cache_gb": 1.151336448, "val_seconds": 5.817700147628784, "val_images": 1449, "val_cache_gb": 1.139539968, "peak_gpu_gb": 1.158258176, "images_per_s": 254.94149791078723}
+dinov3_s16 {"timm": "vit_small_patch16_dinov3.lvd1689m", "patch": 16, "img_size": 448, "prefix_tokens": 5, "params_m": 21.586944, "train_seconds": 5.619889974594116, "train_images": 1464, "grid": [28, 28], "dim": 384, "train_cache_gb": 0.881491968, "val_seconds": 6.072748184204102, "val_images": 1449, "val_cache_gb": 0.872460288, "peak_gpu_gb": 0.949203456, "images_per_s": 249.13111655713814}
+dino_s16 {"timm": "vit_small_patch16_224.dino", "patch": 16, "img_size": 448, "prefix_tokens": 1, "params_m": 21.891456, "train_seconds": 5.823599338531494, "train_images": 1464, "grid": [28, 28], "dim": 384, "train_cache_gb": 0.881491968, "val_seconds": 5.935082674026489, "val_images": 1449, "val_cache_gb": 0.872460288, "peak_gpu_gb": 0.947175424, "images_per_s": 247.7318458726061}
+dinov2r_s14 {"timm": "vit_small_patch14_reg4_dinov2.lvd142m", "patch": 14, "img_size": 448, "prefix_tokens": 5, "params_m": 21.924864, "train_seconds": 6.323970556259155, "train_images": 1464, "grid": [32, 32], "dim": 384, "train_cache_gb": 1.151336448, "val_seconds": 7.009417533874512, "val_images": 1449, "val_cache_gb": 1.139539968, "peak_gpu_gb": 1.162063872, "images_per_s": 218.47410277928822}
+finished results/runs_ablation/sigma_nn dinov2_s14 s0 exit 0
+finished results/runs_ablation/coldstart dinov2_s14 s0 exit 0
+finished results/runs_ablation/sigma_nn dinov2_s14 s1 exit 0
+finished results/runs_ablation/uncertainty dinov2_s14 s0 exit 0
+finished results/runs dinov2r_s14 s2 exit 0
+finished results/runs dinov2r_s14 s1 exit 0
+finished results/runs dinov2r_s14 s0 exit 0
+finished results/runs_ablation/uncertainty dinov2_s14 s1 exit 0
+finished results/runs_ablation/sigma_nn dinov2_s14 s2 exit 0
+finished results/runs_ablation/coldstart dinov2_s14 s1 exit 0
+finished results/runs_ablation/sigma_nn dinov3_s16 s0 exit 0
+finished results/runs_ablation/coldstart dinov2_s14 s2 exit 0
+finished results/runs_ablation/uncertainty dinov2_s14 s2 exit 0
+finished results/runs_ablation/sigma_nn dinov3_s16 s1 exit 0
+finished results/runs_ablation/coldstart dinov3_s16 s0 exit 0
+finished results/runs_ablation/uncertainty dinov3_s16 s0 exit 0
+finished results/runs_ablation/sigma_nn dinov3_s16 s2 exit 0
+finished results/runs_ablation/coldstart dinov3_s16 s1 exit 0
+finished results/runs_ablation/uncertainty dinov3_s16 s1 exit 0
+finished results/runs_ablation/coldstart dinov3_s16 s2 exit 0
+finished results/runs_ablation/uncertainty dinov3_s16 s2 exit 0
+EXTRA DONE

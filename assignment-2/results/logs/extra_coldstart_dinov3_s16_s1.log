@@ -1,0 +1,15 @@
+loaded dinov3_s16 in 2.2s: pool (1464, 28, 28, 384), val (1449, 28, 28, 384)
+dinov3_s16 unc_ent s1 r0 n=21 miou=0.2697 sel=0.0s train=1.7s sigma=None tau=None
+dinov3_s16 unc_ent s1 r1 n=42 miou=0.3778 sel=0.0s train=3.9s sigma=None tau=1.0
+dinov3_s16 unc_ent s1 r2 n=84 miou=0.4697 sel=0.0s train=6.5s sigma=None tau=0.6812920690579611
+dinov3_s16 unc_ent s1 r3 n=168 miou=0.5781 sel=0.0s train=14.4s sigma=None tau=0.9085175756516867
+dinov3_s16 unc_ent s1 r4 n=336 miou=0.7615 sel=0.0s train=24.0s sigma=None tau=0.8254041852680184
+dinov3_s16 unc_ent s1 r5 n=672 miou=0.7803 sel=0.0s train=56.0s sigma=None tau=1.0
+done dinov3_s16 unc_ent s1 in 560s
+dinov3_s16 uherding_ent s1 r0 n=21 miou=0.2697 sel=0.0s train=1.5s sigma=None tau=None
+dinov3_s16 uherding_ent s1 r1 n=42 miou=0.4110 sel=0.2s train=2.2s sigma=0.5501241683959961 tau=1.0
+dinov3_s16 uherding_ent s1 r2 n=84 miou=0.5593 sel=0.2s train=5.2s sigma=0.4722837209701538 tau=0.8254041852680184
+dinov3_s16 uherding_ent s1 r3 n=168 miou=0.7115 sel=0.7s train=13.0s sigma=0.34446364641189575 tau=0.6812920690579611
+dinov3_s16 uherding_ent s1 r4 n=336 miou=0.7702 sel=1.2s train=28.9s sigma=0.34446364641189575 tau=0.6812920690579611
+dinov3_s16 uherding_ent s1 r5 n=672 miou=0.7963 sel=3.5s train=39.1s sigma=0.34447023272514343 tau=1.1006941712522091
+done dinov3_s16 uherding_ent s1 in 461s

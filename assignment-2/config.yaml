@@ -1,0 +1,51 @@
+data:
+  root: data/raw/VOC2012_train_val/VOC2012_train_val
+  cache: cache
+  img_size: 448
+  label_size: 128
+  debug_n: null
+
+encoders:
+  dinov2_s14:
+    timm: vit_small_patch14_dinov2.lvd142m
+    patch: 14
+  dinov3_s16:
+    timm: vit_small_patch16_dinov3.lvd1689m
+    patch: 16
+  dino_s16:
+    timm: vit_small_patch16_224.dino
+    patch: 16
+  dinov2r_s14:
+    timm: vit_small_patch14_reg4_dinov2.lvd142m
+    patch: 14
+
+head:
+  epochs: 200
+  min_steps: 500
+  batch: 8
+  lr: 3.0e-3
+  wd: 1.0e-4
+
+al:
+  budgets: [21, 42, 84, 168, 336, 672]
+  seeds: [0, 1, 2]
+  image_vector: mean
+  cold_start: maxherding
+  uherding_sigma: min
+  maxherding_sigma: median
+  methods: [random, unc_ent, unc_bald, maxherding, uherding_ent, uherding_bald, typiclust, probcover, badge]
+
+uncertainty:
+  members: 5
+  tau_grid: [0.1, 10.0, 49]
+  ece_bins: 15
+  topq: 0.05
+
+probcover:
+  alpha: 0.95
+  clusters: 21
+
+typiclust:
+  knn: 20
+  min_cluster: 5
+  max_clusters: 500

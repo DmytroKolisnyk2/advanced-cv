@@ -1,0 +1,22 @@
+loaded dinov2_s14 in 2.9s: pool (1464, 32, 32, 384), val (1449, 32, 32, 384)
+dinov2_s14 unc_entmean s2 r0 n=21 miou=0.2721 sel=0.5s train=1.6s sigma=1.30806565284729 tau=None
+dinov2_s14 unc_entmean s2 r1 n=42 miou=0.3676 sel=0.0s train=2.7s sigma=None tau=0.6812920690579611
+dinov2_s14 unc_entmean s2 r2 n=84 miou=0.5361 sel=0.0s train=6.3s sigma=None tau=0.6189658188912605
+dinov2_s14 unc_entmean s2 r3 n=168 miou=0.6647 sel=0.0s train=19.0s sigma=None tau=0.6812920690579611
+dinov2_s14 unc_entmean s2 r4 n=336 miou=0.7529 sel=0.0s train=20.9s sigma=None tau=0.8254041852680184
+dinov2_s14 unc_entmean s2 r5 n=672 miou=0.7823 sel=0.0s train=45.5s sigma=None tau=1.2115276586285881
+done dinov2_s14 unc_entmean s2 in 524s
+dinov2_s14 unc_margin s2 r0 n=21 miou=0.2721 sel=0.1s train=1.2s sigma=1.30806565284729 tau=None
+dinov2_s14 unc_margin s2 r1 n=42 miou=0.3558 sel=0.0s train=2.9s sigma=None tau=0.6812920690579611
+dinov2_s14 unc_margin s2 r2 n=84 miou=0.5254 sel=0.0s train=7.7s sigma=None tau=0.6189658188912605
+dinov2_s14 unc_margin s2 r3 n=168 miou=0.6893 sel=0.0s train=15.6s sigma=None tau=0.7498942093324558
+dinov2_s14 unc_margin s2 r4 n=336 miou=0.7620 sel=0.0s train=29.7s sigma=None tau=0.7498942093324558
+dinov2_s14 unc_margin s2 r5 n=672 miou=0.7824 sel=0.0s train=54.1s sigma=None tau=1.1006941712522091
+done dinov2_s14 unc_margin s2 in 555s
+dinov2_s14 uherding_margin s2 r0 n=21 miou=0.2721 sel=0.3s train=1.7s sigma=1.30806565284729 tau=None
+dinov2_s14 uherding_margin s2 r1 n=42 miou=0.4266 sel=0.3s train=3.7s sigma=0.776431679725647 tau=0.6812920690579611
+dinov2_s14 uherding_margin s2 r2 n=84 miou=0.5789 sel=0.8s train=6.6s sigma=0.7429596781730652 tau=0.8254041852680184
+dinov2_s14 uherding_margin s2 r3 n=168 miou=0.7270 sel=2.4s train=16.3s sigma=0.5819761753082275 tau=0.6812920690579611
+dinov2_s14 uherding_margin s2 r4 n=336 miou=0.7703 sel=5.2s train=24.9s sigma=0.5690648555755615 tau=0.7498942093324558
+dinov2_s14 uherding_margin s2 r5 n=672 miou=0.7849 sel=2.5s train=54.1s sigma=0.5274194478988647 tau=1.2115276586285881
+done dinov2_s14 uherding_margin s2 in 567s

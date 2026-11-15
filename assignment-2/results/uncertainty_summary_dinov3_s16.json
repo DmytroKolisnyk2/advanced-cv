@@ -1,0 +1,12 @@
+{
+ "encoder": "dinov3_s16",
+ "labeled": 84,
+ "tau": 0.6812920690579611,
+ "ece_oof_tau1": 0.07005626075282462,
+ "ece_oof": 0.02096489065958113,
+ "epistemic_share_of_total": 0.24686360359191895,
+ "aleatoric_boundary": 0.6297265318307009,
+ "aleatoric_interior": 0.5480445528572256,
+ "epistemic_boundary": 0.18008501082658768,
+ "epistemic_interior": 0.18422287838025528
+}

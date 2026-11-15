@@ -1,0 +1,8 @@
+loaded dinov2_s14 in 7.6s: pool (1464, 32, 32, 384), val (1449, 32, 32, 384)
+dinov2_s14 maxherding s2 r0 n=21 miou=0.2674 sel=0.2s train=1.4s sigma=1.0 tau=None
+dinov2_s14 maxherding s2 r1 n=42 miou=0.4015 sel=0.1s train=2.3s sigma=1.0 tau=None
+dinov2_s14 maxherding s2 r2 n=84 miou=0.5314 sel=0.1s train=4.7s sigma=1.0 tau=None
+dinov2_s14 maxherding s2 r3 n=168 miou=0.7028 sel=0.2s train=11.7s sigma=1.0 tau=None
+dinov2_s14 maxherding s2 r4 n=336 miou=0.7601 sel=1.0s train=21.1s sigma=1.0 tau=None
+dinov2_s14 maxherding s2 r5 n=672 miou=0.7753 sel=1.9s train=41.3s sigma=1.0 tau=None
+done dinov2_s14 maxherding s2 in 141s

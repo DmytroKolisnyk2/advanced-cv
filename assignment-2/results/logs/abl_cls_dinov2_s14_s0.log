@@ -1,0 +1,15 @@
+loaded dinov2_s14 in 7.6s: pool (1464, 32, 32, 384), val (1449, 32, 32, 384)
+dinov2_s14 maxherding s0 r0 n=21 miou=0.2640 sel=0.2s train=1.4s sigma=1.3952828645706177 tau=None
+dinov2_s14 maxherding s0 r1 n=42 miou=0.3905 sel=0.1s train=2.2s sigma=1.3952828645706177 tau=None
+dinov2_s14 maxherding s0 r2 n=84 miou=0.5145 sel=0.1s train=4.9s sigma=1.3952828645706177 tau=None
+dinov2_s14 maxherding s0 r3 n=168 miou=0.6811 sel=0.4s train=10.3s sigma=1.3952828645706177 tau=None
+dinov2_s14 maxherding s0 r4 n=336 miou=0.7519 sel=0.7s train=19.0s sigma=1.3952828645706177 tau=None
+dinov2_s14 maxherding s0 r5 n=672 miou=0.7587 sel=1.8s train=38.9s sigma=1.3952828645706177 tau=None
+done dinov2_s14 maxherding s0 in 129s
+dinov2_s14 uherding_ent s0 r0 n=21 miou=0.2640 sel=0.0s train=0.7s sigma=1.3952828645706177 tau=None
+dinov2_s14 uherding_ent s0 r1 n=42 miou=0.4011 sel=0.1s train=2.3s sigma=1.1947664022445679 tau=0.8254041852680184
+dinov2_s14 uherding_ent s0 r2 n=84 miou=0.6121 sel=0.1s train=4.5s sigma=0.8853859901428223 tau=0.8254041852680184
+dinov2_s14 uherding_ent s0 r3 n=168 miou=0.7187 sel=0.3s train=9.4s sigma=0.7442163228988647 tau=0.7498942093324559
+dinov2_s14 uherding_ent s0 r4 n=336 miou=0.7628 sel=0.7s train=19.0s sigma=0.744216799736023 tau=0.7498942093324559
+dinov2_s14 uherding_ent s0 r5 n=672 miou=0.7830 sel=1.2s train=38.9s sigma=0.6864515542984009 tau=1.1006941712522091
+done dinov2_s14 uherding_ent s0 in 236s

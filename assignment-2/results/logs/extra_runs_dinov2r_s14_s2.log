@@ -1,0 +1,30 @@
+loaded dinov2r_s14 in 5.8s: pool (1464, 32, 32, 384), val (1449, 32, 32, 384)
+dinov2r_s14 full s2 miou=0.7915
+dinov2r_s14 random s2 r0 n=21 miou=0.2231 sel=0.0s train=1.5s sigma=None tau=None
+dinov2r_s14 random s2 r1 n=42 miou=0.3472 sel=0.0s train=3.6s sigma=None tau=None
+dinov2r_s14 random s2 r2 n=84 miou=0.4873 sel=0.0s train=6.1s sigma=None tau=None
+dinov2r_s14 random s2 r3 n=168 miou=0.6681 sel=0.0s train=15.1s sigma=None tau=None
+dinov2r_s14 random s2 r4 n=336 miou=0.7551 sel=0.0s train=28.3s sigma=None tau=None
+dinov2r_s14 random s2 r5 n=672 miou=0.7736 sel=0.0s train=73.0s sigma=None tau=None
+done dinov2r_s14 random s2 in 356s
+dinov2r_s14 unc_ent s2 r0 n=21 miou=0.3424 sel=0.2s train=1.4s sigma=1.3488199710845947 tau=None
+dinov2r_s14 unc_ent s2 r1 n=42 miou=0.4445 sel=0.0s train=2.9s sigma=None tau=0.8254041852680184
+dinov2r_s14 unc_ent s2 r2 n=84 miou=0.5578 sel=0.0s train=5.8s sigma=None tau=0.6812920690579611
+dinov2r_s14 unc_ent s2 r3 n=168 miou=0.6729 sel=0.0s train=16.8s sigma=None tau=0.6812920690579611
+dinov2r_s14 unc_ent s2 r4 n=336 miou=0.7565 sel=0.0s train=30.1s sigma=None tau=0.7498942093324558
+dinov2r_s14 unc_ent s2 r5 n=672 miou=0.7850 sel=0.0s train=72.7s sigma=None tau=1.1006941712522091
+done dinov2r_s14 unc_ent s2 in 525s
+dinov2r_s14 maxherding s2 r0 n=21 miou=0.3424 sel=0.2s train=1.6s sigma=1.3488199710845947 tau=None
+dinov2r_s14 maxherding s2 r1 n=42 miou=0.4255 sel=0.1s train=3.0s sigma=1.3488199710845947 tau=None
+dinov2r_s14 maxherding s2 r2 n=84 miou=0.5374 sel=0.2s train=4.1s sigma=1.3488199710845947 tau=None
+dinov2r_s14 maxherding s2 r3 n=168 miou=0.7050 sel=0.4s train=9.3s sigma=1.3488199710845947 tau=None
+dinov2r_s14 maxherding s2 r4 n=336 miou=0.7521 sel=1.6s train=24.1s sigma=1.3488199710845947 tau=None
+dinov2r_s14 maxherding s2 r5 n=672 miou=0.7624 sel=5.4s train=52.8s sigma=1.3488199710845947 tau=None
+done dinov2r_s14 maxherding s2 in 288s
+dinov2r_s14 uherding_ent s2 r0 n=21 miou=0.3424 sel=0.6s train=1.8s sigma=1.3488199710845947 tau=None
+dinov2r_s14 uherding_ent s2 r1 n=42 miou=0.4280 sel=0.2s train=2.4s sigma=0.8106645941734314 tau=0.8254041852680184
+dinov2r_s14 uherding_ent s2 r2 n=84 miou=0.5682 sel=0.5s train=5.8s sigma=0.6641023755073547 tau=0.8254041852680184
+dinov2r_s14 uherding_ent s2 r3 n=168 miou=0.7150 sel=1.5s train=15.1s sigma=0.5521385669708252 tau=0.7498942093324558
+dinov2r_s14 uherding_ent s2 r4 n=336 miou=0.7660 sel=2.2s train=18.6s sigma=0.5521385669708252 tau=0.6812920690579611
+dinov2r_s14 uherding_ent s2 r5 n=672 miou=0.7819 sel=9.6s train=66.9s sigma=0.5521417260169983 tau=1.1006941712522091
+done dinov2r_s14 uherding_ent s2 in 500s

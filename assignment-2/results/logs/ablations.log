@@ -1,0 +1,13 @@
+finished results/runs_ablation/sigma1 dinov2_s14 s0 exit 0
+finished results/runs_ablation/sigma1 dinov2_s14 s1 exit 0
+finished results/runs_ablation/sigma1 dinov2_s14 s2 exit 0
+finished results/runs_ablation/cls dinov2_s14 s1 exit 0
+finished results/runs_ablation/sigma1 dinov3_s16 s0 exit 0
+finished results/runs_ablation/cls dinov2_s14 s2 exit 0
+finished results/runs_ablation/cls dinov2_s14 s0 exit 0
+finished results/runs_ablation/cls dinov3_s16 s0 exit 0
+finished results/runs_ablation/sigma1 dinov3_s16 s2 exit 0
+finished results/runs_ablation/sigma1 dinov3_s16 s1 exit 0
+finished results/runs_ablation/cls dinov3_s16 s1 exit 0
+finished results/runs_ablation/cls dinov3_s16 s2 exit 0
+ABLATIONS DONE

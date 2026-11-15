@@ -1,0 +1,42 @@
+[
+ {
+  "encoder": "dinov2_s14",
+  "size": 336,
+  "lr": 0.003,
+  "epochs": 100,
+  "min_steps": 500,
+  "cv_miou": 0.6763732479904168,
+  "cv_std": 0.0338761720502571,
+  "seconds_per_fold": 7.802782654762268
+ },
+ {
+  "encoder": "dinov2_s14",
+  "size": 336,
+  "lr": 0.003,
+  "epochs": 200,
+  "min_steps": 500,
+  "cv_miou": 0.6983031373430384,
+  "cv_std": 0.03627892240350208,
+  "seconds_per_fold": 14.479442477226257
+ },
+ {
+  "encoder": "dinov2_s14",
+  "size": 336,
+  "lr": 0.01,
+  "epochs": 100,
+  "min_steps": 500,
+  "cv_miou": 0.7019835022559495,
+  "cv_std": 0.03441976759864134,
+  "seconds_per_fold": 7.620861709117889
+ },
+ {
+  "encoder": "dinov2_s14",
+  "size": 336,
+  "lr": 0.01,
+  "epochs": 200,
+  "min_steps": 500,
+  "cv_miou": 0.6890928989730711,
+  "cv_std": 0.035028911470514776,
+  "seconds_per_fold": 15.046210169792175
+ }
+]

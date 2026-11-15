@@ -1,0 +1,8 @@
+loaded dinov3_s16 in 2.2s: pool (1464, 28, 28, 384), val (1449, 28, 28, 384)
+dinov3_s16 maxherding s2 r0 n=21 miou=0.2870 sel=0.2s train=1.4s sigma=1.0 tau=None
+dinov3_s16 maxherding s2 r1 n=42 miou=0.4262 sel=0.1s train=2.2s sigma=1.0 tau=None
+dinov3_s16 maxherding s2 r2 n=84 miou=0.5211 sel=0.1s train=4.6s sigma=1.0 tau=None
+dinov3_s16 maxherding s2 r3 n=168 miou=0.6675 sel=0.2s train=9.5s sigma=1.0 tau=None
+dinov3_s16 maxherding s2 r4 n=336 miou=0.7728 sel=0.6s train=22.5s sigma=1.0 tau=None
+dinov3_s16 maxherding s2 r5 n=672 miou=0.7733 sel=1.5s train=36.8s sigma=1.0 tau=None
+done dinov3_s16 maxherding s2 in 162s

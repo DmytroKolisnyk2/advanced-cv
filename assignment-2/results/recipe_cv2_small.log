@@ -1,0 +1,17 @@
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.003, "epochs": 50, "min_steps": 500, "cv_miou": 0.1919278814722688, "cv_std": 0.03588199984362214, "seconds_per_fold": 1.227444589138031}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.003, "epochs": 50, "min_steps": 2000, "cv_miou": 0.17210434062746752, "cv_std": 0.0366052078552571, "seconds_per_fold": 4.776365399360657}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.003, "epochs": 100, "min_steps": 500, "cv_miou": 0.1919278814722688, "cv_std": 0.03588199984362214, "seconds_per_fold": 1.194035291671753}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.003, "epochs": 100, "min_steps": 2000, "cv_miou": 0.17210434062746752, "cv_std": 0.0366052078552571, "seconds_per_fold": 4.718805372714996}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.003, "epochs": 200, "min_steps": 500, "cv_miou": 0.18618000202330015, "cv_std": 0.0359318925617444, "seconds_per_fold": 1.714442491531372}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.003, "epochs": 200, "min_steps": 2000, "cv_miou": 0.17210434062746752, "cv_std": 0.0366052078552571, "seconds_per_fold": 4.683599054813385}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.01, "epochs": 50, "min_steps": 500, "cv_miou": 0.17443357832462406, "cv_std": 0.03700102723972471, "seconds_per_fold": 1.1825135946273804}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.01, "epochs": 50, "min_steps": 2000, "cv_miou": 0.1557554193384815, "cv_std": 0.030754779796890803, "seconds_per_fold": 4.653050482273102}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.01, "epochs": 100, "min_steps": 500, "cv_miou": 0.17443357832462406, "cv_std": 0.03700102723972471, "seconds_per_fold": 1.187255322933197}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.01, "epochs": 100, "min_steps": 2000, "cv_miou": 0.1557554193384815, "cv_std": 0.030754779796890803, "seconds_per_fold": 4.695073366165161}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.01, "epochs": 200, "min_steps": 500, "cv_miou": 0.1666669534669074, "cv_std": 0.036264682501071455, "seconds_per_fold": 1.8714805245399475}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.01, "epochs": 200, "min_steps": 2000, "cv_miou": 0.1557554193384815, "cv_std": 0.030754779796890803, "seconds_per_fold": 4.696726679801941}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.03, "epochs": 50, "min_steps": 500, "cv_miou": 0.1566341763548997, "cv_std": 0.04059939783745532, "seconds_per_fold": 1.1508736610412598}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.03, "epochs": 50, "min_steps": 2000, "cv_miou": 0.14527584208895886, "cv_std": 0.02631540714903281, "seconds_per_fold": 4.93116295337677}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.03, "epochs": 100, "min_steps": 500, "cv_miou": 0.1566341763548997, "cv_std": 0.04059939783745532, "seconds_per_fold": 1.1943843364715576}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.03, "epochs": 100, "min_steps": 2000, "cv_miou": 0.14527138506076445, "cv_std": 0.02630935642705141, "seconds_per_fold": 4.901338815689087}
+{"encoder": "dinov2_s14", "size": 42, "lr": 0.03, "epochs": 200, "min_steps": 500, "cv_miou": 0.15098206310013187, "cv_std": 0.03262022014302326, "seconds_per_fold": 1.800202190876007}

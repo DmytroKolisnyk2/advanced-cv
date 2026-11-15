@@ -1,0 +1,65 @@
+loaded dino_s16 in 2.3s: pool (1464, 28, 28, 384), val (1449, 28, 28, 384)
+dino_s16 full s2 miou=0.4837
+dino_s16 random s2 r0 n=21 miou=0.0844 sel=0.0s train=1.2s sigma=None tau=None
+dino_s16 random s2 r1 n=42 miou=0.1335 sel=0.0s train=2.4s sigma=None tau=None
+dino_s16 random s2 r2 n=84 miou=0.2429 sel=0.0s train=4.8s sigma=None tau=None
+dino_s16 random s2 r3 n=168 miou=0.3415 sel=0.0s train=9.8s sigma=None tau=None
+dino_s16 random s2 r4 n=336 miou=0.3997 sel=0.0s train=18.8s sigma=None tau=None
+dino_s16 random s2 r5 n=672 miou=0.4483 sel=0.0s train=37.8s sigma=None tau=None
+done dino_s16 random s2 in 99s
+dino_s16 unc_ent s2 r0 n=21 miou=0.1087 sel=0.1s train=1.2s sigma=0.675788938999176 tau=None
+dino_s16 unc_ent s2 r1 n=42 miou=0.1448 sel=0.0s train=2.5s sigma=None tau=0.7498942093324559
+dino_s16 unc_ent s2 r2 n=84 miou=0.2258 sel=0.0s train=4.7s sigma=None tau=0.6189658188912605
+dino_s16 unc_ent s2 r3 n=168 miou=0.3062 sel=0.0s train=9.2s sigma=None tau=0.7498942093324559
+dino_s16 unc_ent s2 r4 n=336 miou=0.3843 sel=0.0s train=19.1s sigma=None tau=1.0
+dino_s16 unc_ent s2 r5 n=672 miou=0.4456 sel=0.0s train=37.5s sigma=None tau=1.2115276586285881
+done dino_s16 unc_ent s2 in 165s
+dino_s16 unc_bald s2 r0 n=21 miou=0.1087 sel=0.0s train=0.9s sigma=0.675788938999176 tau=None
+dino_s16 unc_bald s2 r1 n=42 miou=0.1294 sel=0.0s train=2.1s sigma=None tau=0.7498942093324559
+dino_s16 unc_bald s2 r2 n=84 miou=0.2179 sel=0.0s train=4.8s sigma=None tau=0.8254041852680184
+dino_s16 unc_bald s2 r3 n=168 miou=0.3094 sel=0.0s train=9.3s sigma=None tau=0.9085175756516867
+dino_s16 unc_bald s2 r4 n=336 miou=0.3829 sel=0.0s train=19.5s sigma=None tau=1.1006941712522091
+dino_s16 unc_bald s2 r5 n=672 miou=0.4512 sel=0.0s train=38.9s sigma=None tau=1.333521432163324
+done dino_s16 unc_bald s2 in 165s
+dino_s16 maxherding s2 r0 n=21 miou=0.1087 sel=0.0s train=1.1s sigma=0.675788938999176 tau=None
+dino_s16 maxherding s2 r1 n=42 miou=0.1556 sel=0.0s train=2.7s sigma=0.675788938999176 tau=None
+dino_s16 maxherding s2 r2 n=84 miou=0.2609 sel=0.1s train=4.7s sigma=0.675788938999176 tau=None
+dino_s16 maxherding s2 r3 n=168 miou=0.3519 sel=0.1s train=8.7s sigma=0.675788938999176 tau=None
+dino_s16 maxherding s2 r4 n=336 miou=0.3935 sel=0.2s train=20.6s sigma=0.675788938999176 tau=None
+dino_s16 maxherding s2 r5 n=672 miou=0.4300 sel=0.4s train=40.9s sigma=0.675788938999176 tau=None
+done dino_s16 maxherding s2 in 106s
+dino_s16 uherding_ent s2 r0 n=21 miou=0.1087 sel=0.1s train=1.2s sigma=0.675788938999176 tau=None
+dino_s16 uherding_ent s2 r1 n=42 miou=0.1422 sel=0.2s train=3.1s sigma=0.3406245708465576 tau=0.7498942093324559
+dino_s16 uherding_ent s2 r2 n=84 miou=0.2591 sel=0.0s train=4.8s sigma=0.30218732357025146 tau=0.8254041852680184
+dino_s16 uherding_ent s2 r3 n=168 miou=0.3435 sel=0.5s train=10.3s sigma=0.30218732357025146 tau=0.7498942093324559
+dino_s16 uherding_ent s2 r4 n=336 miou=0.4054 sel=0.2s train=18.8s sigma=0.2837773263454437 tau=1.0
+dino_s16 uherding_ent s2 r5 n=672 miou=0.4507 sel=0.7s train=40.4s sigma=0.28378698229789734 tau=1.2115276586285881
+done dino_s16 uherding_ent s2 in 170s
+dino_s16 uherding_bald s2 r0 n=21 miou=0.1087 sel=0.0s train=1.2s sigma=0.675788938999176 tau=None
+dino_s16 uherding_bald s2 r1 n=42 miou=0.1381 sel=0.0s train=2.3s sigma=0.3406245708465576 tau=0.7498942093324559
+dino_s16 uherding_bald s2 r2 n=84 miou=0.2047 sel=0.1s train=4.8s sigma=0.30218732357025146 tau=0.9085175756516867
+dino_s16 uherding_bald s2 r3 n=168 miou=0.3452 sel=0.3s train=9.4s sigma=0.30218732357025146 tau=0.9085175756516867
+dino_s16 uherding_bald s2 r4 n=336 miou=0.4009 sel=0.2s train=18.9s sigma=0.30218830704689026 tau=1.0
+dino_s16 uherding_bald s2 r5 n=672 miou=0.4556 sel=0.4s train=37.9s sigma=0.29448479413986206 tau=1.2115276586285881
+done dino_s16 uherding_bald s2 in 163s
+dino_s16 typiclust s2 r0 n=21 miou=0.1150 sel=0.1s train=1.2s sigma=None tau=None
+dino_s16 typiclust s2 r1 n=42 miou=0.1616 sel=0.1s train=2.4s sigma=None tau=None
+dino_s16 typiclust s2 r2 n=84 miou=0.2349 sel=0.2s train=4.9s sigma=None tau=None
+dino_s16 typiclust s2 r3 n=168 miou=0.3187 sel=0.4s train=9.8s sigma=None tau=None
+dino_s16 typiclust s2 r4 n=336 miou=0.3908 sel=0.8s train=19.7s sigma=None tau=None
+dino_s16 typiclust s2 r5 n=672 miou=0.4281 sel=1.1s train=37.3s sigma=None tau=None
+done dino_s16 typiclust s2 in 101s
+dino_s16 probcover s2 r0 n=21 miou=0.0960 sel=0.3s train=1.2s sigma=None tau=None
+dino_s16 probcover s2 r1 n=42 miou=0.1297 sel=0.0s train=2.3s sigma=None tau=None
+dino_s16 probcover s2 r2 n=84 miou=0.2410 sel=0.0s train=4.7s sigma=None tau=None
+dino_s16 probcover s2 r3 n=168 miou=0.3346 sel=0.1s train=9.5s sigma=None tau=None
+dino_s16 probcover s2 r4 n=336 miou=0.4030 sel=0.2s train=19.1s sigma=None tau=None
+dino_s16 probcover s2 r5 n=672 miou=0.4456 sel=0.3s train=39.2s sigma=None tau=None
+done dino_s16 probcover s2 in 100s
+dino_s16 badge s2 r0 n=21 miou=0.1087 sel=0.0s train=1.2s sigma=0.675788938999176 tau=None
+dino_s16 badge s2 r1 n=42 miou=0.1600 sel=0.1s train=2.4s sigma=None tau=None
+dino_s16 badge s2 r2 n=84 miou=0.2394 sel=0.1s train=5.0s sigma=None tau=None
+dino_s16 badge s2 r3 n=168 miou=0.3455 sel=0.1s train=9.7s sigma=None tau=None
+dino_s16 badge s2 r4 n=336 miou=0.4147 sel=0.1s train=18.4s sigma=None tau=None
+dino_s16 badge s2 r5 n=672 miou=0.4534 sel=0.2s train=37.3s sigma=None tau=None
+done dino_s16 badge s2 in 92s

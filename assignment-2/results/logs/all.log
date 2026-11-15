@@ -1,0 +1,41 @@
+=== 13:04:17 scripts/extract.py --batch 64
+dinov2_s14: cached
+dinov3_s16: cached
+dino_s16: cached
+=== 13:04:22 grid
+finished dinov3_s16 s1 exit 0
+finished dinov3_s16 s0 exit 0
+finished dinov3_s16 s2 exit 0
+finished dinov2_s14 s2 exit 0
+finished dinov2_s14 s1 exit 0
+finished dinov2_s14 s0 exit 0
+finished dino_s16 s0 exit 0
+finished dino_s16 s1 exit 0
+finished dino_s16 s2 exit 0
+=== 13:56:56 scripts/viz_uncertainty.py --encoder dinov2_s14
+{
+ "encoder": "dinov2_s14",
+ "labeled": 84,
+ "tau": 0.7498942093324559,
+ "ece_oof_tau1": 0.05429808128010769,
+ "ece_oof": 0.02746791659027232,
+ "epistemic_share_of_total": 0.19982004165649414,
+ "aleatoric_boundary": 0.868238088759509,
+ "aleatoric_interior": 0.6948632326993075,
+ "epistemic_boundary": 0.20794945481148633,
+ "epistemic_interior": 0.17505540089173752
+}
+=== 13:57:16 scripts/viz_uncertainty.py --encoder dinov3_s16
+{
+ "encoder": "dinov3_s16",
+ "labeled": 84,
+ "tau": 0.6812920690579611,
+ "ece_oof_tau1": 0.07005626358934369,
+ "ece_oof": 0.020964889226022587,
+ "epistemic_share_of_total": 0.24686360359191895,
+ "aleatoric_boundary": 0.6297265264120969,
+ "aleatoric_interior": 0.5480445501479235,
+ "epistemic_boundary": 0.18008501150391318,
+ "epistemic_interior": 0.18422288041223178
+}
+=== 13:57:32 ALL DONE

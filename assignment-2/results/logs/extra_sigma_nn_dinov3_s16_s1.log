@@ -1,0 +1,8 @@
+loaded dinov3_s16 in 2.2s: pool (1464, 28, 28, 384), val (1449, 28, 28, 384)
+dinov3_s16 uherding_ent s1 r0 n=21 miou=0.2875 sel=0.4s train=1.9s sigma=0.9309571385383606 tau=None
+dinov3_s16 uherding_ent s1 r1 n=42 miou=0.4154 sel=0.2s train=2.7s sigma=0.643671452999115 tau=0.8254041852680184
+dinov3_s16 uherding_ent s1 r2 n=84 miou=0.5576 sel=1.1s train=9.2s sigma=0.6314529180526733 tau=0.7498942093324558
+dinov3_s16 uherding_ent s1 r3 n=168 miou=0.7138 sel=3.2s train=15.1s sigma=0.6165271401405334 tau=0.7498942093324558
+dinov3_s16 uherding_ent s1 r4 n=336 miou=0.7721 sel=2.9s train=24.1s sigma=0.6394482851028442 tau=0.7498942093324558
+dinov3_s16 uherding_ent s1 r5 n=672 miou=0.7852 sel=2.3s train=51.4s sigma=0.6096960306167603 tau=1.2115276586285881
+done dinov3_s16 uherding_ent s1 in 576s

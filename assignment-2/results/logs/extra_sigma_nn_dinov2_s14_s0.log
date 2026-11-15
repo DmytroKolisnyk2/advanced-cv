@@ -1,0 +1,8 @@
+loaded dinov2_s14 in 5.5s: pool (1464, 32, 32, 384), val (1449, 32, 32, 384)
+dinov2_s14 uherding_ent s0 r0 n=21 miou=0.2737 sel=0.3s train=1.9s sigma=1.30806565284729 tau=None
+dinov2_s14 uherding_ent s0 r1 n=42 miou=0.4275 sel=1.0s train=4.5s sigma=0.928657591342926 tau=0.7498942093324558
+dinov2_s14 uherding_ent s0 r2 n=84 miou=0.6048 sel=0.3s train=5.1s sigma=0.9388879537582397 tau=0.7498942093324558
+dinov2_s14 uherding_ent s0 r3 n=168 miou=0.7274 sel=0.7s train=12.5s sigma=0.8718910813331604 tau=0.7498942093324558
+dinov2_s14 uherding_ent s0 r4 n=336 miou=0.7547 sel=3.7s train=18.6s sigma=0.9235167503356934 tau=0.7498942093324558
+dinov2_s14 uherding_ent s0 r5 n=672 miou=0.7843 sel=5.6s train=53.9s sigma=0.8662471771240234 tau=1.1006941712522091
+done dinov2_s14 uherding_ent s0 in 524s

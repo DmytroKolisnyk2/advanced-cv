@@ -1,0 +1,20 @@
+{
+ "timm": "vit_small_patch14_dinov2.lvd142m",
+ "patch": 14,
+ "img_size": 448,
+ "prefix_tokens": 1,
+ "params_m": 21.923712,
+ "train_seconds": 5.608450651168823,
+ "train_images": 1464,
+ "grid": [
+  32,
+  32
+ ],
+ "dim": 384,
+ "train_cache_gb": 1.151336448,
+ "val_seconds": 5.817700147628784,
+ "val_images": 1449,
+ "val_cache_gb": 1.139539968,
+ "peak_gpu_gb": 1.158258176,
+ "images_per_s": 254.94149791078723
+}

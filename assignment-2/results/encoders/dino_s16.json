@@ -1,0 +1,20 @@
+{
+ "timm": "vit_small_patch16_224.dino",
+ "patch": 16,
+ "img_size": 448,
+ "prefix_tokens": 1,
+ "params_m": 21.891456,
+ "train_seconds": 5.823599338531494,
+ "train_images": 1464,
+ "grid": [
+  28,
+  28
+ ],
+ "dim": 384,
+ "train_cache_gb": 0.881491968,
+ "val_seconds": 5.935082674026489,
+ "val_images": 1449,
+ "val_cache_gb": 0.872460288,
+ "peak_gpu_gb": 0.947175424,
+ "images_per_s": 247.7318458726061
+}

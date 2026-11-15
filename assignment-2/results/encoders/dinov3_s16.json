@@ -1,0 +1,20 @@
+{
+ "timm": "vit_small_patch16_dinov3.lvd1689m",
+ "patch": 16,
+ "img_size": 448,
+ "prefix_tokens": 5,
+ "params_m": 21.586944,
+ "train_seconds": 5.619889974594116,
+ "train_images": 1464,
+ "grid": [
+  28,
+  28
+ ],
+ "dim": 384,
+ "train_cache_gb": 0.881491968,
+ "val_seconds": 6.072748184204102,
+ "val_images": 1449,
+ "val_cache_gb": 0.872460288,
+ "peak_gpu_gb": 0.949203456,
+ "images_per_s": 249.13111655713814
+}
