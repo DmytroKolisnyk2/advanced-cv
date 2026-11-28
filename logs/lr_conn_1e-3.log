@@ -1,42 +1,33 @@
-Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 5766.28it/s]
+Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 10593.48it/s]
 [transformers] [1mSiglipVisionModel LOAD REPORT[0m from: google/siglip2-base-patch16-512
 Key                                                          | Status     |  | 
 -------------------------------------------------------------+------------+--+-
 text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 247/290 [00:00<00:00, 2460.97it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2502.51it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  71%|███████▏  | 207/290 [00:00<00:00, 2046.75it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2113.12it/s]
 [lr_conn_1e-3] 145000 train examples, 500 steps of 64, parameters {'connector': 11796480, 'trainable': 11796480, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
-Traceback (most recent call last):
-  File "/workspace/advanced-cv/assignment-3/scripts/train.py", line 16, in <module>
-    main()
-  File "/workspace/advanced-cv/assignment-3/scripts/train.py", line 12, in main
-    train(load_config(args.config, args.set), log=lambda message: print(message, flush=True))
-  File "/workspace/advanced-cv/assignment-3/src/ownvlm/train.py", line 133, in train
-    group["lr"] = lr * scales
-                  ~~~^~~~~~~~
-TypeError: can't multiply sequence by non-int of type 'float'
