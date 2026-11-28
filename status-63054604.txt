@@ -1,5 +1,4 @@
-Sat Nov 28 21:37:55 UTC 2026
-job: ready_native_find_long
-NVIDIA GeForce RTX 4090, 80 %, 7172 MiB, 24564 MiB
+Sat Nov 28 21:41:59 UTC 2026
+job: 
+NVIDIA GeForce RTX 4090, 0 %, 1 MiB, 24564 MiB
 overlay         120G   63G   58G  53% /
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
