@@ -1,19 +1,19 @@
-Sat Nov 28 19:14:31 UTC 2026
-job: scr_lora_lr1e-3
-NVIDIA GeForce RTX 4090, 99 %, 7166 MiB, 24564 MiB
+Sat Nov 28 19:18:45 UTC 2026
+job: scr_lora_img_lr3e-3
+NVIDIA GeForce RTX 4090, 100 %, 18926 MiB, 24564 MiB
 overlay         120G   61G   60G  51% /
-text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3543.85it/s]
-[scr_lora_lr1e-3] 145000 train examples, 1250 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
-[scr_lora_lr1e-3] step 500/1250 examples=32000.0000 train_loss=2.1528 lr_scale=0.6828 grad_norm=0.2613 gpu_minutes=3.0294 val_caption=2.1027 val_loss=2.1027
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3847.49it/s]
+[scr_lora_img_lr3e-3] 145000 train examples, 1250 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[scr_lora_img_lr3e-3] step 500/1250 examples=32000.0000 train_loss=2.2124 lr_scale=0.6828 grad_norm=0.2007 gpu_minutes=3.1958 val_caption=2.1581 val_loss=2.1581
