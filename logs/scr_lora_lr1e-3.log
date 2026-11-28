@@ -31,3 +31,4 @@ Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3543.85it/s]
 [scr_lora_lr1e-3] 145000 train examples, 1250 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[scr_lora_lr1e-3] step 500/1250 examples=32000.0000 train_loss=2.1528 lr_scale=0.6828 grad_norm=0.2613 gpu_minutes=3.0294 val_caption=2.1027 val_loss=2.1027
