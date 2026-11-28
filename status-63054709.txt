@@ -1,7 +1,7 @@
-Sat Nov 28 18:34:39 UTC 2026
+Sat Nov 28 18:38:41 UTC 2026
 job: align_base
-NVIDIA GeForce RTX 4090, 100 %, 17166 MiB, 24564 MiB
-overlay         120G   58G   63G  49% /
+NVIDIA GeForce RTX 4090, 100 %, 17366 MiB, 24564 MiB
+overlay         120G   59G   62G  49% /
 text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
