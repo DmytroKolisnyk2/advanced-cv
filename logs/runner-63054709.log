@@ -35,3 +35,6 @@ Checked 78 packages in 1ms
 Checked 78 packages in 1ms
 11-28T19:00:51 start scr_mlp_full
 11-28T19:11:06 finished scr_mlp_full exit 0
+11-28T19:11:07 code version 5cf12c47
+Checked 78 packages in 1ms
+11-28T19:11:08 start scr_lora_lr1e-4
