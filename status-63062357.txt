@@ -1,6 +1,6 @@
-Sat Nov 28 20:43:49 UTC 2026
+Sat Nov 28 20:47:52 UTC 2026
 job: ft_mine
-NVIDIA GeForce RTX 4090, 75 %, 18314 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 100 %, 18314 MiB, 24564 MiB
 overlay         120G   61G   60G  51% /
 text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
