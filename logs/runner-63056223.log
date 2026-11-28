@@ -48,3 +48,6 @@ Checked 78 packages in 0.39ms
 Checked 78 packages in 2ms
 11-28T19:15:30 start kl_lr_lora
 11-28T19:23:12 finished kl_lr_lora exit 0
+11-28T19:23:18 code version 56f377e2
+Checked 78 packages in 1ms
+11-28T19:23:19 start probe_loc
