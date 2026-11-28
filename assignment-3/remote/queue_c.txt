@@ -1,6 +1,5 @@
-# the ready model on Flickr30k val with several caption prompts, the connector learning rate, connector screening
+# the connector learning rate, then connector screening
 prepare_c | uv run python scripts/prepare_data.py
-ready_prompts | uv run python scripts/train.py --config ready && for i in 1 2 3; do uv run python scripts/evaluate.py --run ready --suite flickr --split val --parts captions --tag _prompt$i --set "prompts.caption=$(sed -n ${i}p remote/prompts.txt)"; done
 lr_conn_3e-4 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-4 train.lr_connector=3e-4
 lr_conn_1e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_1e-3 train.lr_connector=1e-3
 lr_conn_3e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-3 train.lr_connector=3e-3
