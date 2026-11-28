@@ -1,6 +1,6 @@
-Sat Nov 28 20:36:15 UTC 2026
+Sat Nov 28 20:40:17 UTC 2026
 job: tp_img_no_adapters
-NVIDIA GeForce RTX 4090, 97 %, 16626 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 98 %, 16628 MiB, 24564 MiB
 overlay         120G   64G   57G  53% /
 text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
