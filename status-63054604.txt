@@ -1,6 +1,6 @@
-Sat Nov 28 19:59:31 UTC 2026
+Sat Nov 28 20:03:41 UTC 2026
 job: ftconn_3e-3
-NVIDIA GeForce RTX 4090, 98 %, 16626 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 98 %, 16628 MiB, 24564 MiB
 overlay         120G   62G   59G  52% /
 text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
