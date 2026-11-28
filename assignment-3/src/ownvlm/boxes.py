@@ -13,6 +13,7 @@ SPATIAL_WORDS = {
 _LEFT_RIGHT = re.compile(r"\b(left|right)(?=most\b|hand\b|side\b|\b)", re.IGNORECASE)
 _DIGIT_FORMAT = re.compile(r"\[\d{1,3}, \d{1,3}, \d{1,3}, \d{1,3}\]")
 _LOC_FORMAT = re.compile(r"(?:<loc\d{3}>){4}")
+_FLOAT_FORMAT = re.compile(r"\[[01]?\.\d+(?:, [01]?\.\d+){3}\]")
 
 
 def iou(a, b):
@@ -42,6 +43,8 @@ def format_box(cells, style):
         return "[" + ", ".join(f"{c:03d}" for c in cells) + "]"
     if style == "loc":
         return "".join(LOC_TOKENS[c] for c in cells)
+    if style == "floats":
+        return "[" + ", ".join(f"{c / GRID:.2f}" for c in cells) + "]"
     raise ValueError(style)
 
 
@@ -63,6 +66,9 @@ def parse_box(text, style):
     elif style == "loc":
         numbers = [int(n) for n in re.findall(r"<loc(\d{3})>", text)]
         clean = _LOC_FORMAT.fullmatch(text) is not None
+    elif style == "floats":
+        numbers = [round(float(n) * GRID) for n in re.findall(r"\d*\.\d+|\d+", text)]
+        clean = _FLOAT_FORMAT.fullmatch(text) is not None
     else:
         raise ValueError(style)
     flags = set()

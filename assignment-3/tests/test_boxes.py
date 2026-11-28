@@ -94,3 +94,13 @@ def test_flip_is_an_involution_and_swaps_sides():
     assert swap_left_right("the bright copyright sign") == "the bright copyright sign"
     assert has_left_right("left zebra") and not has_left_right("bright zebra")
     assert has_spatial_word("zebra in the middle") and not has_spatial_word("the lady with the blue shirt")
+
+
+def test_float_format_of_the_ready_model():
+    parsed = parse_box("[0.12, 0.08, 0.32, 0.2]", "floats")
+    assert parsed.cells == [120, 80, 320, 200] and not parsed.flags
+    assert format_box([120, 80, 320, 200], "floats") == "[0.12, 0.08, 0.32, 0.20]"
+    parsed = parse_box("The person is located at [0.3, 0.5, 0.4, 0.6", "floats")
+    assert parsed.cells == [300, 500, 400, 600] and parsed.flags == {"extra_text"}
+    assert parse_box("[1.0, 0.5, 0.2, 0.9]", "floats").cells == [200, 500, 999, 900]
+    assert not parse_box("on the left", "floats").ok
