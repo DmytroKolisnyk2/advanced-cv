@@ -1,0 +1,26 @@
+{
+ "name": "probe_loc",
+ "steps": 1500,
+ "examples": 96000,
+ "gpu_minutes": 12.72323599656423,
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "parameters": {
+  "connector": 11796480,
+  "lora": 3276800,
+  "loc_tokens": 960000,
+  "trainable": 16033280,
+  "vision": 86433024,
+  "lm": 362781120,
+  "image_tokens": 64
+ },
+ "final": {
+  "step": 1500,
+  "examples": 96000,
+  "train_loss": 4.155350661277771,
+  "lr_scale": 1.1655035446755946e-06,
+  "grad_norm": 0.934391438961029,
+  "gpu_minutes": 12.72323599656423,
+  "val_find": 4.2714920453727245,
+  "val_loss": 4.2714920453727245
+ }
+}
