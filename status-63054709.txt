@@ -1,7 +1,7 @@
-Sat Nov 28 19:06:56 UTC 2026
+Sat Nov 28 19:11:01 UTC 2026
 job: scr_mlp_full
-NVIDIA GeForce RTX 4090, 100 %, 17926 MiB, 24564 MiB
-overlay         120G   63G   58G  53% /
+NVIDIA GeForce RTX 4090, 52 %, 7240 MiB, 24564 MiB
+overlay         120G   61G   60G  51% /
 text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
 logit_scale                                                  | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
