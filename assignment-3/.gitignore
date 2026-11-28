@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+data/
+cache/
+checkpoints/
+runs/
+remote/.instance.json
+*.pth
+*.pt
+*.safetensors
+.ipynb_checkpoints/
+.pytest_cache/
+data_debug/
+results/debug_*/

@@ -1,0 +1,4 @@
+name: debug_ready
+model: {kind: ready}
+data: {root: data_debug}
+train: {examples: 0}

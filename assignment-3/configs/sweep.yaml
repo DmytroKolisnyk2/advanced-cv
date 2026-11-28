@@ -1,0 +1,4 @@
+train:
+  examples: 32000
+  eval_every: 250
+  eval_examples: 1920

@@ -1,0 +1,8 @@
+# name | command, run in order from assignment-3/ by remote/runner.sh; finished names are skipped
+prepare | uv run python scripts/prepare_data.py
+tests | uv run pytest -q
+blind | uv run python scripts/blind_baselines.py
+port | [ -d /workspace/nanoVLM ] || git clone -q https://github.com/huggingface/nanoVLM /workspace/nanoVLM; uv run python scripts/check_ready_port.py --reference /workspace/nanoVLM > results/blind/ready_port_check.json
+lr_conn_3e-4 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-4 train.lr_connector=3e-4
+lr_conn_1e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_1e-3 train.lr_connector=1e-3
+lr_conn_3e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-3 train.lr_connector=3e-3

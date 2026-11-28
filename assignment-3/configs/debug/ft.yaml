@@ -1,0 +1,17 @@
+name: debug_ft
+model: {init_from: debug_align}
+data: {root: data_debug}
+box_format: loc
+train:
+  dataset: refcoco
+  tasks: [find, describe, caption]
+  regime: lora
+  examples: 12
+  batch_size: 4
+  eval_every: 2
+  log_every: 1
+  ckpt_every: 2
+  eval_examples: 6
+  workers: 0
+  flip_aug: 0.5
+eval: {batch_size: 4, workers: 0, bootstrap: 50}
