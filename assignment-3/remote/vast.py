@@ -82,10 +82,8 @@ def cmd_create(args):
     offers = [o for o in search(args) if args.offer in (None, o["id"])]
     if not offers:
         sys.exit("no matching offer")
-    offer = offers[0]
-    price = None if args.on_demand else round(offer["min_bid"] * args.bid_factor + 0.001, 3)
-    git = lambda key: subprocess.run(["git", "config", key], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     parts, tail = code_archive()
+    git = lambda key: subprocess.run(["git", "config", key], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     env = {
         "RUNNER_KEY": base64.b64encode(Path(args.key).expanduser().read_bytes()).decode(),
         "RUNNER_REPO": REPO, "RUNNER_BRANCH": args.branch, "RUNNER_RESULTS_BRANCH": args.results_branch,
@@ -93,11 +91,20 @@ def cmd_create(args):
         "GIT_AUTHOR_NAME": git("user.name"), "GIT_AUTHOR_EMAIL": git("user.email"),
         "GIT_COMMITTER_NAME": git("user.name"), "GIT_COMMITTER_EMAIL": git("user.email"),
     }
-    body = {"client_id": "me", "image": args.image, "env": env, "price": price, "disk": args.disk, "label": args.label,
-            "onstart": onstart_script().replace("BOOT_TAIL=", f"BOOT_TAIL={tail}"), "runtype": "ssh", "force": False, "cancel_unavail": True}
-    result = call("PUT", f"/asks/{offer['id']}/", body)
-    state = {"id": result["new_contract"], "label": args.label, "offer": offer["id"], "gpu": offer["gpu_name"], "bid": price,
-             "dph_total": offer["dph_total"], "created": time.time(), "location": offer.get("geolocation")}
+    for offer in offers:
+        price = None if args.on_demand else round(offer["min_bid"] * args.bid_factor + 0.001, 3)
+        body = {"client_id": "me", "image": args.image, "env": env, "price": price, "disk": args.disk,
+                "label": args.label, "onstart": onstart_script().replace("BOOT_TAIL=", f"BOOT_TAIL={tail}"),
+                "runtype": "ssh", "force": False, "cancel_unavail": True}
+        response = requests.put(f"{API}/asks/{offer['id']}/", json=body, timeout=60,
+                                headers={"Authorization": f"Bearer {api_key()}"})
+        if response.ok and response.json().get("success"):
+            break
+        print(f"offer {offer['id']}: {response.text[:120]}")
+    else:
+        sys.exit("no offer could be rented")
+    state = {"id": response.json()["new_contract"], "label": args.label, "offer": offer["id"], "gpu": offer["gpu_name"],
+             "bid": price, "dph_total": offer["dph_total"], "created": time.time(), "location": offer.get("geolocation")}
     STATE.write_text(json.dumps(state, indent=1))
     print(json.dumps(state, indent=1))
 

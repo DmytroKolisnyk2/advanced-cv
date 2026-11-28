@@ -58,3 +58,111 @@ tokens, with no image, each minus the loss with the true image), text KL when th
   goes on: same 64 tokens and nearly the same GPU-minutes as the baseline, with an LM that can adapt. *Prediction
   for the full budget (290k pairs, 2 epochs):* val loss 0.2-0.3 below the baseline, BLEU-4 on val 3-6 points higher
   (baseline 13-18, ours 18-24), text KL of ours below 0.1 nats per token.
+
+## Block 2: full-budget alignment and the ready model (written before the screening results were seen)
+
+Rule for choosing our version, fixed in advance: among the screening runs take the lowest val caption loss, with
+two constraints, GPU-minutes at most 1.3 times the baseline (so the comparison stays "same data, same budget") and
+text KL at most 0.1 nats per token (the LM must stay a usable text model). The baseline and the chosen version are
+then trained on 290,000 pairs (2 epochs of Flickr30k train). If the chosen version differs from the baseline in
+both the connector and the training regime, the two intermediate versions are trained too, so that the gap can be
+split between the connector and the regime. The ready model (nanoVLM-460M-8k, same encoder, same LM, pixel shuffle
+k = 4 + linear, 64 tokens) is evaluated without training on the same Flickr30k photos with the same prompt and
+one 512 x 512 image. Decoding (greedy or 3 beams) is chosen on val, the test split is read once.
+
+- **H2.1 Regime, not connector.** *Prediction:* at the full budget at least 75% of the val-loss gap between our
+  version and the baseline comes from training the LM with LoRA and at most 25% from the MLP.
+- **H2.2 More data helps the LoRA version more.** From 80k to 290k pairs the baseline improves by 0.05-0.10 nats
+  (11.8M parameters behind a frozen LM saturate early), the LoRA version by 0.08-0.15.
+- **H2.3 On Flickr30k our models beat the ready model in caption metrics, and this says little.** Our models are
+  trained on Flickr30k captions (short, one sentence, a fixed style); the ready model has never been asked for
+  this style and writes longer captions. *Prediction on test:* BLEU-4 of the ready model 8-15 against 18-24 for our
+  version; CIDEr 0.30-0.50 against 0.50-0.65; teacher-forced loss on the reference captions higher for the ready
+  model by more than 0.3 nats. So on this benchmark the "gap from the training data" has the wrong sign: it
+  measures the caption style, not how well the model sees.
+- **H2.4 The ready model uses the image more.** *Prediction:* its gap(another image) is at least 1.5 times the gap
+  of our baseline, and its permuted-token gap is at least 2 times larger (it was trained on tasks where the layout
+  matters: documents, charts, counting).
+- **H2.5 Beam search helps short captions.** *Prediction:* 3 beams add 1-2 BLEU-4 points on val to our models.
+- **H2.6 What the ready model has seen.** Its training set (FineVision) has no Flickr30k caption subset, so the
+  Flickr30k test captions are new for it, but it contains many COCO-based subsets (LLaVA-Instruct, ShareGPT4V
+  COCO, VQAv2, A-OKVQA, COCO-QA, Visual7W and others). RefCOCO is built on COCO train2014, so *prediction:* the
+  ready model has seen most RefCOCO val and test photos (not their referring phrases) during pre-training. This
+  cannot be undone and has to be stated next to every number of block 3.
+
+## Block 3: fine-tuning to find and describe objects (RefCOCO, everything chosen on val)
+
+Recipe, the same for every run: connector + LoRA (r = 16 on q, k, v, o) on top of the aligned model, image encoder
+frozen, the three tasks mixed in one stream (find 120,624 phrases, describe 120,624, scene captions 84,970),
+326,000 examples per run (one pass over the mixed stream; for the find-only run it is 2.7 passes over the find
+examples). Before the three main runs two probes on 96,000 find-only examples choose the box format (digits on a
+0-999 grid, 20 tokens per box, or 1,000 new location tokens, 4 tokens per box), and a third probe checks a higher
+LoRA learning rate. The same probe is then started from different alignments, to see which choice of block 1
+survives the fine-tuning.
+
+- **H3.1 Digits beat location tokens at this data size.** The 1,000 new embeddings are also the output classes;
+  each is a target only about 500 times in a pass over RefCOCO, and neighbouring bins share nothing unless the
+  model learns it, while a digit is one of 10 classes seen 150,000 times. *Prediction:* after 96k find examples
+  digits are 3-10 Acc@0.5 points above location tokens; both have fewer than 1% unparseable answers; digits are
+  about 4 times slower to generate.
+- **H3.2 Level.** *Prediction for val Acc@0.5 after the full run:* our version 35-50%, the ready model with the
+  same recipe 55-70%, i.e. at least 10 points above ours. Both far above the blind constant box (10.0%).
+- **H3.3 At an equal budget the other two tasks do not help finding.** The find-only run sees 2.7 times more find
+  examples. *Prediction:* find-only is 2-5 points above the three-task run on find; the three-task run is the only
+  one that can describe (its describe and caption metrics are the price).
+- **H3.4 The alignment regime washes out, the token layout does not.** Fine-tuning trains LoRA anyway, so whether
+  LoRA was used in block 1 should matter little: *prediction* after the same fine-tuning the difference between
+  our version and the baseline is below 3 Acc@0.5 points. The connector geometry stays: in the 96k find-only probe
+  average pooling is at least 5 points below pixel shuffle, the resampler at least 10 points below, 256 tokens at
+  least 3 points above 64 tokens, and no alignment at all is 3-8 points below the aligned start. So the best
+  captioner of block 1 is not automatically the best start for boxes.
+- **H3.5 Forgetting has the sign of the style.** *Prediction on Flickr30k test:* after the three-task fine-tuning
+  our version loses 2-6 BLEU-4 points (COCO captions are shorter and plainer) and its caption loss rises by
+  0.1-0.3 nats; the find-only run forgets most (caption loss +0.3 or more, it never sees a caption); the ready
+  model, which did not have the Flickr style, gains BLEU-4 after fine-tuning.
+- **H3.6 Describing objects.** The generated phrase is given to the best find model (the listener, the same for
+  every run). *Prediction:* the listener finds the described object for 45-65% of our phrases, more for the ready
+  model; BLEU-4 against the 2-3 reference phrases is low (5-15) for all models, because many different phrases
+  single out the same object.
+
+## Block 4: does the model look at the image, and the test splits
+
+- **H4.1 The fine-tuned model without the image is better than the constant box.** A phrase alone often says where
+  to look. *Prediction:* with a zero image the model gives 15-25% Acc@0.5 on val (constant box 10.0%); on phrases
+  with "left" or "right" 25-35%, on phrases without spatial words about the constant-box level.
+- **H4.2 Boxes need the layout, captions did not.** *Prediction:* with permuted image tokens Acc@0.5 falls to the
+  level of the zero image (within 5 points), a much larger relative loss than for captions in block 1; with
+  another image it is also within 5 points of the zero image.
+- **H4.3 Flip test.** Mirroring the photo and swapping "left" and "right" in the phrase should mirror the box.
+  *Prediction:* 60-75% of the answers of our version are consistent (the mirrored first box and the second box have
+  IoU >= 0.5), more for the ready model. Mirroring only the photo: on phrases with "left" or "right" Acc@0.5 against
+  the mirrored box falls by at least 25 points (the words now point to the other side), on the other phrases it
+  changes by less than 3 points.
+- **H4.4 Where the errors are.** *Prediction:* Acc@0.5 grows with the box size (small boxes, under 5% of the image,
+  below 20%; large boxes, over 20%, above 60%); it falls with the number of same-category objects (5 or more: at
+  least 15 points below 2); phrases with spatial words are 5-10 points easier for our version, because 64 tokens
+  carry position better than fine attributes; the ready model wins most on small objects and on phrases without
+  spatial words.
+- **H4.5 Test.** *Prediction:* testA (people) is 3-8 points above testB for both models; the ready model beats our
+  version on both with McNemar p < 0.001; the bootstrap-over-images interval is 1.3-1.7 times wider than the
+  binomial one (H0.2).
+
+## Block 5 (optional part): GRPO with an IoU reward
+
+Start: the best fine-tuned find model. Policy: the same model sampling boxes at temperature 1. Groups of 8 samples
+per phrase, reward = IoU with the true box (0 for an unparseable answer), advantage = (reward - group mean) /
+group std, groups with equal rewards are skipped, only LoRA is trained.
+
+- **H5.1 A small but real gain.** Supervised training optimises the likelihood of digits, GRPO the metric itself.
+  *Prediction:* +1 to +3 Acc@0.5 points and +0.01 to +0.03 mean IoU on val after 400 steps of 32 phrases; the gain
+  comes from near misses (the share of answers with IoU in 0.3-0.5 falls).
+- **H5.2 Empty groups.** *Prediction:* under 10% of the groups are skipped at the start (sampling 12 digits at
+  temperature 1 rarely gives 8 identical boxes) and the share grows as the policy sharpens.
+- **H5.3 Reward hacks to check.** (a) Inflated boxes: a bigger box is a safer bet when the model is unsure;
+  *prediction:* the median ratio of predicted to true box area grows by 2-8% and the share of whole-image boxes
+  stays below 1%. (b) Format: the reward has no bonus for a valid answer, so the share of unparseable answers and
+  of answers with extra text should stay at the supervised level. (c) Threshold gaming is impossible with a
+  continuous IoU reward, so mean IoU must move together with Acc@0.5; if Acc@0.5 rose while mean IoU fell, the
+  reward would be suspect.
+- **H5.4 Significance.** *Prediction:* McNemar's exact test on val (10,834 phrases, before against after) gives
+  p < 0.05 only if the gain is at least 1 point.
