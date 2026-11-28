@@ -78,6 +78,29 @@ tokens, with no image, each minus the loss with the true image), text KL when th
   for the full budget (290k pairs, 2 epochs):* val loss 0.2-0.3 below the baseline, BLEU-4 on val 3-6 points higher
   (baseline 13-18, ours 18-24), text KL of ours below 0.1 nats per token.
 
+## Block 1b: LoRA only at the image positions (added after the first LoRA result, before these runs)
+
+What was seen so far in block 1: LoRA at the learning rate chosen by the val loss (3e-3) lowers the caption loss by
+0.14 nats but moves the LM far from its text behaviour (text KL 0.83 nats per token, more than the ready model's
+0.28). The rule of block 2 does not accept this run (text KL above 0.1). Two things are tried before the choice:
+lower LoRA learning rates (1e-4, 3e-4, 1e-3 at the screening budget, to see the loss against text KL), and a
+variant in which the LoRA update is applied only at the positions of the image tokens, as the visual expert of
+CogVLM does with full weights: `h = W x + m · (α/r) B A x`, m = 1 for the 64 image tokens and 0 for text tokens.
+Text tokens then go through the frozen LM in every layer; a prompt without an image is processed by the original
+weights only.
+
+- **H1.8 Text behaviour is kept exactly.** *Prediction:* text KL is 0 and the top-1 agreement is 100% for the
+  image-position LoRA at any learning rate, by construction; this is checked, not assumed.
+- **H1.9 Most of the LoRA gain survives.** The frozen text queries read keys and values that the adapted
+  projections produce at the image positions in all 32 layers, so the model can still reshape what the text
+  tokens see; what it cannot do is change how captions are written. *Prediction:* the image-position LoRA recovers
+  40-80% of the caption-loss gain of plain LoRA at the same learning rate (plain LoRA at 3e-3: -0.137 nats), and
+  its gap(no image) stays at the baseline level (about 1.27), while plain LoRA lowered it to 0.78 by learning the
+  caption style inside the LM.
+- **H1.10 Lower learning rates trade loss for text KL monotonically.** *Prediction:* for plain LoRA at 1e-4, 3e-4,
+  1e-3 the caption loss rises and the text KL falls as the learning rate falls, and no learning rate gives both a
+  text KL below 0.1 and more than half of the loss gain of 3e-3.
+
 ## Block 2: full-budget alignment and the ready model (written before the screening results were seen)
 
 Rule for choosing our version, fixed in advance: among the screening runs take the lowest val caption loss, with
