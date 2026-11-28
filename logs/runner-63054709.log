@@ -27,3 +27,5 @@ Checked 78 packages in 1ms
 11-28T18:24:19 finished scr_mlp exit 0
 11-28T18:24:27 start scr_base_seed1
 11-28T18:33:04 finished scr_base_seed1 exit 0
+11-28T18:33:07 start scr_mlp_full
+11-28T18:33:17 finished scr_mlp_full exit 1
