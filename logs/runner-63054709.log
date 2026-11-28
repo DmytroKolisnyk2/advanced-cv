@@ -54,3 +54,9 @@ Checked 78 packages in 1ms
 11-28T20:01:03 finished flickr_test_align exit 0
 11-28T20:01:06 start align_lora
 11-28T20:30:52 finished align_lora exit 0
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File ckpt/align_lora/final.pt is 57.56 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+11-28T20:31:02 code version e31ba94c
+Checked 78 packages in 1ms
+11-28T20:31:02 start ready_wrong_norm
