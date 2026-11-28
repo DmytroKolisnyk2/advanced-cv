@@ -26,3 +26,6 @@ xargs: unmatched double quote; by default quotes are special to xargs unless you
 xargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option
 11-28T17:37:30 start lr_conn_3e-3
 11-28T17:37:39 finished lr_conn_3e-3 exit 1
+xargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option
+11-28T17:37:45 start pick_lr_conn
+11-28T17:37:49 finished pick_lr_conn exit 1

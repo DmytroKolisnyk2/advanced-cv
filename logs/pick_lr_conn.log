@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/advanced-cv/assignment-3/scripts/pick.py", line 26, in <module>
+    main()
+  File "/workspace/advanced-cv/assignment-3/scripts/pick.py", line 16, in main
+    table[value] = json.loads((RESULTS / run / "train.json").read_text())["final"]["val_loss"]
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/advanced-cv/assignment-3/results/lr_conn_3e-4/train.json'
