@@ -30,3 +30,5 @@ Checked 78 packages in 1ms
 11-28T20:01:24 finished ftlr_1e-3 exit 0
 11-28T20:01:29 start ftlr_1e-2
 11-28T20:12:59 finished ftlr_1e-2 exit 0
+11-28T20:13:03 start pick_lr_ft
+11-28T20:13:09 finished pick_lr_ft exit 0
