@@ -12,3 +12,4 @@ scr_lora_lr1e-4 | bash remote/align_job.sh screen scr_lora_lr1e-4 $(cat results/
 align_mine | BEAMS="1 3" bash remote/align_job.sh align align_mine $(cat results/sweep/lr_connector.args) train.regime=lora_image train.lr_lm=3e-3
 flickr_test_align | for run in align_base align_mine; do uv run python scripts/evaluate.py --run $run --suite flickr --split test --parts loss captions --beams 1 3; done
 align_lora | BEAMS="1 3" bash remote/align_job.sh align align_lora $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=3e-3
+ft_base | bash remote/ft_job.sh ft ft_base "find gaps flip scene describe" model.init_from=align_base $(cat results/sweep/lr_ft.args) && uv run python scripts/evaluate.py --run ft_base --suite flickr --split test --parts loss captions --beams 1 3

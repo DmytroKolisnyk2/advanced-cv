@@ -1,5 +1,6 @@
 # transfer probes: the same find-only fine-tuning from different starts
 prepare_j | uv run python scripts/prepare_data.py
+ft_mine_find | bash remote/ft_job.sh ft ft_mine_find "find gaps flip" model.init_from=align_mine $(cat results/sweep/lr_ft.args) "train.tasks=[find]" && uv run python scripts/evaluate.py --run ft_mine_find --suite flickr --split test --parts loss captions --beams 1 3
 tp_none | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_none "find" $(cat results/sweep/lr_ft.args)
 tp_scr_mlp | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_mlp "find" model.init_from=scr_mlp $(cat results/sweep/lr_ft.args)
 tp_scr_pool | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_pool "find" model.init_from=scr_pool $(cat results/sweep/lr_ft.args)

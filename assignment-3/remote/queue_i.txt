@@ -6,3 +6,4 @@ scr_lora_img_mlp | bash remote/align_job.sh screen scr_lora_img_mlp $(cat result
 ftlr_1e-3 | bash remote/ft_job.sh ft_probe ftlr_1e-3 "find" model.init_from=scr_base train.lr_lm=1e-3
 ftlr_1e-2 | bash remote/ft_job.sh ft_probe ftlr_1e-2 "find" model.init_from=scr_base train.lr_lm=1e-2
 pick_lr_ft | needs=results/ftlr_3e-3/refcoco_val_find.json | uv run python scripts/pick.py --metric find_acc --key train.lr_lm --out lr_ft --runs ftlr_3e-4=3e-4 ftlr_1e-3=1e-3 ftlr_3e-3=3e-3 ftlr_1e-2=1e-2
+ft_mine | bash remote/ft_job.sh ft ft_mine "find gaps flip scene describe" model.init_from=align_mine $(cat results/sweep/lr_ft.args) && uv run python scripts/evaluate.py --run ft_mine --suite flickr --split test --parts loss captions --beams 1 3
