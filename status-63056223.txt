@@ -1,8 +1,7 @@
-Sat Nov 28 19:00:21 UTC 2026
+Sat Nov 28 19:04:25 UTC 2026
 job: tp_scr_lora
-NVIDIA GeForce RTX 4090, 99 %, 15810 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 99 %, 16820 MiB, 24564 MiB
 overlay         120G   59G   62G  49% /
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
 text_model.head.weight                                       | UNEXPECTED |  | 
@@ -17,3 +16,4 @@ Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3884.32it/s]
 [tp_scr_lora] 120624 train examples, 1500 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[tp_scr_lora] step 500/1500 examples=32000.0000 train_loss=1.0745 lr_scale=0.7784 grad_norm=0.1082 gpu_minutes=4.6571 val_find=1.0799 val_loss=1.0799
