@@ -1,1 +1,9 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ready/flickr_val_captions_prompt1: {"bleu4": 0.06274396910080776, "cider": 0.002131716028390973, "mean_len": 41.81163708086785, "n": 1014}
+ready flickr val ['captions'] in 32s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ready/flickr_val_captions_prompt2: {"bleu4": 0.11470994840263683, "cider": 0.2576586301542301, "mean_len": 22.064102564102566, "n": 1014}
+ready flickr val ['captions'] in 14s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ready/flickr_val_captions_prompt3: {"bleu4": 0.1442973456231746, "cider": 0.36605276222569033, "mean_len": 20.595660749506905, "n": 1014}
+ready flickr val ['captions'] in 14s
