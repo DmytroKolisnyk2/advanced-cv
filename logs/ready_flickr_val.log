@@ -1,0 +1,6 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ready/flickr_val_loss: {"loss_true": 2.4381574589866073, "loss_other": 3.736098301889434, "gap_other": 1.2979408429028267, "loss_permuted": 2.45479816820705, "gap_permuted": 0.016640709220442584, "loss_none": 3.283443510943203, "gap_none": 0.8452860519565957, "captions": 5070, "images": 1014}
+ready/flickr_val_captions: {"bleu4": 0.1434933561347869, "cider": 0.23405191304445977, "mean_len": 23.96646942800789, "n": 1014}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  88%|████████▊ | 256/290 [00:00<00:00, 2559.73it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2646.21it/s]
+ready/text_kl: {"kl": 0.27597830098797144, "top1_agreement": 0.7872454448017149, "positions": 1866, "prompts": 64}
+ready flickr val ['loss', 'captions', 'kl'] in 89s

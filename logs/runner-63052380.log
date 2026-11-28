@@ -11,3 +11,5 @@ everything's installed!
 11-28T17:32:37 finished prepare_b exit 0
 11-28T17:32:41 start port
 11-28T17:33:19 finished port exit 0
+11-28T17:33:25 start ready_flickr_val
+11-28T17:35:01 finished ready_flickr_val exit 0
