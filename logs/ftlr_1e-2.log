@@ -31,3 +31,4 @@ Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 136/290 [00:00<00:00, 1164.74it/s]Loading weights:  87%|████████▋ | 253/290 [00:00<00:00, 1158.63it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1256.88it/s]
 [ftlr_1e-2] 120624 train examples, 1500 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[ftlr_1e-2] step 500/1500 examples=32000.0000 train_loss=2.9880 lr_scale=0.7784 grad_norm=1.7736 gpu_minutes=3.0551 val_find=2.6371 val_loss=2.6371
