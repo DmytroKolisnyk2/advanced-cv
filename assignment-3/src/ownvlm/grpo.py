@@ -142,7 +142,9 @@ def train_grpo(cfg, log=print):
 
 def before_after(before_rows, after_rows, examples):
     before = {r["sent_id"]: r for r in before_rows}
-    hits_before = [before[r["sent_id"]]["hit"] for r in after_rows]
+    after_rows = [r for r in after_rows if r["sent_id"] in before]
+    before_rows = [before[r["sent_id"]] for r in after_rows]
+    hits_before = [r["hit"] for r in before_rows]
     hits_after = [r["hit"] for r in after_rows]
-    return {"before": behaviour(before_rows, examples), "after": behaviour(after_rows, examples),
+    return {"n": len(after_rows), "before": behaviour(before_rows, examples), "after": behaviour(after_rows, examples),
             "mcnemar_after_vs_before": mcnemar_exact(hits_after, hits_before)}
