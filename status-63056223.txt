@@ -1,4 +1,5 @@
-Sat Nov 28 18:10:02 UTC 2026
-job: 
+Sat Nov 28 18:14:06 UTC 2026
+job: prepare_h
 NVIDIA GeForce RTX 4090, 0 %, 1 MiB, 24564 MiB
-overlay         120G   16G  105G  14% /
+overlay         120G   17G  104G  14% /
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
