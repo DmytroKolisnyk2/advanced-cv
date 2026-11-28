@@ -1,0 +1,24 @@
+{
+ "train": {
+  "images": 16994,
+  "objects": 42404,
+  "phrases": 120624,
+  "phrases_per_image": 7.098034600447217,
+  "spatial_word_share": 0.6422353760445683,
+  "left_right_share": 0.4619395808462661,
+  "person_share": 0.49554287331383834,
+  "median_box_area_share": 0.15607724304767978,
+  "mean_words_per_phrase": 3.4915937126939913
+ },
+ "val": {
+  "images": 1500,
+  "objects": 3811,
+  "phrases": 10834,
+  "phrases_per_image": 7.222666666666667,
+  "spatial_word_share": 0.6549750784567103,
+  "left_right_share": 0.4710171681742662,
+  "person_share": 0.5030175806874836,
+  "median_box_area_share": 0.1508569983167447,
+  "mean_words_per_phrase": 3.5717186634668634
+ }
+}

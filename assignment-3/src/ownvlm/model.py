@@ -76,8 +76,9 @@ class VLM(nn.Module):
             embeds = embeds.masked_scatter(image_mask.to(device).unsqueeze(-1), image_tokens.to(embeds.dtype))
         return embeds, attention.to(device), labels.to(device)
 
-    def nll(self, images, prompts, answers, use_image=True, permute_seeds=None, max_answer_tokens=64):
-        image_tokens = self.encode_images(images, permute_seeds) if use_image else None
+    def nll(self, images, prompts, answers, use_image=True, permute_seeds=None, max_answer_tokens=64, image_tokens=None):
+        if image_tokens is None and use_image:
+            image_tokens = self.encode_images(images, permute_seeds)
         embeds, attention, labels = self.build(image_tokens, prompts, answers, max_answer_tokens)
         hidden = self.lm.model(inputs_embeds=embeds, attention_mask=attention).last_hidden_state
         targets = labels[:, 1:]
@@ -89,8 +90,9 @@ class VLM(nn.Module):
 
     @torch.no_grad()
     def generate(self, images, prompts, max_new_tokens, use_image=True, permute_seeds=None, num_beams=1,
-                 sample=False, temperature=1.0, num_return=1):
-        image_tokens = self.encode_images(images, permute_seeds) if use_image else None
+                 sample=False, temperature=1.0, num_return=1, image_tokens=None):
+        if image_tokens is None and use_image:
+            image_tokens = self.encode_images(images, permute_seeds)
         embeds, attention, _ = self.build(image_tokens, prompts, left_pad=True)
         config = GenerationConfig(max_new_tokens=max_new_tokens, do_sample=sample, num_beams=num_beams,
                                   temperature=temperature if sample else None, top_k=0 if sample else None,

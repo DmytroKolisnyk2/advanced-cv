@@ -35,7 +35,7 @@ def prepare(model, cfg):
         model.embedding_hook.remove()
         model.embedding_hook = None
     model.requires_grad_(False)
-    model.connector.requires_grad_(True)
+    model.connector.requires_grad_(cfg["train"].get("train_connector", True))
     regime = cfg["train"]["regime"]
     if regime == "lora":
         spec = cfg["train"]["lora"]

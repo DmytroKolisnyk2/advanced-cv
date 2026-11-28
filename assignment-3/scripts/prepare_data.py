@@ -110,7 +110,7 @@ def fetch(url, tries=5):
             time.sleep(2 ** attempt)
 
 
-def prepare_refcoco(cfg, root):
+def prepare_refcoco(cfg, root, tables_only=False):
     out = root / "refcoco"
     if (out / "done").exists():
         return
@@ -133,6 +133,10 @@ def prepare_refcoco(cfg, root):
     captions = captions.set_index("cocoid").loc[images["image_id"], "sentences"]
     images["captions"] = [list(c) for c in captions]
 
+    refs.to_parquet(out / "refs.parquet")
+    images.to_parquet(out / "images.parquet")
+    if tables_only:
+        return
     store = open_store(root / "coco" / "images.npy", len(images), size)
     template = cfg["data"]["coco_image_url"]
     t0 = time.time()
@@ -143,8 +147,6 @@ def prepare_refcoco(cfg, root):
             if row % 2000 == 0:
                 print(f"coco {row}/{len(images)} {time.time() - t0:.0f}s", flush=True)
     store.flush()
-    refs.to_parquet(out / "refs.parquet")
-    images.to_parquet(out / "images.parquet")
     stats = {split: {"images": int(group["image_id"].nunique()), "objects": len(group),
                      "phrases": int(group["phrases"].map(len).sum())} for split, group in refs.groupby("split")}
     (out / "done").write_text(json.dumps(stats))
@@ -155,13 +157,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--set", nargs="*", default=[])
     parser.add_argument("--only", choices=["flickr", "refcoco"])
+    parser.add_argument("--tables-only", action="store_true", help="RefCOCO annotation tables without the images")
     args = parser.parse_args()
     cfg = load_config(overrides=args.set)
     root = data_root(cfg)
     if args.only != "refcoco":
         prepare_flickr(cfg, root)
     if args.only != "flickr":
-        prepare_refcoco(cfg, root)
+        prepare_refcoco(cfg, root, args.tables_only)
 
 
 if __name__ == "__main__":

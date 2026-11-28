@@ -18,9 +18,9 @@ def autocast(device):
 
 
 def parameter_groups(model, spec):
-    connector = list(model.connector.parameters())
+    connector = [p for p in model.connector.parameters() if p.requires_grad]
     embedding = model.lm.get_input_embeddings().weight
-    groups = [{"params": connector, "lr": spec["lr_connector"], "name": "connector"}]
+    groups = [{"params": connector, "lr": spec["lr_connector"], "name": "connector"}] if connector else []
     if spec["regime"] == "lora":
         groups.append({"params": lora_parameters(model.lm), "lr": spec["lr_lm"], "name": "lora"})
     elif spec["regime"] == "full":
