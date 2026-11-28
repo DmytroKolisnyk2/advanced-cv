@@ -1,6 +1,6 @@
-Sat Nov 28 20:11:52 UTC 2026
+Sat Nov 28 20:16:00 UTC 2026
 job: align_lora
-NVIDIA GeForce RTX 4090, 97 %, 18952 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 98 %, 18952 MiB, 24564 MiB
 overlay         120G   62G   59G  51% /
 text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
