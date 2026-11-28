@@ -27,3 +27,6 @@ Checked 78 packages in 7ms
 11-28T18:34:22 finished lr_lora_1e-3 exit 0
 11-28T18:34:29 start lr_conn_1e-2
 11-28T18:39:21 finished lr_conn_1e-2 exit 0
+11-28T18:39:26 code version c00ded67
+Checked 78 packages in 1ms
+11-28T18:39:28 start lr_lora_3e-3

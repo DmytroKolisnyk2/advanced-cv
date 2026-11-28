@@ -1,19 +1,19 @@
-Sat Nov 28 18:39:13 UTC 2026
-job: lr_conn_1e-2
-NVIDIA GeForce RTX 4090, 100 %, 17166 MiB, 24564 MiB
+Sat Nov 28 18:43:16 UTC 2026
+job: lr_lora_3e-3
+NVIDIA GeForce RTX 4090, 100 %, 19102 MiB, 24564 MiB
 overlay         120G   59G   62G  49% /
-text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
 text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
 logit_scale                                                  | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 5667.32it/s]
-[lr_conn_1e-2] 145000 train examples, 500 steps of 64, parameters {'connector': 11796480, 'trainable': 11796480, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  81%|████████▏ | 236/290 [00:00<00:00, 2346.26it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2279.03it/s]
+[lr_lora_3e-3] 145000 train examples, 500 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
