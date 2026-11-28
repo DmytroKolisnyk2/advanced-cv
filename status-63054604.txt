@@ -1,5 +1,4 @@
-Sat Nov 28 18:00:43 UTC 2026
-job: lr_conn_3e-3
-NVIDIA GeForce RTX 4090, 0 %, 4 MiB, 24564 MiB
-overlay         120G   58G   63G  48% /
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Sat Nov 28 18:04:52 UTC 2026
+job: 
+NVIDIA GeForce RTX 4090, 0 %, 1 MiB, 24564 MiB
+overlay         120G   60G   61G  50% /
