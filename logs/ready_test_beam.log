@@ -1,0 +1,3 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ready/flickr_test_captions_beam3: {"bleu4": 0.15236675649695422, "cider": 0.25864107906733225, "mean_len": 23.304, "n": 1000}
+ready flickr test ['captions'] in 21s
