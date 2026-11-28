@@ -1,0 +1,10 @@
+11-28T17:36:25 runner starting on 6c3c7bcb6468, branch d/dazzling-bardeen-3cdgsu
+downloading uv 0.13.10 x86_64-unknown-linux-gnu
+installing to /root/.local/bin
+  uv
+  uvx
+everything's installed!
+11-28T17:36:35 code version e804547a
+ + tzdata==2026.6
+ + urllib3==2.8.0
+11-28T17:40:23 start prepare_e
