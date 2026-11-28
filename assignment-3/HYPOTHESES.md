@@ -78,6 +78,38 @@ tokens, with no image, each minus the loss with the true image), text KL when th
   for the full budget (290k pairs, 2 epochs):* val loss 0.2-0.3 below the baseline, BLEU-4 on val 3-6 points higher
   (baseline 13-18, ours 18-24), text KL of ours below 0.1 nats per token.
 
+### Outcome (block 1)
+
+Numbers: `results/tables/sweeps.md`, `results/tables/screening.md`, per-run files in `results/scr_*`, `results/lr_*`.
+Learning rates chosen by the val caption loss on 32k pairs: connector 3e-3 (2.321, 2.254, 2.231, 2.244 for
+3e-4, 1e-3, 3e-3, 1e-2), LoRA 3e-3 (2.179, 2.154, 2.122, 2.097 for 1e-4 ... 3e-3, still falling at the edge of the
+grid). Noise: the baseline with another seed gives 2.195 against 2.194 in loss and 27.9 against 28.7 in BLEU-4, so
+loss differences above 0.01 are real and BLEU-4 differences below 1 point are not.
+
+- H1.1 **direction confirmed, size overestimated.** LoRA lowers the val loss by 0.137 (2.194 -> 2.057; predicted
+  0.15-0.30), the MLP changes it by +0.003 (predicted below 0.05). The frozen LM reads the 64 vectors much better
+  than assumed: the connector-only baseline already has BLEU-4 28.7 on val after 80k pairs.
+- H1.2 **half wrong.** Full fine-tuning (lr 5e-5) reaches 2.049, within 0.05 of LoRA as predicted. But its text KL
+  is 0.43, lower than LoRA at 3e-3 (0.83), not 3 times higher. The text drift follows the learning rate, not the
+  number of trained parameters: LoRA at 1e-3 has the same text KL (0.45) at a slightly worse loss (2.075).
+- H1.3 **confirmed for the loss, underestimated for the captions.** 256 tokens: loss -0.060 (predicted 0.03-0.08),
+  GPU-minutes 13.8 against 6.9, i.e. 2.0 times (predicted 2-2.5). BLEU-4 rises by 2.4 points and CIDEr by 0.07,
+  which is more than "a little": the best captions of the screening. Outside the budget rule, so not our version.
+- H1.4 **confirmed.** Average pooling + MLP is 0.022 worse than pixel shuffle + MLP (2.219 against 2.197;
+  predicted 0.02-0.06) with 7.5 times fewer connector parameters. BLEU-4 is the same within noise.
+- H1.5 **confirmed only at the baseline learning rate.** The resampler at 3e-3 is 0.31 worse (2.503, BLEU-4 20.0).
+  With its own learning rate (3e-4) it is 0.058 worse (2.252) and has the same BLEU-4 as the baseline (28.7): the
+  predicted 0.10 does not hold. Comparing connectors at one shared learning rate is unfair to those with attention
+  layers.
+- H1.6 **order confirmed, the permutation gap was badly overestimated.** For every run gap(another image) >
+  gap(no image) > gap(permuted) > 0; for the baseline 1.357, 1.272 and 0.010 (predicted 1.0-1.8, 0.7-1.4 and
+  0.1-0.4). Shuffling the 64 image tokens costs 0.01 nats: for captions the LM reads them as a bag. The ranking
+  of the permutation gaps is the opposite of the prediction: the resampler has the largest (0.084), because each
+  query learns its own role, and 256 tokens are at 0.015.
+- H1.7 **wrong.** The expected version (MLP + LoRA) is not the one that goes on: the MLP adds nothing (with LoRA it
+  is even 0.029 worse than the linear layer), and LoRA at the learning rate chosen by the loss breaks the text-KL
+  constraint (0.83 and 1.01). The predicted BLEU-4 levels (13-18 and 18-24) were far too low. See block 1b.
+
 ## Block 1b: LoRA only at the image positions (added after the first LoRA result, before these runs)
 
 What was seen so far in block 1: LoRA at the learning rate chosen by the val loss (3e-3) lowers the caption loss by

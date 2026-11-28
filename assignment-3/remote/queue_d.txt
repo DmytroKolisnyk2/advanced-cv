@@ -5,6 +5,7 @@ scr_lora_lr1e-3 | bash remote/align_job.sh screen scr_lora_lr1e-3 $(cat results/
 scr_lora_img_lr3e-3 | bash remote/align_job.sh screen scr_lora_img_lr3e-3 $(cat results/sweep/lr_connector.args) train.regime=lora_image train.lr_lm=3e-3
 scr_lora_img_lr1e-2 | bash remote/align_job.sh screen scr_lora_img_lr1e-2 $(cat results/sweep/lr_connector.args) train.regime=lora_image train.lr_lm=1e-2
 ftlr_3e-4 | bash remote/ft_job.sh ft_probe ftlr_3e-4 "find" model.init_from=scr_base train.lr_lm=3e-4
+ftlr_3e-3 | bash remote/ft_job.sh ft_probe ftlr_3e-3 "find" model.init_from=scr_base train.lr_lm=3e-3
 tp_scr_pool | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_pool "find" model.init_from=scr_pool $(cat results/sweep/lr_ft.args)
 tp_scr_resampler | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_resampler "find" model.init_from=scr_resampler_lr3e-4 $(cat results/sweep/lr_ft.args)
 tp_scr_tok256 | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_tok256 "find" model.init_from=scr_tok256 train.accumulate=2 $(cat results/sweep/lr_ft.args)
