@@ -14,4 +14,5 @@ flickr_test_align | for run in align_base align_mine; do uv run python scripts/e
 align_lora | BEAMS="1 3" bash remote/align_job.sh align align_lora $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=3e-3
 ready_wrong_norm | uv run python scripts/train.py --config ready && uv run python scripts/evaluate.py --run ready --suite flickr --split val --parts loss captions --tag _siglip_norm --set model.ready_image_scale=siglip
 tp_img_no_adapters | needs=checkpoints/scr_lora_img_lr3e-3/final.pt | bash remote/ft_job.sh ft_probe tp_img_no_adapters "find" model.init_from=scr_lora_img_lr3e-3 model.drop_parent_adapters=true $(cat results/sweep/lr_ft.args)
+flickr_test_align_lora | uv run python scripts/evaluate.py --run align_lora --suite flickr --split test --parts loss captions --beams 1 3
 ft_base | bash remote/ft_job.sh ft ft_base "find gaps flip scene describe" model.init_from=align_base $(cat results/sweep/lr_ft.args) && uv run python scripts/evaluate.py --run ft_base --suite flickr --split test --parts loss captions --beams 1 3

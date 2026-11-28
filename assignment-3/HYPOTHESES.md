@@ -195,6 +195,40 @@ one 512 x 512 image. Decoding (greedy or 3 beams) is chosen on val, the test spl
   ready model has seen most RefCOCO val and test photos (not their referring phrases) during pre-training. This
   cannot be undone and has to be stated next to every number of block 3.
 
+### Outcome (block 2)
+
+Numbers: `results/tables/alignment_val.md`, `results/tables/alignment_test.md`, `results/ready/`,
+`results/blind/ready_training_data.json`. Flickr30k test, beam search with 3 beams for our models:
+
+| Model | loss | BLEU-4 | CIDEr | words | gap another image | gap permuted | gap no image | text KL |
+|---|---|---|---|---|---|---|---|---|
+| Baseline (connector only) | 2.150 | 31.0 | 0.793 | 11.6 | 1.594 | 0.008 | 1.318 | 0 |
+| Ours (LoRA at image positions) | 2.065 | 32.0 | 0.819 | 11.9 | 1.681 | 0.004 | 1.402 | 0 |
+| Ready model, greedy | 2.427 | 14.5 | 0.236 | 23.5 | 1.331 | 0.015 | 0.862 | 0.276 |
+
+- H2.1 **confirmed, in a stronger form.** The chosen version has the baseline's connector, so the regime explains
+  100% of the gap; in the screening the MLP changed the loss by +0.003 alone and by +0.029 together with LoRA.
+- H2.2 **direction right, sizes too large.** From 80k to 290k pairs the baseline improves by 0.026 nats on val
+  (predicted 0.05-0.10) and our version by 0.041 (predicted 0.08-0.15). Both are close to saturation after one
+  third of the budget; the LoRA version does gain more from the extra data.
+- H2.3 **confirmed in direction, our levels were underestimated again.** Ready model: BLEU-4 14.5 (predicted 8-15),
+  CIDEr 0.24 (predicted 0.30-0.50; lower because its captions are twice as long), loss 0.36 above ours (predicted
+  more than 0.3). Our version: BLEU-4 32.0 and CIDEr 0.82 (predicted 18-24 and 0.50-0.65).
+- H2.4 **wrong.** The ready model's gap(another image) is 1.33, smaller than the baseline's 1.59, not 1.5 times
+  larger; its permutation gap is 0.015, as close to zero as ours. On captions it reads the image tokens as a bag
+  just like our models, and a model with a lower loss on the true photo has more to lose from a wrong one. The
+  caption gaps are not a measure of "who sees better" across models with different caption styles.
+- H2.5 **confirmed.** 3 beams add 1.5 BLEU-4 on val to the baseline (28.9 -> 30.4) and 1.2 to ours (30.9 -> 32.1).
+- H2.6 **confirmed, and the leak is larger than predicted.** No Flickr30k caption subset; many COCO-based subsets.
+  Beyond the prediction: the training set also contains our two object tasks in the LLaVA format (974
+  conversations with "provide the bounding box coordinate of the region this sentence describes", 1,094 with
+  "provide a short description for this region", boxes as four floats in [0, 1]).
+- **Not predicted: what plain LoRA does to the LM at the full budget.** The plain-LoRA reference (lr 3e-3, 290k
+  pairs) has the best captions (val loss 2.010, BLEU-4 32.1 greedy) and text KL 1.11 with 61.8% top-1 agreement.
+  Asked "Explain in two sentences why the sky is blue." it answers "A man in a blue shirt is standing in front of
+  a blue sky."; asked for a haiku about autumn rain, "A man in a red shirt is walking through the rain." The LM
+  has become a captioner. Our version gives the same answers as the original LM, token for token.
+
 ## Block 3: fine-tuning to find and describe objects (RefCOCO, everything chosen on val)
 
 Recipe, the same for every run: connector + LoRA (r = 16 on q, k, v, o) on top of the aligned model, image encoder
