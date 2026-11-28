@@ -1,5 +1,5 @@
-Sat Nov 28 17:56:39 UTC 2026
-job: ready_prompts
-NVIDIA GeForce RTX 4090, 100 %, 7168 MiB, 24564 MiB
+Sat Nov 28 18:00:43 UTC 2026
+job: lr_conn_3e-3
+NVIDIA GeForce RTX 4090, 0 %, 4 MiB, 24564 MiB
 overlay         120G   58G   63G  48% /
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
