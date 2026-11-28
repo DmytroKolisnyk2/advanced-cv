@@ -1,6 +1,6 @@
-Sat Nov 28 18:45:53 UTC 2026
+Sat Nov 28 18:49:56 UTC 2026
 job: scr_tok256
-NVIDIA GeForce RTX 4090, 99 %, 22966 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 99 %, 23064 MiB, 24564 MiB
 overlay         120G   60G   61G  50% /
 text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
