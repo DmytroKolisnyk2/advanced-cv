@@ -47,7 +47,7 @@ def main():
     report = {"image_tokens_max_abs_diff": (ref_tokens - our_tokens).abs().max().item(),
               "image_tokens_scale": ref_tokens.abs().mean().item(), "logits_max_abs_diff": 0.0, "argmax_agreement": 1.0}
     for i in range(len(prompts)):
-        embeds, attention, _ = ours.build(our_tokens[i:i + 1], prompts[i:i + 1], answers[i:i + 1])
+        embeds, attention, _, _ = ours.build(our_tokens[i:i + 1], prompts[i:i + 1], answers[i:i + 1])
         our_logits = ours.lm.lm_head(ours.lm.model(inputs_embeds=embeds, attention_mask=attention).last_hidden_state)
         ref_logits = decoder.head(decoder(embeds)[0])
         report["logits_max_abs_diff"] = max(report["logits_max_abs_diff"], (ref_logits - our_logits).abs().max().item())

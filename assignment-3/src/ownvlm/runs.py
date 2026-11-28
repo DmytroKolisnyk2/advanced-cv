@@ -37,9 +37,10 @@ def prepare(model, cfg):
     model.requires_grad_(False)
     model.connector.requires_grad_(cfg["train"].get("train_connector", True))
     regime = cfg["train"]["regime"]
-    if regime == "lora":
+    if regime in ("lora", "lora_image"):
         spec = cfg["train"]["lora"]
-        add_lora(model.lm, spec["targets"], spec["r"], spec["alpha"], spec["dropout"])
+        context = model.lora_context if regime == "lora_image" else None
+        add_lora(model.lm, spec["targets"], spec["r"], spec["alpha"], spec["dropout"], context)
     elif regime == "full":
         model.lm.requires_grad_(True)
     if model.loc_start is not None and regime != "full":

@@ -123,3 +123,40 @@ def test_render_tasks_and_label_preserving_flip():
     assert render(dict(example, task="describe"), prompts, "loc") == (
         "Describe the object in the box <loc100><loc200><loc400><loc900>.", "left zebra")
     assert render({"task": "caption", "answer": "A dog."}, prompts, "digits") == ("Caption.", "A dog.")
+
+
+def test_image_position_lora_leaves_text_positions_untouched():
+    torch.manual_seed(0)
+    context = {"image_mask": None}
+    base = nn.Linear(16, 8, bias=False)
+    plain = LoRALinear(nn.Linear(16, 8, bias=False), r=4, alpha=8)
+    plain.base.weight.data.copy_(base.weight)
+    gated = LoRALinear(base, r=4, alpha=8, context=context)
+    nn.init.normal_(gated.lora_b)
+    plain.lora_a.data.copy_(gated.lora_a)
+    plain.lora_b.data.copy_(gated.lora_b)
+    x = torch.randn(2, 5, 16)
+    assert torch.equal(gated(x), base(x))
+    context["image_mask"] = torch.tensor([[0, 1, 1, 0, 0], [1, 1, 0, 0, 0]], dtype=torch.bool)
+    out = gated(x)
+    mask = context["image_mask"]
+    assert torch.allclose(out[mask], plain(x)[mask], atol=1e-6) and torch.equal(out[~mask], base(x)[~mask])
+    assert torch.equal(gated(x[:, :1]), base(x[:, :1]))
+    assert torch.allclose(gated(x.repeat_interleave(3, 0)), out.repeat_interleave(3, 0), atol=1e-6)
+
+
+def test_plain_lora_on_top_of_image_position_lora_merges_into_the_base_weight():
+    torch.manual_seed(0)
+    context = {"image_mask": torch.tensor([[1, 1, 0, 0]], dtype=torch.bool)}
+    model = nn.ModuleList([attention_layer()])
+    add_lora(model, ["q_proj"], r=2, alpha=4, context=context)
+    nn.init.normal_(model[0].q_proj.lora_b)
+    add_lora(model, ["q_proj"], r=2, alpha=4)
+    outer = model[0].q_proj
+    assert isinstance(outer.base, LoRALinear) and len(lora_parameters(model)) == 2
+    nn.init.normal_(outer.lora_b)
+    x = torch.randn(1, 4, 960)
+    expected = outer(x)
+    merge_lora(model)
+    assert model[0].q_proj.context is context and isinstance(model[0].q_proj.base, nn.Linear)
+    assert torch.allclose(model[0].q_proj(x), expected, atol=1e-4)

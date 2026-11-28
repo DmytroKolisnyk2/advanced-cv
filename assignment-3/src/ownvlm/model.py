@@ -27,6 +27,7 @@ class VLM(nn.Module):
         self.pad = tokenizer.pad_token_id
         self.base_vocab = lm.get_input_embeddings().weight.shape[0]
         self.loc_start = None
+        self.lora_context = {"image_mask": None}
 
     @property
     def device(self):
@@ -72,15 +73,18 @@ class VLM(nn.Module):
                 labels[i, start + len(row) - len(answer):start + len(row)] = torch.tensor(answer)
         device = self.device
         embeds = self.lm.get_input_embeddings()(ids.to(device))
+        image_mask = image_mask.to(device)
         if n_image:
-            embeds = embeds.masked_scatter(image_mask.to(device).unsqueeze(-1), image_tokens.to(embeds.dtype))
-        return embeds, attention.to(device), labels.to(device)
+            embeds = embeds.masked_scatter(image_mask.unsqueeze(-1), image_tokens.to(embeds.dtype))
+        return embeds, attention.to(device), labels.to(device), image_mask
 
     def nll(self, images, prompts, answers, use_image=True, permute_seeds=None, max_answer_tokens=64, image_tokens=None):
         if image_tokens is None and use_image:
             image_tokens = self.encode_images(images, permute_seeds)
-        embeds, attention, labels = self.build(image_tokens, prompts, answers, max_answer_tokens)
+        embeds, attention, labels, self.lora_context["image_mask"] = self.build(image_tokens, prompts, answers,
+                                                                              max_answer_tokens)
         hidden = self.lm.model(inputs_embeds=embeds, attention_mask=attention).last_hidden_state
+        self.lora_context["image_mask"] = None
         targets = labels[:, 1:]
         keep = targets != -100
         logits = self.lm.lm_head(hidden[:, :-1][keep])
@@ -93,12 +97,13 @@ class VLM(nn.Module):
                  sample=False, temperature=1.0, num_return=1, image_tokens=None):
         if image_tokens is None and use_image:
             image_tokens = self.encode_images(images, permute_seeds)
-        embeds, attention, _ = self.build(image_tokens, prompts, left_pad=True)
+        embeds, attention, _, self.lora_context["image_mask"] = self.build(image_tokens, prompts, left_pad=True)
         config = GenerationConfig(max_new_tokens=max_new_tokens, do_sample=sample, num_beams=num_beams,
                                   temperature=temperature if sample else None, top_k=0 if sample else None,
                                   num_return_sequences=num_return, eos_token_id=self.eos, pad_token_id=self.pad,
                                   repetition_penalty=1.0)
         ids = self.lm.generate(inputs_embeds=embeds, attention_mask=attention, generation_config=config)
+        self.lora_context["image_mask"] = None
         return [text.strip() for text in self.tokenizer.batch_decode(ids, skip_special_tokens=True)], ids
 
     def add_location_tokens(self):

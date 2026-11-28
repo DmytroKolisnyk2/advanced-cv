@@ -21,7 +21,7 @@ def parameter_groups(model, spec):
     connector = [p for p in model.connector.parameters() if p.requires_grad]
     embedding = model.lm.get_input_embeddings().weight
     groups = [{"params": connector, "lr": spec["lr_connector"], "name": "connector"}] if connector else []
-    if spec["regime"] == "lora":
+    if spec["regime"] in ("lora", "lora_image"):
         groups.append({"params": lora_parameters(model.lm), "lr": spec["lr_lm"], "name": "lora"})
     elif spec["regime"] == "full":
         groups.append({"params": [p for p in model.lm.parameters() if p.requires_grad], "lr": spec["lr_lm"], "name": "lm"})
