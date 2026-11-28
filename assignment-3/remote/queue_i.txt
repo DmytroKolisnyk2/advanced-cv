@@ -1,0 +1,2 @@
+# fourth machine
+prepare_i | uv run python scripts/prepare_data.py
