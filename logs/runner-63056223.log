@@ -31,3 +31,7 @@ Checked 78 packages in 7ms
 Checked 78 packages in 1ms
 11-28T18:39:28 start lr_lora_3e-3
 11-28T18:44:35 finished lr_lora_3e-3 exit 0
+11-28T18:44:39 code version ac774ae5
+Checked 78 packages in 2ms
+11-28T18:44:41 start pick_lr_lora
+11-28T18:44:43 finished pick_lr_lora exit 0
