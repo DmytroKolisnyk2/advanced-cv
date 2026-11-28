@@ -8,3 +8,5 @@ scr_mlp | needs=results/sweep/lr_connector.args | bash remote/align_job.sh scree
 scr_base_seed1 | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_base_seed1 $(cat results/sweep/lr_connector.args) train.seed=1
 scr_mlp_full | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_mlp_full $(cat results/sweep/lr_connector.args) train.regime=full train.lr_lm=5e-5 train.accumulate=2 model.connector.type=shuffle_mlp
 align_base | needs=results/sweep/lr_connector.args | BEAMS="1 3" bash remote/align_job.sh align align_base $(cat results/sweep/lr_connector.args)
+tp_none | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_none "find" $(cat results/sweep/lr_lora.args)
+tp_scr_mlp | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_mlp "find" model.init_from=scr_mlp $(cat results/sweep/lr_lora.args)

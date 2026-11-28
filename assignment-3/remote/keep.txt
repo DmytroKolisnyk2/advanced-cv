@@ -3,6 +3,7 @@ scr_mlp
 scr_pool
 scr_tok256
 scr_resampler
+scr_resampler_lr3e-4
 scr_lora
 scr_mlp_lora
 align_base

@@ -8,3 +8,5 @@ lr_lora_3e-3 | needs=results/sweep/lr_connector.args | uv run python scripts/tra
 pick_lr_lora | needs=results/lr_lora_3e-3/train.json | uv run python scripts/pick.py --key train.lr_lm --out lr_lora --runs lr_lora_1e-4=1e-4 lr_lora_3e-4=3e-4 lr_lora_1e-3=1e-3 lr_lora_3e-3=3e-3
 scr_lora | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_lora $(cat results/sweep/lr_connector.args) $(cat results/sweep/lr_lora.args) train.regime=lora
 scr_mlp_lora | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_mlp_lora $(cat results/sweep/lr_connector.args) $(cat results/sweep/lr_lora.args) train.regime=lora model.connector.type=shuffle_mlp
+tp_scr_lora | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_lora "find" model.init_from=scr_lora $(cat results/sweep/lr_lora.args)
+tp_scr_mlp_lora | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_mlp_lora "find" model.init_from=scr_mlp_lora $(cat results/sweep/lr_lora.args)

@@ -21,6 +21,25 @@ normalised by width and height are also the coordinates on the encoder grid.
   "left guy" instead of describing clothes. *Prediction:* 45-60% of val phrases contain a spatial word, and more
   than 30% contain "left" or "right". This is what makes the flip test (block 4) informative.
 
+### Outcome (block 0)
+
+Numbers: `results/blind/constant_box.json`, `results/blind/split_statistics.json` (computed on CPU from the
+annotations only).
+
+- H0.1 **mostly confirmed, the word "central" was wrong.** The best constant box is
+  [0.09, 0.16, 0.70, 0.98] in normalised coordinates: it covers 50.0% of the image (predicted 35-55%), gives 11.1%
+  Acc@0.5 on train and 10.0% on val (predicted 8-12%) with a mean IoU of 0.229 (predicted 0.20-0.25). But it is not
+  central: it starts at the left edge and reaches the bottom. Objects that people refer to stand on the ground, so
+  the box goes down to the bottom edge, and a box at one side beats a centred one because a scene with two or three
+  similar objects next to each other has no object in the middle. The testA / testB part of the prediction is
+  checked with the test splits in block 4.
+- H0.2 **confirmed already for the constant box, and stronger than predicted.** The 95% interval of its val Acc@0.5
+  is [9.05, 11.04] with the bootstrap over images and [9.46, 10.59] with the binomial formula: 1.76 times wider
+  (predicted 1.3-1.7). The trained models are checked in block 4.
+- H0.3 **confirmed, slightly above the range.** 65.5% of the val phrases contain a spatial word (predicted 45-60%)
+  and 47.1% contain "left" or "right" (predicted more than 30%). A phrase has 3.6 words on average, a val image has
+  7.2 phrases, half of the objects are people, and the median object covers 15% of the image.
+
 ## Block 1: connector and training regime on Flickr30k (screening, 80k caption pairs per run)
 
 The baseline is the connector of the ready model: pixel shuffle k = 4 (1024 patch tokens -> 64 tokens of
