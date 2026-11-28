@@ -1,19 +1,19 @@
-Sat Nov 28 19:34:18 UTC 2026
-job: scr_lora_img_lr1e-3
-NVIDIA GeForce RTX 4090, 100 %, 7182 MiB, 24564 MiB
+Sat Nov 28 19:38:21 UTC 2026
+job: scr_lora_img_mlp
+NVIDIA GeForce RTX 4090, 100 %, 23650 MiB, 24564 MiB
 overlay         120G   60G   61G  50% /
-text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
 text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  48%|████▊     | 138/290 [00:00<00:00, 1280.64it/s]Loading weights:  92%|█████████▏| 267/290 [00:00<00:00, 1249.69it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1311.53it/s]
-[scr_lora_img_lr1e-3] 145000 train examples, 1250 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 152/290 [00:00<00:00, 1414.39it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1345.14it/s]
+[scr_lora_img_mlp] 145000 train examples, 1250 steps of 64, parameters {'connector': 11796480, 'lora': 8683520, 'trainable': 20480000, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[W1128 19:35:45.772146428 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 85983232 bytes (free: 46137344, total: 25336807424).
+[W1128 19:35:50.869584742 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 94371840 bytes (free: 60817408, total: 25336807424).
+[W1128 19:37:08.221445949 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 98566144 bytes (free: 44040192, total: 25336807424).
