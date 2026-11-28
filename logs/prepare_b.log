@@ -9,3 +9,11 @@ flickr 30000/31014 32s
 coco 0/19994 1s
 coco 2000/19994 28s
 coco 4000/19994 56s
+coco 6000/19994 84s
+coco 8000/19994 111s
+coco 10000/19994 139s
+coco 12000/19994 167s
+coco 14000/19994 194s
+coco 16000/19994 222s
+coco 18000/19994 251s
+{"testA": {"images": 750, "objects": 1975, "phrases": 5657}, "testB": {"images": 750, "objects": 1810, "phrases": 5095}, "train": {"images": 16994, "objects": 42404, "phrases": 120624}, "val": {"images": 1500, "objects": 3811, "phrases": 10834}}
