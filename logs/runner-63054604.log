@@ -19,3 +19,6 @@ Checked 78 packages in 0.97ms
 11-28T18:15:48 finished scr_pool exit 0
 11-28T18:15:59 start scr_resampler
 11-28T18:25:02 finished scr_resampler exit 0
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File ckpt/scr_resampler/final.pt is 60.11 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
