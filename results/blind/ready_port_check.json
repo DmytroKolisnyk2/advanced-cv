@@ -1,0 +1,8 @@
+{
+ "image_tokens_max_abs_diff": 0.0,
+ "image_tokens_scale": 6.952556133270264,
+ "logits_max_abs_diff": 0.0,
+ "argmax_agreement": 1.0,
+ "logits_scale": 3.149611234664917,
+ "reference_commit": "4e0c0961846135c2217f95e54cb4c2d66eb55e42"
+}
