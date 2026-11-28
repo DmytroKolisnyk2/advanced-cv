@@ -64,7 +64,8 @@ def onstart_script():
     return (HERE / "onstart.sh").read_text()
 
 
-SKIP = ["uv.lock", "tests", "HYPOTHESES.md", "README.md", "configs/debug", "results", "remote/vast.py", "remote/onstart.sh"]
+SKIP = ["uv.lock", "tests", "HYPOTHESES.md", "README.md", "DEFENSE.uk.md", "configs/debug", "results", "remote/vast.py",
+        "remote/onstart.sh", "remote/pull_results.sh", "scripts/report.py", "scripts/compare.py"]
 
 
 def code_archive(env_budget=27000, chunk=13500):
