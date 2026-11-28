@@ -1,0 +1,28 @@
+74aa1e5297f7f8b3d5ce4995e19db93061bdd2c7 2026-11-28T18:13:55+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Connector learning-rate sweep results; float box format of the ready model; queue updates
+376515ae458713abc3351da37cb3c2a225ec4bb7 2026-11-28T18:00:51+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Runner: keep the code archive small
+61d761f16a2665676e8e66f546d939d0dd5328ab 2026-11-28T18:00:36+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Queues: sweeps on the on-demand machines; report tables for the later stages
+5ad6f6942b112f161c0bea381e4c3ec25beb2d28 2026-11-28T17:58:24+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Defence notes: theory questions and worked exercises; results of the ready model on Flickr30k (val prompts, beam search, test)
+d172c7eeb362ad2e16f915d7dadb4d94427da228 2026-11-28T17:48:23+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Paired comparison of two runs: McNemar's exact test and bootstrap of the difference over images
+7c583e2021b22d035e219b9a560a1f592abdaad1 2026-11-28T17:47:56+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Queues: screening split between two on-demand machines and one interruptible
+d02daf9bd441026d1e95cd66a7e769d9db8a59a5 2026-11-28T17:41:27+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Fix: numeric overrides such as 3e-4 are parsed as numbers; sweeps moved to the controlled machines
+e20a212f75b9a1f9ac38b250989441c28330e7b7 2026-11-28T17:35:05+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Queues for the screening on three machines; checkpoints to keep
+86ad37917929d525820d40a62ba0cd647f4b22f3 2026-11-28T17:33:48+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Hypotheses for blocks 2-5 (full alignment, fine-tuning, image-use checks, GRPO), before the runs
+adcc79d794f078af646689d596261105a9cec96d 2026-11-28T17:31:47+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Runner: file channel through the instance label, self-restart on update, GRPO and fine-tuning configs
+b4a59e06952ed65e2ce581ecd2b9c5f555e8089c 2026-11-28T17:23:31+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Runner: send the code with the instance request when the branch is not on the remote yet
+93fb4005f1b467d37c08e296365211cc48d8ec70 2026-11-28T17:22:34+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Remote runner for interruptible Vast.ai machines, job queues, sweep picker, evaluation variants
+b068f0663e21019333f59e9e2171839c15a021d9 2026-11-28T17:17:16+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Block 0 results: constant-box baseline and split statistics; GRPO trainer; model and exercise tests
+7125a6a125d69a8b74902511574be18c86ee2de3 2026-11-28T17:09:49+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Assignment 3: data preparation, model, training and evaluation code, sanity tests, hypotheses for blocks 0-1
