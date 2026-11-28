@@ -1,0 +1,3 @@
+# third machine: the ready model on Flickr30k val with several caption prompts, then the full-budget baseline
+prepare_c | uv run python scripts/prepare_data.py
+ready_prompts | uv run python scripts/train.py --config ready && for i in 1 2 3; do uv run python scripts/evaluate.py --run ready --suite flickr --split val --parts captions --tag _prompt$i --set "prompts.caption=$(sed -n ${i}p remote/prompts.txt)"; done

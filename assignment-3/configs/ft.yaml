@@ -1,0 +1,7 @@
+train:
+  dataset: refcoco
+  tasks: [find, describe, caption]
+  regime: lora
+  examples: 326000
+  eval_every: 500
+  eval_examples: 1536

@@ -1,0 +1,3 @@
+Describe the image briefly.
+Write a short caption for this image.
+What is shown in this image? Answer in one short sentence.

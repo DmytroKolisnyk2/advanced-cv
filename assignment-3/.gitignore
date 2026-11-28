@@ -5,7 +5,7 @@ data/
 cache/
 checkpoints/
 runs/
-remote/.instance.json
+remote/.instance*.json
 *.pth
 *.pt
 *.safetensors

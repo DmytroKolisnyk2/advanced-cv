@@ -1,0 +1,15 @@
+train:
+  dataset: refcoco
+  tasks: [find]
+  regime: lora
+  train_connector: false
+  lr_lm: 2.0e-5
+grpo:
+  group: 8
+  prompts: 32
+  steps: 400
+  temperature: 1.0
+  advantage: grpo
+  length_normalised: false
+  eval_every: 50
+  val_examples: 1500

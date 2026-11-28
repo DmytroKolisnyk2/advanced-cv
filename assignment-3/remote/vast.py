@@ -96,7 +96,7 @@ def cmd_create(args):
     body = {"client_id": "me", "image": args.image, "env": env, "price": price, "disk": args.disk, "label": args.label,
             "onstart": onstart_script().replace("BOOT_TAIL=", f"BOOT_TAIL={tail}"), "runtype": "ssh", "force": False, "cancel_unavail": True}
     result = call("PUT", f"/asks/{offer['id']}/", body)
-    state = {"id": result["new_contract"], "offer": offer["id"], "gpu": offer["gpu_name"], "bid": price,
+    state = {"id": result["new_contract"], "label": args.label, "offer": offer["id"], "gpu": offer["gpu_name"], "bid": price,
              "dph_total": offer["dph_total"], "created": time.time(), "location": offer.get("geolocation")}
     STATE.write_text(json.dumps(state, indent=1))
     print(json.dumps(state, indent=1))
@@ -152,6 +152,20 @@ def cmd_destroy(_):
     STATE.unlink()
 
 
+def cmd_send(args):
+    sys.path.insert(0, str(HERE))
+    import mailbox as channel
+    state = load_state()
+    paths = [str(Path("assignment-3") / p) for p in args.paths]
+    tar = subprocess.run(["tar", "c", *paths], capture_output=True, check=True, cwd=ROOT.parent)
+    archive = subprocess.run(["xz", "-9e"], input=tar.stdout, capture_output=True, check=True).stdout
+    label = (call("GET", f"/instances/{state['id']}/?owner=me")["instances"] or {}).get("label")
+    print(f"{len(paths)} paths, {len(archive)} bytes")
+    channel.send(state["id"], api_key(), archive)
+    call("PUT", f"/instances/{state['id']}/", {"label": args.label or state.get("label") or "ai401-a3"})
+    print("delivered", "(previous label:", str(label)[:30] + ")")
+
+
 def cmd_balance(_):
     user = call("GET", "/users/current/")
     print(json.dumps({"credit": user.get("credit"), "balance": user.get("balance")}, indent=1))
@@ -196,6 +210,10 @@ def main():
     sub.add_parser("start").set_defaults(func=cmd_start)
     sub.add_parser("destroy").set_defaults(func=cmd_destroy)
     sub.add_parser("balance").set_defaults(func=cmd_balance)
+    send = sub.add_parser("send", help="copy files to the running machine through its label")
+    send.add_argument("paths", nargs="+", help="paths relative to assignment-3/")
+    send.add_argument("--label")
+    send.set_defaults(func=cmd_send)
 
     for command in sub.choices.values():
         if not any(a.dest == "state" for a in command._actions):

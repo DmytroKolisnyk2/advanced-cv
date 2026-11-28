@@ -13,4 +13,5 @@ if [ ! -d advanced-cv/.git ] && ! git clone -q -b "$RUNNER_BRANCH" "https://gith
   cd /workspace
 fi
 pkill -f remote/runner.sh || true
-nohup bash advanced-cv/assignment-3/remote/runner.sh >> /workspace/runner.log 2>&1 &
+pkill -f remote/mailbox.py || true
+nohup bash -c 'bash advanced-cv/assignment-3/remote/runner.sh 2>&1 | tee -a /workspace/runner.log' &

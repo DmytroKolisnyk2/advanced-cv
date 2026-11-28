@@ -78,7 +78,7 @@ def load_trainable(model, state):
 
 
 def trained(cfg):
-    return cfg["train"]["examples"] > 0
+    return cfg["train"]["examples"] > 0 or "grpo" in cfg
 
 
 def apply(model, cfg, weights="final.pt"):

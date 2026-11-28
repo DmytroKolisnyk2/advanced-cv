@@ -12,6 +12,7 @@ IDLE_LIMIT=${RUNNER_IDLE_MINUTES:-25}
 export PATH=$HOME/.local/bin:$PATH HF_HOME=$WORK/hf UV_PROJECT_ENVIRONMENT=$WORK/venv UV_CACHE_DIR=$WORK/uvcache PYTHONUNBUFFERED=1
 
 say() { echo "$(date -u +%m-%dT%H:%M:%S) $*"; }
+fingerprint() { cat "$A"/remote/*.sh "$A"/remote/*.txt "$A"/scripts/*.py "$A"/src/ownvlm/*.py "$A"/config.yaml "$A"/configs/*.yaml 2>/dev/null | md5sum | cut -c1-8; }
 
 publish() {
   (
@@ -64,15 +65,23 @@ mkdir -p "$A/checkpoints" "$A/results"
 [ -d "$RES/results" ] && rsync -a --ignore-existing "$RES/results/" "$A/results/"
 [ -d "$RES/ckpt" ] && rsync -a --ignore-existing "$RES/ckpt/" "$A/checkpoints/"
 heartbeat &
+HEARTBEAT=$!
+SELF=$(md5sum "$A/remote/runner.sh" | cut -c1-8)
 
 synced=""
 idle_since=$(date +%s)
 while true; do
   git -C "$REPO_DIR" fetch -q origin "$RUNNER_BRANCH" 2>/dev/null && git -C "$REPO_DIR" checkout -q -f --detach FETCH_HEAD
-  head=$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo bootstrap)
+  if [ "$(md5sum "$A/remote/runner.sh" | cut -c1-8)" != "$SELF" ]; then
+    say "runner.sh changed, restarting"
+    kill "$HEARTBEAT" 2>/dev/null
+    exec bash "$A/remote/runner.sh"
+  fi
+  head=$(fingerprint)
   if [ "$head" != "$synced" ]; then
-    say "at commit $head"
+    say "code version $head"
     (cd "$A" && { [ -f uv.lock ] || uv lock -q; } && uv sync --frozen 2>&1 | tail -n 2) && synced=$head
+    pgrep -f remote/mailbox.py > /dev/null || (cd "$A" && nohup uv run python remote/mailbox.py "$REPO_DIR" >> "$WORK/mailbox.log" 2>&1 &)
   fi
   (cd "$RES" && git pull -q --rebase origin "$RUNNER_RESULTS_BRANCH") 2>/dev/null
   [ -d "$RES/ckpt" ] && rsync -a --ignore-existing "$RES/ckpt/" "$A/checkpoints/"
