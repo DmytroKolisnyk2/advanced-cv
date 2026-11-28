@@ -14,3 +14,6 @@ remote:
 xargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option
 11-28T17:25:56 start prepare
 11-28T17:36:25 finished prepare exit 0
+xargs: unmatched double quote; by default quotes are special to xargs unless you use the -0 option
+11-28T17:36:29 start tests
+11-28T17:36:30 finished tests exit 5
