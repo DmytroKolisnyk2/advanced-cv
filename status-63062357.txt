@@ -1,19 +1,19 @@
-Sat Nov 28 19:58:44 UTC 2026
-job: ftlr_1e-3
-NVIDIA GeForce RTX 4090, 93 %, 16632 MiB, 24564 MiB
+Sat Nov 28 20:03:02 UTC 2026
+job: ftlr_1e-2
+NVIDIA GeForce RTX 4090, 80 %, 15870 MiB, 24564 MiB
 overlay         120G   60G   61G  50% /
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
 logit_bias                                                   | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 239/290 [00:00<00:00, 2387.31it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1763.98it/s]
-[ftlr_1e-3] 120624 train examples, 1500 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
-[ftlr_1e-3] step 500/1500 examples=32000.0000 train_loss=1.0810 lr_scale=0.7784 grad_norm=0.1136 gpu_minutes=2.9939 val_find=1.0829 val_loss=1.0829
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 136/290 [00:00<00:00, 1164.74it/s]Loading weights:  87%|████████▋ | 253/290 [00:00<00:00, 1158.63it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1256.88it/s]
+[ftlr_1e-2] 120624 train examples, 1500 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
