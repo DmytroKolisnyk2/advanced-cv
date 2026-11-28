@@ -3,5 +3,6 @@ train:
   tasks: [find, describe, caption]
   regime: lora
   examples: 326000
+  lr_connector: 3.0e-4
   eval_every: 500
   eval_examples: 1536

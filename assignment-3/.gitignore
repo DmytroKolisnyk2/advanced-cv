@@ -13,3 +13,4 @@ remote/.instance*.json
 .pytest_cache/
 data_debug/
 results/debug_*/
+results/_backup/
