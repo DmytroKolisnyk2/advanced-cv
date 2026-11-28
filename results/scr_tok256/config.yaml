@@ -51,7 +51,6 @@ train:
     - k_proj
     - v_proj
     - o_proj
-  accumulate: 2
 eval:
   batch_size: 128
   caption_max_new_tokens: 48
