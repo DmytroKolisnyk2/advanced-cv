@@ -17,3 +17,6 @@ everything's installed!
 Checked 78 packages in 2ms
 11-28T18:13:22 start prepare_h
 11-28T18:20:57 finished prepare_h exit 0
+11-28T18:21:02 code version 5ede156f
+Checked 78 packages in 7ms
+11-28T18:21:04 start lr_lora_1e-4
