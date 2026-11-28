@@ -10,5 +10,6 @@ scr_mlp_full | needs=results/sweep/lr_connector.args | bash remote/align_job.sh 
 align_base | needs=results/sweep/lr_connector.args | BEAMS="1 3" bash remote/align_job.sh align align_base $(cat results/sweep/lr_connector.args)
 scr_lora_lr1e-4 | bash remote/align_job.sh screen scr_lora_lr1e-4 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=1e-4
 align_mine | BEAMS="1 3" bash remote/align_job.sh align align_mine $(cat results/sweep/lr_connector.args) train.regime=lora_image train.lr_lm=3e-3
+flickr_test_align | for run in align_base align_mine; do uv run python scripts/evaluate.py --run $run --suite flickr --split test --parts loss captions --beams 1 3; done
 tp_none | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_none "find" $(cat results/sweep/lr_ft.args)
 tp_scr_mlp | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_mlp "find" model.init_from=scr_mlp $(cat results/sweep/lr_ft.args)

@@ -133,6 +133,37 @@ weights only.
   1e-3 the caption loss rises and the text KL falls as the learning rate falls, and no learning rate gives both a
   text KL below 0.1 and more than half of the loss gain of 3e-3.
 
+### Outcome (block 1b)
+
+| Version (80k pairs, pixel shuffle 4 + linear) | val loss | BLEU-4 | text KL | top-1 agreement | GPU-min |
+|---|---|---|---|---|---|
+| connector only (baseline) | 2.194 | 28.7 | 0 | 100% | 6.9 |
+| LoRA, lr 1e-4 | 2.136 | 28.8 | 0.148 | 84.1% | 7.5 |
+| LoRA, lr 3e-4 | 2.110 | 29.3 | 0.304 | 78.3% | 7.8 |
+| LoRA, lr 1e-3 | 2.075 | 30.9 | 0.448 | 74.4% | 7.6 |
+| LoRA, lr 3e-3 | 2.057 | 30.5 | 0.834 | 68.2% | 7.6 (same host as the baseline: MLP + LoRA run) |
+| LoRA at image positions, lr 1e-3 | 2.135 | 29.5 | 0 | 100% | 8.3 |
+| **LoRA at image positions, lr 3e-3** | **2.126** | **30.0** | **0** | **100%** | **8.0** |
+| LoRA at image positions, lr 1e-2 | 4.211 (diverged) | 10.3 | 0 | 100% | 8.0 |
+| LoRA at image positions, attention + MLP projections, lr 3e-3 | 2.116 | 30.5 | 0 | 100% | 11.6 |
+
+- H1.8 **confirmed.** Text KL is exactly 0 and the top-1 agreement 100% for every image-position run, including
+  the one whose caption training diverged.
+- H1.9 **confirmed.** At lr 3e-3 the image-position LoRA lowers the val loss by 0.067, 49% of the 0.137 of plain
+  LoRA (predicted 40-80%), and gains 1.3 BLEU-4 points of the 1.8. Its gap(no image) is 1.34, at the baseline level
+  (1.27), while plain LoRA has 0.78: plain LoRA gets a part of its loss gain by learning the caption style inside
+  the LM, which helps even without the image; the image-position version can only improve what the frozen text
+  path reads from the image tokens.
+- H1.10 **confirmed.** Loss and text KL move monotonically in opposite directions with the LoRA learning rate. The
+  only setting near the constraint, lr 1e-4, has text KL 0.148 (above 0.1) and 42% of the loss gain of lr 3e-3.
+- **Choice by the rule of block 2.** Text KL at most 0.1 excludes every plain LoRA run and the full fine-tuning
+  (0.43); GPU-minutes at most 1.3 times the baseline exclude 256 tokens (2.0 times) and the image-position LoRA
+  with MLP projections (1.68 times). Among the rest the lowest val loss is the image-position LoRA on the attention
+  projections at lr 3e-3 (1.16 times the baseline GPU-minutes): this is our version. Its learning rate is bracketed
+  (1e-3 worse, 1e-2 diverges). It differs from the baseline only in the training regime, so no intermediate
+  versions are needed to split the gap: the connector part of the gap is zero by construction, and the screening
+  says the MLP would not have added anything.
+
 ## Block 2: full-budget alignment and the ready model (written before the screening results were seen)
 
 Rule for choosing our version, fixed in advance: among the screening runs take the lowest val caption loss, with

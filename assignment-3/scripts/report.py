@@ -67,8 +67,11 @@ def sweep_table():
     rows = []
     for path in sorted((RESULTS / "sweep").glob("*.json")):
         data = json.loads(path.read_text())
-        for value, loss in data["val_loss"].items():
-            rows.append({"hyperparameter": data["key"], "value": value, "val loss": f"{loss:.4f}",
+        metric = "find_acc" if "find_acc" in data else "val_loss"
+        for value, score in data[metric].items():
+            rows.append({"hyperparameter": data["key"], "chosen by": path.stem, "value": value,
+                         "val caption loss": f"{score:.4f}" if metric == "val_loss" else "",
+                         "val find Acc@0.5": pct(score) if metric == "find_acc" else "",
                          "chosen": "yes" if value == data["chosen"] else ""})
     if rows:
         write("sweeps", pd.DataFrame(rows))
@@ -96,8 +99,10 @@ def curves(name, runs, column="val_loss", title=""):
     for ax in axes:
         ax.set_xlabel("examples, thousands")
         ax.grid(alpha=0.3)
-    axes[1].legend(fontsize=8)
-    fig.tight_layout()
+    handles, labels = axes[1].get_legend_handles_labels()
+    rows = (len(labels) + 1) // 2
+    fig.legend(handles, labels, loc="lower center", ncol=2, fontsize=8, frameon=False)
+    fig.tight_layout(rect=(0, 0.06 * rows, 1, 1))
     fig.savefig(FIGURES / f"{name}.png", dpi=130)
     plt.close(fig)
 
@@ -237,10 +242,19 @@ def grpo_figure(run="grpo"):
     plt.close(fig)
 
 
-SCREEN = {"scr_base": "pixel shuffle 4 + linear (baseline)", "scr_base_seed1": "baseline, seed 1",
-          "scr_mlp": "pixel shuffle 4 + MLP", "scr_pool": "average pool 4 + MLP", "scr_tok256": "pixel shuffle 2 + MLP",
-          "scr_resampler": "resampler, 64 queries", "scr_resampler_lr3e-4": "resampler, lr 3e-4",
-          "scr_lora": "baseline + LoRA", "scr_mlp_lora": "MLP + LoRA", "scr_mlp_full": "MLP + full LM"}
+SCREEN = {"scr_base": "pixel shuffle 4 + linear, connector only (baseline)", "scr_base_seed1": "baseline, seed 1",
+          "scr_mlp": "pixel shuffle 4 + MLP", "scr_pool": "average pool 4 + MLP",
+          "scr_tok256": "pixel shuffle 2 + MLP (256 tokens)",
+          "scr_resampler": "resampler, 64 queries, lr 3e-3", "scr_resampler_lr3e-4": "resampler, 64 queries, lr 3e-4",
+          "scr_lora_lr1e-4": "baseline + LoRA, lr 1e-4", "scr_lora_lr3e-4": "baseline + LoRA, lr 3e-4",
+          "scr_lora_lr1e-3": "baseline + LoRA, lr 1e-3", "scr_lora": "baseline + LoRA, lr 3e-3",
+          "scr_mlp_lora": "MLP + LoRA, lr 3e-3", "scr_mlp_full": "MLP + full LM, lr 5e-5",
+          "scr_lora_img_lr1e-3": "baseline + LoRA at image positions, lr 1e-3",
+          "scr_lora_img_lr3e-3": "baseline + LoRA at image positions, lr 3e-3",
+          "scr_lora_img_lr1e-2": "baseline + LoRA at image positions, lr 1e-2",
+          "scr_lora_img_mlp": "baseline + LoRA at image positions, attention and MLP, lr 3e-3"}
+CURVES = ["scr_base", "scr_mlp", "scr_pool", "scr_tok256", "scr_resampler_lr3e-4", "scr_lora", "scr_mlp_full",
+          "scr_lora_img_lr3e-3"]
 ALIGN = {"align_base": "baseline: linear, connector only", "align_mlp": "MLP, connector only",
          "align_lora": "linear + LoRA", "align_mine": "ours", "ready": "ready model (no training here)"}
 MAIN = {"ft_mine": "ours, three tasks", "ft_ready": "ready model, three tasks", "ft_mine_find": "ours, find only",
@@ -252,7 +266,7 @@ def main():
     parser.parse_args()
     sweep_table()
     alignment_table("screening", SCREEN)
-    curves("screening", SCREEN, title="Screening, ")
+    curves("screening", {run: SCREEN[run] for run in CURVES}, title="Screening, ")
     alignment_table("alignment_val", ALIGN)
     alignment_table("alignment_test", ALIGN, split="test")
     curves("alignment", {k: v for k, v in ALIGN.items() if k != "ready"}, title="Alignment, ")

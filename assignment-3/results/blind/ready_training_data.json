@@ -1,0 +1,35 @@
+{
+ "dataset": "HuggingFaceM4/FineVision (training set of nanoVLM-460M-8k, models/config.py: train_dataset_path)",
+ "subset": "cambrian(filtered)_processed",
+ "method": "full-text search of the Hugging Face dataset viewer (datasets-server /search), 28 November 2026",
+ "conversations_matching": {
+  "provide the bounding box coordinate of the region this sentence describes": 974,
+  "provide a short description for this region": 1094
+ },
+ "examples": [
+  {
+   "user": "Please provide the bounding box coordinate of the region this sentence describes: rails on a bridge.",
+   "assistant": "[0.68, 0.4, 0.71, 0.43]"
+  },
+  {
+   "user": "Please provide a short description for this region: [0.22, 0.82, 0.6, 1.0].",
+   "assistant": "A bundle of oranges."
+  }
+ ],
+ "coco_based_subsets": [
+  "LLaVA_Instruct_150K",
+  "sharegpt4v(coco)",
+  "vqav2",
+  "aokvqa",
+  "a_okvqa",
+  "cocoqa",
+  "coco_colors",
+  "cocotext",
+  "visual7w",
+  "vsr",
+  "lvis_instruct4v",
+  "tallyqa",
+  "image_textualization(filtered)"
+ ],
+ "flickr30k_caption_subset": null
+}
