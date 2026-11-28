@@ -11,3 +11,9 @@ everything's installed!
 11-28T20:14:02 finished prepare_j exit 0
 11-28T20:14:08 start tp_none
 11-28T20:25:51 finished tp_none exit 0
+To github.com:DmytroKolisnyk2/advanced-cv.git
+ ! [remote rejected] a3-results -> a3-results (cannot lock ref 'refs/heads/a3-results': is at 35076ab1dbad6b3990045d8b777468a0b329dd27 but expected d37e51620c544330287a5fcaa82b525fd931e5c5)
+error: failed to push some refs to 'github.com:DmytroKolisnyk2/advanced-cv.git'
+11-28T20:26:07 code version aed2c5ed
+Checked 78 packages in 2ms
+11-28T20:26:08 start ft_mine_find
