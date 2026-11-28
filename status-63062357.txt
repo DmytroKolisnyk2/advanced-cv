@@ -1,6 +1,6 @@
-Sat Nov 28 19:54:38 UTC 2026
+Sat Nov 28 19:58:44 UTC 2026
 job: ftlr_1e-3
-NVIDIA GeForce RTX 4090, 95 %, 16630 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 93 %, 16632 MiB, 24564 MiB
 overlay         120G   60G   61G  50% /
 text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
