@@ -1,19 +1,19 @@
-Sat Nov 28 18:13:00 UTC 2026
-job: scr_pool
-NVIDIA GeForce RTX 4090, 100 %, 16878 MiB, 24564 MiB
+Sat Nov 28 18:17:04 UTC 2026
+job: scr_resampler
+NVIDIA GeForce RTX 4090, 100 %, 19530 MiB, 24564 MiB
 overlay         120G   60G   61G  50% /
-text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3657.97it/s]
-[scr_pool] 145000 train examples, 1250 steps of 64, parameters {'connector': 1660800, 'trainable': 1660800, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3658.20it/s]
+[scr_resampler] 145000 train examples, 1250 steps of 64, parameters {'connector': 15754176, 'trainable': 15754176, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
