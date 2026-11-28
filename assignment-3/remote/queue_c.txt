@@ -1,6 +1,10 @@
-# third machine: the ready model on Flickr30k val with several caption prompts, then connector screening
+# the ready model on Flickr30k val with several caption prompts, the connector learning rate, connector screening
 prepare_c | uv run python scripts/prepare_data.py
 ready_prompts | uv run python scripts/train.py --config ready && for i in 1 2 3; do uv run python scripts/evaluate.py --run ready --suite flickr --split val --parts captions --tag _prompt$i --set "prompts.caption=$(sed -n ${i}p remote/prompts.txt)"; done
-scr_base | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_base $(cat results/sweep/lr_connector.args)
-scr_mlp | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_mlp $(cat results/sweep/lr_connector.args) model.connector.type=shuffle_mlp
-scr_base_seed1 | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_base_seed1 $(cat results/sweep/lr_connector.args) train.seed=1
+lr_conn_3e-4 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-4 train.lr_connector=3e-4
+lr_conn_1e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_1e-3 train.lr_connector=1e-3
+lr_conn_3e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-3 train.lr_connector=3e-3
+pick_lr_conn | uv run python scripts/pick.py --key train.lr_connector --out lr_connector --runs lr_conn_3e-4=3e-4 lr_conn_1e-3=1e-3 lr_conn_3e-3=3e-3
+scr_base | bash remote/align_job.sh screen scr_base $(cat results/sweep/lr_connector.args)
+scr_mlp | bash remote/align_job.sh screen scr_mlp $(cat results/sweep/lr_connector.args) model.connector.type=shuffle_mlp
+scr_base_seed1 | bash remote/align_job.sh screen scr_base_seed1 $(cat results/sweep/lr_connector.args) train.seed=1

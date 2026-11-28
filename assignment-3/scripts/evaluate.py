@@ -7,7 +7,7 @@ import torch
 import yaml
 
 from ownvlm import evaluate as ev
-from ownvlm.config import ROOT, load_config, set_path
+from ownvlm.config import ROOT, load_config, parse_value, set_path
 from ownvlm.data import write_jsonl
 from ownvlm.model import load_lm
 from ownvlm.runs import CHECKPOINTS, RESULTS, restore
@@ -20,7 +20,7 @@ def run_config(name, overrides):
     cfg["eval"], cfg["data"] = live["eval"], live["data"]
     for pair in overrides:
         key, _, value = pair.partition("=")
-        set_path(cfg, key, yaml.safe_load(value))
+        set_path(cfg, key, parse_value(value))
     return cfg
 
 

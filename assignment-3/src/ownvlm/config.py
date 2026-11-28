@@ -16,6 +16,16 @@ def merge(base, extra):
     return out
 
 
+def parse_value(text):
+    value = yaml.safe_load(text)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return value
+    return value
+
+
 def set_path(cfg, dotted, value):
     node = cfg
     *parents, leaf = dotted.split(".")
@@ -34,7 +44,7 @@ def load_config(run=None, overrides=None, base=ROOT / "config.yaml"):
         cfg.setdefault("name", path.stem)
     for pair in overrides or []:
         key, _, value = pair.partition("=")
-        set_path(cfg, key, yaml.safe_load(value))
+        set_path(cfg, key, parse_value(value))
     return cfg
 
 

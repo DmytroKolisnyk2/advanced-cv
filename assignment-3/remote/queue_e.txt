@@ -1,5 +1,9 @@
-# runs that train the LM, at the screening budget
+# the LoRA learning rate, then the runs that train the LM, at the screening budget
 prepare_e | uv run python scripts/prepare_data.py
+lr_lora_1e-4 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_1e-4 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=1e-4
+lr_lora_3e-4 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_3e-4 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=3e-4
+lr_lora_1e-3 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_1e-3 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=1e-3
+pick_lr_lora | needs=results/lr_lora_1e-3/train.json | uv run python scripts/pick.py --key train.lr_lm --out lr_lora --runs lr_lora_1e-4=1e-4 lr_lora_3e-4=3e-4 lr_lora_1e-3=1e-3
 scr_lora | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_lora $(cat results/sweep/lr_connector.args) $(cat results/sweep/lr_lora.args) train.regime=lora
 scr_mlp_lora | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_mlp_lora $(cat results/sweep/lr_connector.args) $(cat results/sweep/lr_lora.args) train.regime=lora model.connector.type=shuffle_mlp
 scr_mlp_full | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_mlp_full $(cat results/sweep/lr_connector.args) train.regime=full train.lr_lm=5e-5 model.connector.type=shuffle_mlp
