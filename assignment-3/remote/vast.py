@@ -64,12 +64,16 @@ def onstart_script():
     return (HERE / "onstart.sh").read_text()
 
 
-def code_archive(chunk=16000):
-    tar = subprocess.run(["git", "archive", "HEAD", "assignment-3"], capture_output=True, check=True, cwd=ROOT.parent)
-    packed = base64.b64encode(subprocess.run(["gzip", "-9"], input=tar.stdout, capture_output=True, check=True).stdout).decode()
-    parts = {f"BOOT_{i}": packed[start:start + chunk] for i, start in enumerate(range(0, len(packed), chunk))}
-    parts["BOOT_PARTS"] = str(len(parts))
-    return parts
+SKIP = ["uv.lock", "tests", "HYPOTHESES.md", "README.md", "configs/debug", "results", "remote/vast.py", "remote/onstart.sh"]
+
+
+def code_archive(env_budget=27000, chunk=13500):
+    paths = ["assignment-3"] + [f":(exclude)assignment-3/{name}" for name in SKIP]
+    tar = subprocess.run(["git", "archive", "HEAD", *paths], capture_output=True, check=True, cwd=ROOT.parent)
+    packed = base64.b64encode(subprocess.run(["xz", "-9e"], input=tar.stdout, capture_output=True, check=True).stdout).decode()
+    head, tail = packed[:env_budget], packed[env_budget:]
+    parts = {f"BOOT_{i}": head[start:start + chunk] for i, start in enumerate(range(0, len(head), chunk))}
+    return parts, tail
 
 
 def cmd_create(args):
@@ -81,15 +85,16 @@ def cmd_create(args):
     offer = offers[0]
     price = None if args.on_demand else round(offer["min_bid"] * args.bid_factor + 0.001, 3)
     git = lambda key: subprocess.run(["git", "config", key], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    parts, tail = code_archive()
     env = {
         "RUNNER_KEY": base64.b64encode(Path(args.key).expanduser().read_bytes()).decode(),
         "RUNNER_REPO": REPO, "RUNNER_BRANCH": args.branch, "RUNNER_RESULTS_BRANCH": args.results_branch,
-        "RUNNER_QUEUE": args.queue, **code_archive(),
+        "RUNNER_QUEUE": args.queue, **parts,
         "GIT_AUTHOR_NAME": git("user.name"), "GIT_AUTHOR_EMAIL": git("user.email"),
         "GIT_COMMITTER_NAME": git("user.name"), "GIT_COMMITTER_EMAIL": git("user.email"),
     }
     body = {"client_id": "me", "image": args.image, "env": env, "price": price, "disk": args.disk, "label": args.label,
-            "onstart": onstart_script(), "runtype": "ssh", "force": False, "cancel_unavail": True}
+            "onstart": onstart_script().replace("BOOT_TAIL=", f"BOOT_TAIL={tail}"), "runtype": "ssh", "force": False, "cancel_unavail": True}
     result = call("PUT", f"/asks/{offer['id']}/", body)
     state = {"id": result["new_contract"], "offer": offer["id"], "gpu": offer["gpu_name"], "bid": price,
              "dph_total": offer["dph_total"], "created": time.time(), "location": offer.get("geolocation")}

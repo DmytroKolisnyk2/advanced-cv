@@ -72,7 +72,7 @@ while true; do
   head=$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo bootstrap)
   if [ "$head" != "$synced" ]; then
     say "at commit $head"
-    (cd "$A" && uv sync --frozen 2>&1 | tail -n 2) && synced=$head
+    (cd "$A" && { [ -f uv.lock ] || uv lock -q; } && uv sync --frozen 2>&1 | tail -n 2) && synced=$head
   fi
   (cd "$RES" && git pull -q --rebase origin "$RUNNER_RESULTS_BRANCH") 2>/dev/null
   [ -d "$RES/ckpt" ] && rsync -a --ignore-existing "$RES/ckpt/" "$A/checkpoints/"
