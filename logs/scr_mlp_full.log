@@ -1,51 +1,33 @@
-Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 11832.41it/s]
+Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 10230.49it/s]
 [transformers] [1mSiglipVisionModel LOAD REPORT[0m from: google/siglip2-base-patch16-512
 Key                                                          | Status     |  | 
 -------------------------------------------------------------+------------+--+-
-text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
 logit_scale                                                  | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
 text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
 text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 210/290 [00:00<00:00, 2081.21it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2118.00it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 165/290 [00:00<00:00, 1610.91it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1823.93it/s]
 [scr_mlp_full] 145000 train examples, 1250 steps of 64, parameters {'connector': 12720000, 'lm': 361821120, 'trainable': 374541120, 'vision': 86433024, 'image_tokens': 64}
-[W1128 18:33:15.514826807 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 184549376 bytes (free: 85721088, total: 25252724736).
-[W1128 18:33:15.522649869 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 184549376 bytes (free: 154927104, total: 25252724736).
-[W1128 18:33:15.522766859 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 184549376 bytes (free: 154927104, total: 25252724736).
-Traceback (most recent call last):
-  File "/workspace/advanced-cv/assignment-3/scripts/train.py", line 16, in <module>
-    main()
-  File "/workspace/advanced-cv/assignment-3/scripts/train.py", line 12, in main
-    train(load_config(args.config, args.set), log=lambda message: print(message, flush=True))
-  File "/workspace/advanced-cv/assignment-3/src/ownvlm/train.py", line 135, in train
-    loss, _, _ = model.nll(batch["image"], batch["prompt"], batch["answer"],
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/workspace/advanced-cv/assignment-3/src/ownvlm/model.py", line 87, in nll
-    token_nll = F.cross_entropy(logits.float(), targets[keep], reduction="none")
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/workspace/venv/lib/python3.12/site-packages/torch/nn/functional.py", line 3561, in cross_entropy
-    return torch._C._nn.cross_entropy_loss(
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 176.00 MiB. GPU 0 has a total capacity of 23.52 GiB of which 147.75 MiB is free. Process 324344 has 23.36 GiB memory in use. Of the allocated memory 19.07 GiB is allocated by PyTorch, and 3.83 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

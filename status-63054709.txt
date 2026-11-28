@@ -1,19 +1,19 @@
-Sat Nov 28 18:58:53 UTC 2026
-job: align_base
-NVIDIA GeForce RTX 4090, 100 %, 17366 MiB, 24564 MiB
-overlay         120G   59G   62G  49% /
-text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+Sat Nov 28 19:02:54 UTC 2026
+job: scr_mlp_full
+NVIDIA GeForce RTX 4090, 98 %, 16772 MiB, 24564 MiB
+overlay         120G   63G   58G  53% /
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
 text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 210/290 [00:00<00:00, 2063.27it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2085.45it/s]
-[align_base] 145000 train examples, 4531 steps of 64, parameters {'connector': 11796480, 'trainable': 11796480, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 165/290 [00:00<00:00, 1610.91it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1823.93it/s]
+[scr_mlp_full] 145000 train examples, 1250 steps of 64, parameters {'connector': 12720000, 'lm': 361821120, 'trainable': 374541120, 'vision': 86433024, 'image_tokens': 64}
