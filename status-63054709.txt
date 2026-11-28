@@ -1,19 +1,19 @@
-Sat Nov 28 20:44:19 UTC 2026
-job: flickr_test_align_lora
-NVIDIA GeForce RTX 4090, 100 %, 7188 MiB, 24564 MiB
+Sat Nov 28 20:48:21 UTC 2026
+job: ft_base
+NVIDIA GeForce RTX 4090, 98 %, 18440 MiB, 24564 MiB
 overlay         120G   64G   57G  53% /
-text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
 text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
 text_model.head.bias                                         | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 logit_scale                                                  | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 210/290 [00:00<00:00, 2051.09it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2098.70it/s]
-align_lora/flickr_test_loss: {"loss_true": 1.9884835515252433, "loss_other": 3.764591408419864, "gap_other": 1.7761078568946207, "loss_permuted": 1.9896110389746258, "gap_permuted": 0.0011274874493825138, "loss_none": 2.8720477722061926, "gap_none": 0.8835642206809493, "captions": 5000, "images": 1000}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 210/290 [00:00<00:00, 2063.11it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2084.04it/s]
+[ft_base] 326261 train examples, 5093 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[ft_base] step 500/5093 examples=32000.0000 train_loss=1.6181 lr_scale=0.9879 grad_norm=0.3508 gpu_minutes=2.9323 val_find=1.1080 val_describe=2.7834 val_caption=2.1758 val_loss=1.5926
