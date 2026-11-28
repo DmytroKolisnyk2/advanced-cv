@@ -1,1 +1,13 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+flickr 0/31014 16s
+flickr 5000/31014 16s
+flickr 10000/31014 17s
+flickr 15000/31014 18s
+flickr 20000/31014 20s
+flickr 25000/31014 21s
+flickr 30000/31014 22s
+coco 0/19994 1s
+coco 2000/19994 32s
+coco 4000/19994 62s
+coco 6000/19994 93s
+coco 8000/19994 123s
