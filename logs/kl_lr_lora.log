@@ -104,3 +104,45 @@ logit_bias                                                   | UNEXPECTED |  |
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  85%|████████▌ | 247/290 [00:00<00:00, 2450.98it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2411.91it/s]
+lr_lora_1e-3/flickr_val_loss: {"loss_true": 2.155944085197964, "loss_other": 3.4698740620997515, "gap_other": 1.3139299769017874, "loss_permuted": 2.1583777953637986, "gap_permuted": 0.0024337101658344906, "loss_none": 2.861083725560587, "gap_none": 0.7051396403626229, "captions": 5070, "images": 1014}
+lr_lora_1e-3/flickr_val_captions: {"bleu4": 0.27605158985782124, "cider": 0.6679040612903433, "mean_len": 11.705128205128204, "n": 1014}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3240.18it/s]
+lr_lora_1e-3/text_kl: {"kl": 0.3741385816633382, "top1_agreement": 0.7652733118971061, "positions": 1866, "prompts": 64}
+lr_lora_1e-3 flickr val ['loss', 'captions', 'kl'] in 117s
+Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 22475.08it/s]
+[transformers] [1mSiglipVisionModel LOAD REPORT[0m from: google/siglip2-base-patch16-512
+Key                                                          | Status     |  | 
+-------------------------------------------------------------+------------+--+-
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3422.96it/s]
+lr_lora_3e-3/flickr_val_loss: {"loss_true": 2.135010622984465, "loss_other": 3.4834431043582943, "gap_other": 1.348432481373829, "loss_permuted": 2.1369123661198772, "gap_permuted": 0.0019017431354120262, "loss_none": 2.8424406052370177, "gap_none": 0.7074299822525525, "captions": 5070, "images": 1014}
+lr_lora_3e-3/flickr_val_captions: {"bleu4": 0.2834955212240872, "cider": 0.6839287465281347, "mean_len": 11.759368836291912, "n": 1014}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3449.38it/s]
+lr_lora_3e-3/text_kl: {"kl": 0.6024027310255895, "top1_agreement": 0.717577706323687, "positions": 1866, "prompts": 64}
+lr_lora_3e-3 flickr val ['loss', 'captions', 'kl'] in 112s
