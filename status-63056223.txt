@@ -1,6 +1,6 @@
-Sat Nov 28 18:34:59 UTC 2026
+Sat Nov 28 18:39:13 UTC 2026
 job: lr_conn_1e-2
-NVIDIA GeForce RTX 4090, 99 %, 15788 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 100 %, 17166 MiB, 24564 MiB
 overlay         120G   59G   62G  49% /
 text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
 text_model.head.bias                                         | UNEXPECTED |  | 
