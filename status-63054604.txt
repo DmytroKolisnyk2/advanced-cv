@@ -1,19 +1,6 @@
-Sat Nov 28 20:24:00 UTC 2026
-job: tp_scr_lora_img
-NVIDIA GeForce RTX 4090, 99 %, 16868 MiB, 24564 MiB
+Sat Nov 28 20:28:04 UTC 2026
+job: ft_ready
+NVIDIA GeForce RTX 4090, 99 %, 18580 MiB, 24564 MiB
 overlay         120G   62G   59G  52% /
-text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3728.05it/s]
-[tp_scr_lora_img] 120624 train examples, 1500 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[ft_ready] 326261 train examples, 5093 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361884480, 'image_tokens': 64}
