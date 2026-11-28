@@ -178,15 +178,21 @@ def error_slices(rows, examples):
 def text_kl(model, base_lm, prompts, max_new_tokens=32, batch_size=16):
     tokenizer, device = model.tokenizer, model.device
     vocab = base_lm.get_input_embeddings().weight.shape[0]
-    kl_sum, agree, positions = 0.0, 0, 0
+    kl_sum, agree, positions, samples = 0.0, 0, 0, []
+    decode = lambda out, width: [t.strip() for t in tokenizer.batch_decode(out[:, width:], skip_special_tokens=True)]
     for start in range(0, len(prompts), batch_size):
         chunk = [chat(p) for p in prompts[start:start + batch_size]]
         tokenizer.padding_side = "left"
         encoded = tokenizer(chunk, add_special_tokens=False, return_tensors="pt", padding=True).to(device)
+        width = encoded.input_ids.shape[1]
+        settings = dict(max_new_tokens=max_new_tokens, do_sample=False, repetition_penalty=1.0,
+                        pad_token_id=tokenizer.pad_token_id)
         with autocast(device):
-            continuation = base_lm.generate(**encoded, max_new_tokens=max_new_tokens, do_sample=False,
-                                            repetition_penalty=1.0, pad_token_id=tokenizer.pad_token_id)
-            ids = continuation
+            ids = base_lm.generate(**encoded, **settings)
+            if start == 0:
+                tuned_ids = model.lm.generate(**encoded, **settings)
+                samples = [{"prompt": p, "base": b, "tuned": t} for p, b, t in
+                           zip(prompts[:8], decode(ids, width), decode(tuned_ids, width))]
             mask = torch.cat([encoded.attention_mask, (ids[:, encoded.input_ids.shape[1]:] != tokenizer.pad_token_id).long()], 1)
             base = base_lm(input_ids=ids, attention_mask=mask).logits.float()
             tuned = model.lm(input_ids=ids, attention_mask=mask).logits[..., :vocab].float()
@@ -198,7 +204,8 @@ def text_kl(model, base_lm, prompts, max_new_tokens=32, batch_size=16):
         kl_sum += kl[scored].sum().item()
         agree += (base.argmax(-1) == tuned.argmax(-1))[scored].sum().item()
         positions += int(scored.sum())
-    return {"kl": kl_sum / positions, "top1_agreement": agree / positions, "positions": positions, "prompts": len(prompts)}
+    return {"kl": kl_sum / positions, "top1_agreement": agree / positions, "positions": positions,
+            "prompts": len(prompts), "samples": samples}
 
 
 def flickr_examples(cfg, split):
