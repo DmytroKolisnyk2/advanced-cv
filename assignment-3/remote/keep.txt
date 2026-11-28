@@ -1,6 +1,7 @@
 scr_base
 align_base
 align_mine
+align_lora
 ft_mine
 ft_ready
 ft_mine_find
