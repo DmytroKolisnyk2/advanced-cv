@@ -45,3 +45,9 @@ Checked 78 packages in 1ms
 Checked 78 packages in 1ms
 11-28T19:26:13 start align_mine
 11-28T19:57:43 finished align_mine exit 0
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File ckpt/align_mine/final.pt is 57.56 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+11-28T19:57:50 code version fb4cc972
+Checked 78 packages in 1ms
+11-28T19:57:51 start flickr_test_align
