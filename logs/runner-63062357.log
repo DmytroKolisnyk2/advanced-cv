@@ -13,3 +13,9 @@ everything's installed!
 Checked 78 packages in 2ms
 11-28T19:13:55 start scr_lora_lr3e-4
 11-28T19:24:27 finished scr_lora_lr3e-4 exit 0
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File ckpt/scr_lora_lr3e-4/final.pt is 57.56 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+11-28T19:24:41 code version 37d80a84
+Checked 78 packages in 2ms
+11-28T19:24:43 start scr_lora_img_lr1e-3
