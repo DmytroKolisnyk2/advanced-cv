@@ -1,6 +1,6 @@
-Sat Nov 28 21:20:21 UTC 2026
+Sat Nov 28 21:24:31 UTC 2026
 job: tp_scr_mlp
-NVIDIA GeForce RTX 4090, 98 %, 16494 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 92 %, 7170 MiB, 24564 MiB
 overlay         120G   61G   60G  51% /
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
