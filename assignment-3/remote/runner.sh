@@ -6,6 +6,7 @@ REPO_DIR=$WORK/advanced-cv
 A=$REPO_DIR/assignment-3
 RES=$WORK/results-branch
 QUEUE=${RUNNER_QUEUE:-queue.txt}
+RESULTS_URL=${RUNNER_RESULTS_URL:-git@github.com:$RUNNER_REPO.git}
 ME=${CONTAINER_ID:-$(hostname)}
 IDLE_LIMIT=${RUNNER_IDLE_MINUTES:-25}
 export PATH=$HOME/.local/bin:$PATH HF_HOME=$WORK/hf UV_PROJECT_ENVIRONMENT=$WORK/venv UV_CACHE_DIR=$WORK/uvcache PYTHONUNBUFFERED=1
@@ -54,8 +55,8 @@ say "runner starting on $(hostname), branch $RUNNER_BRANCH"
 command -v rsync >/dev/null || (apt-get update -q && apt-get install -y -q rsync git curl)
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
 if [ ! -d "$RES/.git" ]; then
-  if ! git clone -q --single-branch -b "$RUNNER_RESULTS_BRANCH" "git@github.com:$RUNNER_REPO.git" "$RES"; then
-    mkdir -p "$RES" && cd "$RES" && git init -q -b "$RUNNER_RESULTS_BRANCH" && git remote add origin "git@github.com:$RUNNER_REPO.git"
+  if ! git clone -q --single-branch -b "$RUNNER_RESULTS_BRANCH" "$RESULTS_URL" "$RES" 2>/dev/null; then
+    mkdir -p "$RES" && cd "$RES" && git init -q -b "$RUNNER_RESULTS_BRANCH" && git remote add origin "$RESULTS_URL"
     git commit -q --allow-empty -m "Results of the remote runs" && git push -q -u origin "$RUNNER_RESULTS_BRANCH" || say "!!! cannot push to $RUNNER_RESULTS_BRANCH"
   fi
 fi
@@ -67,8 +68,8 @@ heartbeat &
 synced=""
 idle_since=$(date +%s)
 while true; do
-  git -C "$REPO_DIR" fetch -q origin "$RUNNER_BRANCH" && git -C "$REPO_DIR" reset -q --hard FETCH_HEAD
-  head=$(git -C "$REPO_DIR" rev-parse --short HEAD)
+  git -C "$REPO_DIR" fetch -q origin "$RUNNER_BRANCH" 2>/dev/null && git -C "$REPO_DIR" checkout -q -f --detach FETCH_HEAD
+  head=$(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo bootstrap)
   if [ "$head" != "$synced" ]; then
     say "at commit $head"
     (cd "$A" && uv sync --frozen 2>&1 | tail -n 2) && synced=$head
@@ -82,6 +83,12 @@ while true; do
     case "$name" in ""|\#*) continue ;; esac
     [ -f "$RES/done/$name" ] && continue
     [ "$(cat "$RES/failed/$name" 2>/dev/null)" = "$head" ] && continue
+    case "$command" in
+      *"needs="*)
+        needed=$(echo "$command" | sed -E 's/^ *needs=([^ |]+) *\|.*/\1/')
+        command=${command#*|}
+        [ -e "$A/$needed" ] || continue ;;
+    esac
     say "start $name"
     echo "$name" > "$WORK/current"
     mkdir -p "$RES/logs" "$RES/done" "$RES/failed"

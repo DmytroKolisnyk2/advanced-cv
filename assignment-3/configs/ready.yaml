@@ -1,0 +1,5 @@
+name: ready
+model:
+  kind: ready
+train:
+  examples: 0

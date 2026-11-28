@@ -64,6 +64,14 @@ def onstart_script():
     return (HERE / "onstart.sh").read_text()
 
 
+def code_archive(chunk=16000):
+    tar = subprocess.run(["git", "archive", "HEAD", "assignment-3"], capture_output=True, check=True, cwd=ROOT.parent)
+    packed = base64.b64encode(subprocess.run(["gzip", "-9"], input=tar.stdout, capture_output=True, check=True).stdout).decode()
+    parts = {f"BOOT_{i}": packed[start:start + chunk] for i, start in enumerate(range(0, len(packed), chunk))}
+    parts["BOOT_PARTS"] = str(len(parts))
+    return parts
+
+
 def cmd_create(args):
     if load_state().get("id"):
         sys.exit(f"an instance is already tracked in {STATE}; destroy it first")
@@ -76,6 +84,7 @@ def cmd_create(args):
     env = {
         "RUNNER_KEY": base64.b64encode(Path(args.key).expanduser().read_bytes()).decode(),
         "RUNNER_REPO": REPO, "RUNNER_BRANCH": args.branch, "RUNNER_RESULTS_BRANCH": args.results_branch,
+        "RUNNER_QUEUE": args.queue, **code_archive(),
         "GIT_AUTHOR_NAME": git("user.name"), "GIT_AUTHOR_EMAIL": git("user.email"),
         "GIT_COMMITTER_NAME": git("user.name"), "GIT_COMMITTER_EMAIL": git("user.email"),
     }
@@ -166,6 +175,8 @@ def main():
     create.add_argument("--key", default="~/.ssh/a3_runner")
     create.add_argument("--branch", required=True)
     create.add_argument("--results-branch", default="a3-results")
+    create.add_argument("--queue", default="queue.txt")
+    create.add_argument("--state", help="file that tracks this instance (default remote/.instance.json)")
     create.set_defaults(func=cmd_create)
 
     sub.add_parser("status").set_defaults(func=cmd_status)
@@ -181,7 +192,13 @@ def main():
     sub.add_parser("destroy").set_defaults(func=cmd_destroy)
     sub.add_parser("balance").set_defaults(func=cmd_balance)
 
+    for command in sub.choices.values():
+        if not any(a.dest == "state" for a in command._actions):
+            command.add_argument("--state")
     args = parser.parse_args()
+    if args.state:
+        global STATE
+        STATE = Path(args.state)
     args.func(args)
 
 
