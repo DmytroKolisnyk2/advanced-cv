@@ -28,3 +28,13 @@ remote: warning: GH001: Large files detected. You may want to try Git Large File
 Checked 78 packages in 0.88ms
 11-28T18:34:33 start scr_tok256
 11-28T18:34:39 finished scr_tok256 exit 1
+To github.com:DmytroKolisnyk2/advanced-cv.git
+ ! [rejected]        a3-results -> a3-results (fetch first)
+error: failed to push some refs to 'github.com:DmytroKolisnyk2/advanced-cv.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+11-28T18:34:52 start ready_native_find
+11-28T18:34:57 finished ready_native_find exit 1
