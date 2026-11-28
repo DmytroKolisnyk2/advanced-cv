@@ -1,6 +1,6 @@
-Sat Nov 28 20:19:57 UTC 2026
+Sat Nov 28 20:24:00 UTC 2026
 job: tp_scr_lora_img
-NVIDIA GeForce RTX 4090, 98 %, 16362 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 99 %, 16868 MiB, 24564 MiB
 overlay         120G   62G   59G  52% /
 text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
