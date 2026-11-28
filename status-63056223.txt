@@ -1,6 +1,6 @@
-Sat Nov 28 19:30:29 UTC 2026
+Sat Nov 28 19:34:33 UTC 2026
 job: probe_loc
-NVIDIA GeForce RTX 4090, 100 %, 15218 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 100 %, 15238 MiB, 24564 MiB
 overlay         120G   61G   60G  51% /
 text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
