@@ -61,3 +61,7 @@ Checked 78 packages in 0.99ms
 Checked 78 packages in 0.89ms
 11-28T19:15:20 start scr_lora_img_lr3e-3
 11-28T19:25:04 finished scr_lora_img_lr3e-3 exit 0
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File ckpt/scr_lora_img_lr3e-3/final.pt is 57.56 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+11-28T19:25:26 start ftlr_3e-4
