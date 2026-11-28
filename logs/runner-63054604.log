@@ -50,3 +50,9 @@ Checked 78 packages in 0.94ms
 Checked 78 packages in 0.87ms
 11-28T18:56:32 start scr_mlp_lora
 11-28T19:05:45 finished scr_mlp_lora exit 0
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File ckpt/scr_mlp_lora/final.pt is 61.09 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+11-28T19:06:01 code version acbd0659
+Checked 78 packages in 0.99ms
+11-28T19:06:02 start scr_lora_lr1e-3
