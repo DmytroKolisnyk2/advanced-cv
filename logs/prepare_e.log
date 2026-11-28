@@ -13,3 +13,7 @@ coco 6000/19994 138s
 coco 8000/19994 182s
 coco 10000/19994 226s
 coco 12000/19994 271s
+coco 14000/19994 324s
+coco 16000/19994 365s
+coco 18000/19994 407s
+{"testA": {"images": 750, "objects": 1975, "phrases": 5657}, "testB": {"images": 750, "objects": 1810, "phrases": 5095}, "train": {"images": 16994, "objects": 42404, "phrases": 120624}, "val": {"images": 1500, "objects": 3811, "phrases": 10834}}
