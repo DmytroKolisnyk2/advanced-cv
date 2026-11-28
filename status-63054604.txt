@@ -1,4 +1,19 @@
-Sat Nov 28 18:25:12 UTC 2026
-job: 
-NVIDIA GeForce RTX 4090, 0 %, 1 MiB, 24564 MiB
+Sat Nov 28 18:29:24 UTC 2026
+job: scr_resampler_lr3e-4
+NVIDIA GeForce RTX 4090, 100 %, 20130 MiB, 24564 MiB
 overlay         120G   60G   61G  50% /
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3676.61it/s]
+[scr_resampler_lr3e-4] 145000 train examples, 1250 steps of 64, parameters {'connector': 15754176, 'trainable': 15754176, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[scr_resampler_lr3e-4] step 500/1250 examples=32000.0000 train_loss=2.3846 lr_scale=0.6828 grad_norm=0.7062 gpu_minutes=2.9659 val_caption=2.3047 val_loss=2.3047
