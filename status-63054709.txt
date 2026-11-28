@@ -1,19 +1,19 @@
-Sat Nov 28 18:06:19 UTC 2026
-job: lr_conn_1e-3
-NVIDIA GeForce RTX 4090, 100 %, 17166 MiB, 24564 MiB
+Sat Nov 28 18:10:21 UTC 2026
+job: scr_base
+NVIDIA GeForce RTX 4090, 100 %, 17366 MiB, 24564 MiB
 overlay         120G   58G   63G  48% /
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  71%|███████▏  | 207/290 [00:00<00:00, 2046.75it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2113.12it/s]
-[lr_conn_1e-3] 145000 train examples, 500 steps of 64, parameters {'connector': 11796480, 'trainable': 11796480, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  70%|███████   | 203/290 [00:00<00:00, 2022.79it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 2104.99it/s]
+[scr_base] 145000 train examples, 1250 steps of 64, parameters {'connector': 11796480, 'trainable': 11796480, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[scr_base] step 500/1250 examples=32000.0000 train_loss=2.2528 lr_scale=0.6828 grad_norm=0.1449 gpu_minutes=2.7553 val_caption=2.2038 val_loss=2.2038
