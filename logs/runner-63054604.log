@@ -69,3 +69,4 @@ remote: warning: GH001: Large files detected. You may want to try Git Large File
 11-28T19:35:35 code version 3ce28e02
 Checked 78 packages in 0.95ms
 11-28T19:35:37 start scr_lora_img_lr1e-2
+11-28T19:45:24 finished scr_lora_img_lr1e-2 exit 0
