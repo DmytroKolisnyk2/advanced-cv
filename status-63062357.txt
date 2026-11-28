@@ -1,19 +1,4 @@
-Sat Nov 28 21:04:16 UTC 2026
-job: ft_mine
-NVIDIA GeForce RTX 4090, 27 %, 7188 MiB, 24564 MiB
+Sat Nov 28 21:08:33 UTC 2026
+job: 
+NVIDIA GeForce RTX 4090, 0 %, 1 MiB, 24564 MiB
 overlay         120G   61G   60G  51% /
-text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 183/290 [00:00<00:00, 1283.63it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1605.19it/s]
-[ft_mine] 326261 train examples, 5093 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}
