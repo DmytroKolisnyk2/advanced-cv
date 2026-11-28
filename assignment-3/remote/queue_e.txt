@@ -1,0 +1,5 @@
+# runs that train the LM, at the screening budget
+prepare_e | uv run python scripts/prepare_data.py
+scr_lora | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_lora $(cat results/sweep/lr_connector.args) $(cat results/sweep/lr_lora.args) train.regime=lora
+scr_mlp_lora | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_mlp_lora $(cat results/sweep/lr_connector.args) $(cat results/sweep/lr_lora.args) train.regime=lora model.connector.type=shuffle_mlp
+scr_mlp_full | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_mlp_full $(cat results/sweep/lr_connector.args) train.regime=full train.lr_lm=5e-5 model.connector.type=shuffle_mlp

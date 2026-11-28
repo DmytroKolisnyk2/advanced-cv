@@ -1,3 +1,6 @@
-# third machine: the ready model on Flickr30k val with several caption prompts, then the full-budget baseline
+# third machine: the ready model on Flickr30k val with several caption prompts, then connector screening
 prepare_c | uv run python scripts/prepare_data.py
 ready_prompts | uv run python scripts/train.py --config ready && for i in 1 2 3; do uv run python scripts/evaluate.py --run ready --suite flickr --split val --parts captions --tag _prompt$i --set "prompts.caption=$(sed -n ${i}p remote/prompts.txt)"; done
+scr_base | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_base $(cat results/sweep/lr_connector.args)
+scr_mlp | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_mlp $(cat results/sweep/lr_connector.args) model.connector.type=shuffle_mlp
+scr_base_seed1 | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_base_seed1 $(cat results/sweep/lr_connector.args) train.seed=1

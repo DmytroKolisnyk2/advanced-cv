@@ -27,7 +27,14 @@ publish() {
       fi
     done < "$A/remote/keep.txt"
     cd "$RES" && git add -A && git commit -q -m "$1"
-    git pull -q --rebase origin "$RUNNER_RESULTS_BRANCH" && git push -q origin "$RUNNER_RESULTS_BRANCH"
+    for attempt in 1 2 3; do
+      if git pull -q --rebase origin "$RUNNER_RESULTS_BRANCH"; then
+        git push -q origin "$RUNNER_RESULTS_BRANCH" && break
+      else
+        git rebase --abort 2>/dev/null
+      fi
+      sleep $(( attempt * 5 ))
+    done
   ) 9> "$WORK/publish.lock"
 }
 
@@ -88,7 +95,7 @@ while true; do
   [ -d "$RES/results" ] && rsync -a --ignore-existing "$RES/results/" "$A/results/"
   ran=0
   while IFS='|' read -r name command <&3; do
-    name=$(echo "$name" | xargs)
+    name=$(echo "$name" | tr -d '[:space:]')
     case "$name" in ""|\#*) continue ;; esac
     [ -f "$RES/done/$name" ] && continue
     [ "$(cat "$RES/failed/$name" 2>/dev/null)" = "$head" ] && continue

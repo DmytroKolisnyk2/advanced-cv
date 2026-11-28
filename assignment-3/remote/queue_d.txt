@@ -1,0 +1,6 @@
+# connector geometry at the screening budget
+prepare_d | uv run python scripts/prepare_data.py
+scr_pool | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_pool $(cat results/sweep/lr_connector.args) model.connector.type=pool_mlp
+scr_resampler | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_resampler $(cat results/sweep/lr_connector.args) "model.connector={type: resampler, queries: 64, depth: 2}"
+scr_resampler_lr3e-4 | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_resampler_lr3e-4 train.lr_connector=3e-4 "model.connector={type: resampler, queries: 64, depth: 2}"
+scr_tok256 | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_tok256 $(cat results/sweep/lr_connector.args) "model.connector={type: shuffle_mlp, k: 2}"
