@@ -1,10 +1,3 @@
 # the LoRA learning rate, then the runs that train the LM, at the screening budget
 prepare_h | uv run python scripts/prepare_data.py
-lr_lora_1e-4 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_1e-4 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=1e-4
-lr_lora_3e-4 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_3e-4 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=3e-4
-lr_lora_1e-3 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_1e-3 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=1e-3
-lr_conn_1e-2 | uv run python scripts/train.py --config sweep --set name=lr_conn_1e-2 train.lr_connector=1e-2
-lr_lora_3e-3 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_3e-3 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=3e-3
-pick_lr_lora | needs=results/lr_lora_3e-3/train.json | uv run python scripts/pick.py --key train.lr_lm --out lr_lora --runs lr_lora_1e-4=1e-4 lr_lora_3e-4=3e-4 lr_lora_1e-3=1e-3 lr_lora_3e-3=3e-3
-scr_lora | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_lora $(cat results/sweep/lr_connector.args) $(cat results/sweep/lr_lora.args) train.regime=lora
-tp_scr_lora | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_lora "find" model.init_from=scr_lora $(cat results/sweep/lr_lora.args)
+kl_lr_lora | for lr in 1e-4 3e-4 1e-3 3e-3; do uv run python scripts/evaluate.py --run lr_lora_$lr --suite flickr --split val --parts loss captions kl; done

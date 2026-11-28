@@ -1,14 +1,7 @@
 # the ready model on Flickr30k val with several caption prompts, connector learning rate, connector geometry at the screening budget
 prepare_d | uv run python scripts/prepare_data.py
-lr_conn_3e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-3 train.lr_connector=3e-3
-scr_pool | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_pool $(cat results/sweep/lr_connector.args) model.connector.type=pool_mlp
-scr_resampler | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_resampler $(cat results/sweep/lr_connector.args) "model.connector={type: resampler, queries: 64, depth: 2}"
-scr_resampler_lr3e-4 | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_resampler_lr3e-4 train.lr_connector=3e-4 "model.connector={type: resampler, queries: 64, depth: 2}"
-scr_tok256 | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_tok256 $(cat results/sweep/lr_connector.args) "model.connector={type: shuffle_mlp, k: 2}" train.accumulate=2
 ready_native_find | uv run python scripts/train.py --config ready && uv run python scripts/evaluate.py --run ready --suite ground --split val --parts find --tag _native --set box_format=floats "prompts.find=Please provide the bounding box coordinate of the region this sentence describes: {phrase}."
-scr_mlp_lora | needs=results/sweep/lr_lora.args | bash remote/align_job.sh screen scr_mlp_lora $(cat results/sweep/lr_connector.args) $(cat results/sweep/lr_lora.args) train.regime=lora model.connector.type=shuffle_mlp
-tp_scr_mlp_lora | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_mlp_lora "find" model.init_from=scr_mlp_lora $(cat results/sweep/lr_lora.args)
-tp_scr_base | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_base "find" model.init_from=scr_base $(cat results/sweep/lr_lora.args)
-tp_scr_pool | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_pool "find" model.init_from=scr_pool $(cat results/sweep/lr_lora.args)
-tp_scr_resampler | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_resampler "find" model.init_from=scr_resampler_lr3e-4 $(cat results/sweep/lr_lora.args)
-tp_scr_tok256 | needs=results/sweep/lr_lora.args | bash remote/ft_job.sh ft_probe tp_scr_tok256 "find" model.init_from=scr_tok256 train.accumulate=2 $(cat results/sweep/lr_lora.args)
+ftlr_3e-4 | bash remote/ft_job.sh ft_probe ftlr_3e-4 "find" model.init_from=scr_base train.lr_lm=3e-4
+tp_scr_pool | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_pool "find" model.init_from=scr_pool $(cat results/sweep/lr_ft.args)
+tp_scr_resampler | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_resampler "find" model.init_from=scr_resampler_lr3e-4 $(cat results/sweep/lr_ft.args)
+tp_scr_tok256 | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_tok256 "find" model.init_from=scr_tok256 train.accumulate=2 $(cat results/sweep/lr_ft.args)

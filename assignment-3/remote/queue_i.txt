@@ -1,2 +1,5 @@
 # fourth machine
 prepare_i | uv run python scripts/prepare_data.py
+ftlr_1e-3 | bash remote/ft_job.sh ft_probe ftlr_1e-3 "find" model.init_from=scr_base train.lr_lm=1e-3
+ftlr_3e-3 | bash remote/ft_job.sh ft_probe ftlr_3e-3 "find" model.init_from=scr_base train.lr_lm=3e-3
+pick_lr_ft | needs=results/ftlr_3e-4/refcoco_val_find.json | uv run python scripts/pick.py --metric find_acc --key train.lr_lm --out lr_ft --runs ftlr_3e-4=3e-4 ftlr_1e-3=1e-3 ftlr_3e-3=3e-3
