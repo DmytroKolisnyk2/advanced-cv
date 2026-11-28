@@ -9,3 +9,6 @@ everything's installed!
  + urllib3==2.8.0
 11-28T18:59:41 start prepare_i
 11-28T19:13:50 finished prepare_i exit 0
+11-28T19:13:53 code version f0fc68b5
+Checked 78 packages in 2ms
+11-28T19:13:55 start scr_lora_lr3e-4
