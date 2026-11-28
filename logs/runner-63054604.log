@@ -46,3 +46,6 @@ Checked 78 packages in 0.89ms
 Checked 78 packages in 0.94ms
 11-28T18:55:06 start ready_native_find
 11-28T18:56:26 finished ready_native_find exit 0
+11-28T18:56:31 code version 4747458e
+Checked 78 packages in 0.87ms
+11-28T18:56:32 start scr_mlp_lora

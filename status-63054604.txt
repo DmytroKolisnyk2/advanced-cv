@@ -1,19 +1,19 @@
-Sat Nov 28 18:54:00 UTC 2026
-job: scr_tok256
-NVIDIA GeForce RTX 4090, 100 %, 7132 MiB, 24564 MiB
+Sat Nov 28 18:58:07 UTC 2026
+job: scr_mlp_lora
+NVIDIA GeForce RTX 4090, 99 %, 19150 MiB, 24564 MiB
 overlay         120G   60G   61G  50% /
-text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
 logit_bias                                                   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
 text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 logit_scale                                                  | UNEXPECTED |  | 
 text_model.head.weight                                       | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3813.71it/s]
-[scr_tok256] 145000 train examples, 1250 steps of 64, parameters {'connector': 3872640, 'trainable': 3872640, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 256}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3857.87it/s]
+[scr_mlp_lora] 145000 train examples, 1250 steps of 64, parameters {'connector': 12720000, 'lora': 3276800, 'trainable': 15996800, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
