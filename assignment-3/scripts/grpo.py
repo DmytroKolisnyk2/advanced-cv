@@ -5,7 +5,7 @@ import torch
 
 from ownvlm import evaluate as ev
 from ownvlm.config import load_config
-from ownvlm.data import write_jsonl
+from ownvlm.data import read_jsonl, write_jsonl
 from ownvlm.grpo import before_after, train_grpo
 from ownvlm.runs import RESULTS, restore
 
@@ -26,7 +26,7 @@ def main():
     metrics["slices"] = ev.error_slices(rows, examples)
     (out / "refcoco_val_find.json").write_text(json.dumps(metrics, indent=1))
     write_jsonl(out / "refcoco_val_find.jsonl", rows)
-    before = [json.loads(line) for line in open(parent)]
+    before = read_jsonl(parent)
     report = before_after(before, rows, examples)
     (out / "before_after.json").write_text(json.dumps(report, indent=1))
     print(json.dumps(report, indent=1), flush=True)

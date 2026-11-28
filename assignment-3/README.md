@@ -230,7 +230,9 @@ READY_TEST_TABLE
 - **Its LM has moved away from SmolLM2 further than ours.** Text KL 0.276 and 78.7% top-1 agreement with the
   original LM on text-only prompts, against exactly 0 and 100% for both of our versions.
 - **Input convention.** The ready model was trained on pixels in [0, 1] without the SigLIP normalisation.
-  READY_NORM_SENTENCE
+  Fed with SigLIP-normalised pixels instead, its val loss rises from 2.44 to 3.20 and BLEU-4 falls from 14.3 to 3.8
+  (`results/ready/*_siglip_norm.json`): the loss is then only 0.09 below the loss without any image. Each model
+  gets the convention it was trained with; the pixels before normalisation are the same.
 
 ### 5.2 Architecture or data?
 
@@ -263,3 +265,68 @@ name and by a full-text search of the dataset viewer (`results/blind/ready_train
 What this means: a part of the ready model's advantage in section 6 is not "more data of a general kind" but
 earlier exposure to the same task family and probably to the same photos, which our rules forbid for our own model
 (no extra COCO-based data). Its test numbers are an upper reference, not a like-for-like competitor.
+
+## 6. Fine-tuning: find an object, describe an object, describe the scene
+
+### 6.1 Three tasks as text generation
+
+| Task | Prompt after the image tokens | Answer | Train examples |
+|---|---|---|---|
+| Find | `Find the object: {phrase}` | `[x1, y1, x2, y2]` | 120,624 (one per phrase) |
+| Describe the object | `Describe the object in the box [x1, y1, x2, y2] with a short phrase.` | the phrase | 120,624 |
+| Describe the scene | `Provide a one-sentence caption for the provided image.` (the alignment prompt) | a COCO caption | 84,970 |
+
+The three example lists are concatenated and shuffled; one pass over the mixed stream is 326,218 examples. The scene
+task keeps the alignment prompt on purpose: the forgetting test of 6.6 asks the fine-tuned model the same question
+on Flickr30k that it was aligned with.
+
+### 6.2 Box format and parser
+
+A coordinate is written on a 0-999 grid, x' = ⌊1000 · x / W⌋ and y' = ⌊1000 · y / H⌋, zero-padded to three digits:
+`[120, 075, 320, 200]`. SmolLM2 splits every digit, comma, space and bracket into its own token, so a box is always
+20 tokens, and the hundreds, tens and units of each coordinate are always at the same positions. An answer is decoded
+at the centre of the grid cell, so the rounding error is at most half a cell (0.25 px for a 500 px side).
+
+The parser (`boxes.py::parse_box`) takes the first four integers of the answer and records what it had to repair:
+
+| Case | What the parser does |
+|---|---|
+| extra text around the box, or more than four numbers | uses the first four numbers, flags `extra_text` / `extra_numbers` |
+| fewer than four numbers | no box: a miss with IoU 0, flag `missing` |
+| a number above 999 | clipped to 999, flag `out_of_range` |
+| swapped corners (x1 > x2 or y1 > y2) | sorted, flag `swapped` |
+| zero width or height | kept (IoU 0 with anything), flag `empty` |
+
+How often each case happens for the final models is in 6.4.
+
+**Digits or location tokens?** The alternative is 1,000 new tokens `<loc000>` ... `<loc999>`, 4 tokens per box,
+with new rows in the tied embedding matrix (0.96M parameters, initialised from the digit embeddings and trained
+while the rest of the matrix stays frozen). Two probes with the same start, data and budget (find only, 96,000
+examples from the 80k-pair baseline alignment) compare them on val:
+
+| Box format | LoRA lr 1e-3: Acc@0.5 | unparsed | LoRA lr 3e-3: Acc@0.5 | unparsed |
+|---|---|---|---|---|
+| Digits, 20 tokens | 32.9 | 0.0% | **39.8** | 0.0% |
+| Location tokens, 4 tokens | 33.5 | 13.5% | 20.5 | 0.0% |
+
+At lr 1e-3 the two formats are level (McNemar p = 0.21), but 13.5% of the location-token answers are incomplete:
+the model writes a digit where a location token should be, for example `<loc236><loc608>4<loc999>`. At the
+learning rate that is best for digits, location tokens fall to 20.5%. A digit is one of 10 classes that the LM
+already knows and sees 12 times per box; each of the 1,000 new tokens is the target about 480 times in the whole
+probe and has to be learned from scratch, with neighbouring cells sharing nothing. **Digits are used everywhere
+below.** The price is speed: 21 decoding steps per box instead of 5.
+
+### 6.3 Recipe, chosen on val
+
+Connector + LoRA (r = 16, α = 32, q/k/v/o of all 32 layers, plain LoRA at every position), encoder frozen, AdamW,
+cosine schedule, batch 64, 326,000 examples per run (5,093 steps). The probes below are find-only runs of 96,000
+examples from the 80k-pair baseline alignment (`results/ftlr_*`, `results/ftconn_3e-3`, `results/probe_*`):
+
+| Choice | Values tried (val Acc@0.5) | Chosen |
+|---|---|---|
+| LoRA learning rate | 3e-4: 25.8, 1e-3: 32.9, **3e-3: 39.8**, 1e-2: 8.5 | 3e-3 |
+| Connector learning rate | **3e-4: 39.8**, 3e-3: 35.8 | 3e-4 |
+| Box format | digits 39.8, location tokens 20.5 (at lr 3e-3) | digits |
+| Flip augmentation with swapped words, p = 0.5 | off 32.9, on 32.8 (lr 1e-3, McNemar p = 0.72) | off |
+
+The same recipe is used for every run of 6.4, including the ready model.

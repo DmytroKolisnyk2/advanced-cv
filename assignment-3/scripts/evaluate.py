@@ -8,7 +8,7 @@ import yaml
 
 from ownvlm import evaluate as ev
 from ownvlm.config import ROOT, load_config, parse_value, set_path
-from ownvlm.data import write_jsonl
+from ownvlm.data import read_jsonl, write_jsonl
 from ownvlm.model import load_lm
 from ownvlm.runs import CHECKPOINTS, RESULTS, restore
 
@@ -83,7 +83,7 @@ def ground_suite(model, cfg, args, out):
                 for e, p in zip(examples["describe"], phrases)]
         write_jsonl(out / f"{tag}_describe.jsonl", rows)
     if "listen" in args.parts:
-        speaker_rows = [json.loads(line) for line in open(out / f"{tag}_describe.jsonl")]
+        speaker_rows = read_jsonl(out / f"{tag}_describe.jsonl")
         phrases = [r["phrase"] for r in speaker_rows]
         listener_cfg = run_config(args.listener, args.set)
         listener = model if args.listener == cfg["name"] else restore(listener_cfg).to(model.device)

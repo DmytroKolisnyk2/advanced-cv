@@ -3,12 +3,13 @@ import json
 
 import numpy as np
 
+from ownvlm.data import read_jsonl
 from ownvlm.metrics import cluster_bootstrap, mcnemar_exact
 from ownvlm.runs import RESULTS
 
 
 def load(run, name):
-    return {row["sent_id"]: row for row in map(json.loads, open(RESULTS / run / f"{name}.jsonl"))}
+    return {row["sent_id"]: row for row in read_jsonl(RESULTS / run / f"{name}.jsonl")}
 
 
 def paired(run_a, run_b, name, n_boot=2000):
