@@ -8,7 +8,7 @@ import torch.nn as nn
 from ownvlm.connectors import PoolMLP, Resampler, ShuffleLinear, ShuffleMLP, average_pool, pixel_shuffle
 from ownvlm.data import epoch_batches, other_rows, render
 from ownvlm.grpo import advantages, informative
-from ownvlm.lora import LoRALinear, add_lora, lora_parameters, merge_lora
+from ownvlm.lora import LoRALinear, add_lora, lora_parameters, merge_lora, strip_lora
 
 
 def grid_tokens(side=32, dim=3):
@@ -160,3 +160,12 @@ def test_plain_lora_on_top_of_image_position_lora_merges_into_the_base_weight():
     merge_lora(model)
     assert model[0].q_proj.context is context and isinstance(model[0].q_proj.base, nn.Linear)
     assert torch.allclose(model[0].q_proj(x), expected, atol=1e-4)
+
+
+def test_strip_lora_returns_the_original_layers():
+    model = nn.ModuleList([attention_layer()])
+    original = model[0].q_proj
+    add_lora(model, ["q_proj"], r=2, alpha=4, context={"image_mask": None})
+    add_lora(model, ["q_proj"], r=2, alpha=4)
+    strip_lora(model)
+    assert model[0].q_proj is original

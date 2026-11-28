@@ -67,4 +67,5 @@ def build_ready(cfg):
     grid = ready_cfg["vit_img_size"] // ready_cfg["vit_patch_size"]
     connector = ShuffleLinear(ready_cfg["vit_hidden_dim"], ready_cfg["lm_hidden_dim"], ready_cfg["mp_pixel_shuffle_factor"], grid)
     connector.proj.weight.data.copy_(state["MP.proj.weight"])
-    return VLM(vision, connector, lm, tokenizer, image_scale="unit", image_prefix=ready_cfg["vlm_extra_tokens"]["global_image_token"])
+    return VLM(vision, connector, lm, tokenizer, image_scale=cfg["model"].get("ready_image_scale", "unit"),
+               image_prefix=ready_cfg["vlm_extra_tokens"]["global_image_token"])

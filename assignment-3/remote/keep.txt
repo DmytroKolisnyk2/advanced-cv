@@ -1,4 +1,5 @@
 scr_base
+scr_lora_img_lr3e-3
 align_base
 align_mine
 align_lora

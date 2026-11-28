@@ -2,7 +2,7 @@ import torch
 import yaml
 
 from ownvlm.config import ROOT
-from ownvlm.lora import add_lora, merge_lora
+from ownvlm.lora import add_lora, merge_lora, strip_lora
 from ownvlm.model import build_own
 
 CHECKPOINTS = ROOT / "checkpoints"
@@ -89,19 +89,25 @@ def apply(model, cfg, weights="final.pt"):
     merge_lora(model.lm)
 
 
+def ancestors(model, cfg, chain):
+    for link in chain[:-1]:
+        apply(model, link)
+    if cfg["model"].get("drop_parent_adapters"):
+        strip_lora(model.lm)
+
+
 def restore(cfg):
     chain = lineage(cfg)
     model = fresh_model(chain[0])
-    for link in chain:
-        apply(model, link)
+    ancestors(model, cfg, chain)
+    apply(model, cfg)
     return model.requires_grad_(False).eval()
 
 
 def start(cfg):
     chain = lineage(cfg)
     model = fresh_model(chain[0])
-    for link in chain[:-1]:
-        apply(model, link)
+    ancestors(model, cfg, chain)
     return prepare(model, cfg)
 
 

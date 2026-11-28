@@ -1,0 +1,62 @@
+data:
+  root: data
+  image_size: 512
+  flickr_repo: nlphuji/flickr30k
+  refcoco_repo: jxu124/refcoco
+  coco_captions_repo: yerevann/coco-karpathy
+  coco_image_url: https://s3.amazonaws.com/images.cocodataset.org/train2014/{name}
+  coco_instances_url: https://s3.amazonaws.com/images.cocodataset.org/annotations/annotations_trainval2014.zip
+  debug_n: null
+model:
+  kind: own
+  vision: google/siglip2-base-patch16-512
+  lm: HuggingFaceTB/SmolLM2-360M-Instruct
+  ready: lusxvr/nanoVLM-460M-8k
+  connector:
+    type: shuffle_linear
+    k: 4
+  init_from: scr_lora_img_lr3e-3
+prompts:
+  caption: Provide a one-sentence caption for the provided image.
+  find: 'Find the object: {phrase}'
+  describe: Describe the object in the box {box} with a short phrase.
+box_format: digits
+train:
+  dataset: refcoco
+  tasks:
+  - find
+  regime: lora
+  examples: 96000
+  batch_size: 64
+  lr_connector: 0.0003
+  lr_lm: 0.003
+  lr_new_tokens: 0.001
+  weight_decay: 0.0
+  warmup: 0.03
+  grad_clip: 1.0
+  max_answer_tokens: 64
+  flip_aug: 0.0
+  seed: 0
+  log_every: 20
+  eval_every: 500
+  eval_examples: 1024
+  ckpt_every: 250
+  workers: 8
+  lora:
+    r: 16
+    alpha: 32
+    dropout: 0.0
+    targets:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+eval:
+  batch_size: 128
+  caption_max_new_tokens: 48
+  phrase_max_new_tokens: 24
+  box_max_new_tokens: 24
+  num_beams: 1
+  bootstrap: 2000
+  workers: 8
+name: tp_scr_lora_img

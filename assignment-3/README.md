@@ -68,7 +68,16 @@ exercises are tests too (`tests/test_boxes.py`, `tests/test_metrics.py`, `tests/
 
 **Blind baselines for finding.**
 
-BLIND_PLACEHOLDER
+| Baseline | val Acc@0.5 | 95% CI, bootstrap over images | 95% CI, binomial | mean IoU |
+|---|---|---|---|---|
+| Best constant box, fitted on train: [0.09, 0.16, 0.70, 0.98] of the image, 50% of its area | 10.0 | [9.1, 11.0] | [9.5, 10.6] | 0.229 |
+| Our fine-tuned model with the image replaced by zeros | ZERO_PLACEHOLDER | | | |
+
+The constant box maximises Acc@0.5 over the 120,624 train phrases (`scripts/blind_baselines.py`: a grid with step
+0.05 and two local refinements). It is not a central box: it starts at the left edge and reaches the bottom, because
+referred objects stand on the ground and an image with several similar objects rarely has one in the middle. Its
+interval from the bootstrap over images is 1.76 times wider than the binomial one. Every later Acc@0.5 is read
+against these two baselines.
 
 ## 3. The model
 
@@ -94,4 +103,163 @@ q, k, v, o projections of all 32 layers, 3.28M parameters, our own 40-line imple
 LM weights). After a stage the LoRA update is merged into the LM weights, and the next stage adds a fresh one
 (`src/ownvlm/runs.py`).
 
-MODEL_PLACEHOLDER
+**Our version** differs from the baseline in the training regime only: LoRA with the same rank on the same
+projections, but applied only at the positions of the 64 image tokens (`regime: lora_image`):
+
+  h = W x + m · (α / r) · B A x,  m = 1 at image-token positions, 0 at text positions.
+
+The idea is the visual expert of CogVLM with a low-rank update instead of a second set of weights. Text tokens go
+through the frozen LM in all 32 layers; what changes is how the image tokens are transformed and, through their
+keys and values, what the frozen text queries read from them. A prompt without an image is processed by the
+original weights only, so the text behaviour of the LM is kept exactly (text KL = 0 by construction, measured as 0).
+Why this version, and what it costs, is section 4.
+
+| Version | Connector | Trained | Trainable parameters | Image tokens |
+|---|---|---|---|---|
+| Baseline | pixel shuffle 4 + linear | connector | 11.80M | 64 |
+| Ours | pixel shuffle 4 + linear | connector + LoRA at image positions | 11.80M + 3.28M = 15.07M | 64 |
+| Ready model (nanoVLM-460M-8k) | pixel shuffle 4 + linear | everything, on FineVision (not by us) | 460M | 64 |
+
+## 4. Alignment on Flickr30k
+
+Prompt for every model: "Provide a one-sentence caption for the provided image." (a prompt of the caption subsets
+in the ready model's training data, so that the comparison of section 5 is not decided by an unfamiliar instruction).
+Budget of a full run: 290,000 image-caption pairs, i.e. 2 passes over the 145,000 train pairs, 4,531 steps of 64.
+
+### 4.1 Learning rates (val caption loss, 32,000 pairs per run)
+
+| Connector lr (connector only) | 3e-4 | 1e-3 | **3e-3** | 1e-2 |
+|---|---|---|---|---|
+| val loss | 2.321 | 2.254 | **2.231** | 2.244 |
+
+| LoRA lr (connector lr 3e-3) | 1e-4 | 3e-4 | 1e-3 | 3e-3 |
+|---|---|---|---|---|
+| val loss | 2.179 | 2.154 | 2.122 | 2.097 |
+| text KL, nats per token | 0.083 | 0.208 | 0.374 | 0.602 |
+
+The connector learning rate has a clear optimum. The LoRA loss keeps falling with the learning rate, and so does
+the agreement with the original LM on text-only prompts: this trade-off decides the choice in 4.3.
+
+### 4.2 Screening: one change at a time (80,000 pairs per run, val)
+
+Loss is the cross-entropy on the caption tokens (nats per token, all 5 captions of the 1,014 val photos, interval
+from a bootstrap over photos). The gaps are the loss with another val photo, with the 64 image tokens permuted, and
+without image tokens, minus the loss with the true photo. Text KL is KL(original LM ‖ trained LM) per token on the
+continuations of 64 text-only prompts (`src/ownvlm/text_prompts.txt`); top-1 is the share of positions where both
+models prefer the same token. Captions are greedy.
+
+SCREENING_TABLE
+
+![Screening curves](results/figures/screening.png)
+
+What the screening says (noise: the baseline with another seed differs by 0.001 in loss and 0.8 in BLEU-4):
+
+- **The connector is not the bottleneck.** An MLP instead of the linear layer changes nothing (2.197 against 2.194).
+  Average pooling loses 0.02 with 7.5 times fewer parameters. The connector-only baseline already reaches BLEU-4
+  28.7 after 80k pairs: the frozen LM reads 64 projected SigLIP 2 vectors well.
+- **A query-based connector needs its own learning rate and still trails.** The resampler at the baseline's 3e-3 is
+  0.31 worse; at 3e-4 it is 0.06 worse with the same BLEU-4.
+- **256 tokens give the best captions of all connector-only versions** (loss −0.06, BLEU-4 +2.4, CIDEr +0.07) for
+  twice the GPU-minutes.
+- **Training the LM helps and costs text behaviour.** LoRA lowers the loss by 0.06-0.14 depending on the learning
+  rate, full fine-tuning by 0.14; the text KL grows to 0.15-0.83 (0.43 for the full LM). For scale, the ready model,
+  whose LM was trained on 24M multimodal samples, has 0.28. With LoRA the gap(no image) falls from 1.27 to about
+  0.75: a part of the gain is the caption style learned inside the LM, which helps even without the photo.
+- **LoRA at the image positions keeps the text behaviour exactly and keeps half of the gain.** Text KL 0.000 and
+  100% top-1 agreement at every learning rate; at 3e-3 the loss falls by 0.067 (49% of plain LoRA's 0.137) and
+  BLEU-4 rises by 1.3 of plain LoRA's 1.8; gap(no image) stays at the baseline level (1.34). Its learning rate is
+  bracketed: 1e-3 is worse, 1e-2 diverges.
+- **For captions the LM reads the image tokens as a bag.** Permuting the 64 tokens costs 0.002-0.016 nats for every
+  pixel-shuffle version. Only the resampler, whose queries have learned roles, notices the order (0.084). Section 7
+  shows that this changes completely once the model has to answer with coordinates.
+
+### 4.3 Choosing our version (rule fixed before the screening, `HYPOTHESES.md`, block 2)
+
+Lowest val loss among the screening runs with (a) at most 1.3 times the GPU-minutes of the baseline and (b) text KL
+at most 0.1. Constraint (b) removes every plain LoRA run and the full LM; constraint (a) removes 256 tokens (2.0
+times) and the image-position LoRA that also adapts the MLP projections (1.68 times). The best of the rest is
+**pixel shuffle 4 + linear with LoRA at the image positions, lr 3e-3** (1.16 times the baseline GPU-minutes). The
+threshold 0.1 was set before any text KL had been measured and turned out stricter than the ready model itself
+(0.28); we kept the rule as written. A plain-LoRA version at the full budget is trained too and followed through the
+fine-tuning as a reference (sections 4.4 and 6.5), because it turned out to be the better start for boxes.
+
+### 4.4 Full budget (290,000 pairs, same data, val)
+
+ALIGN_VAL_TABLE
+
+![Alignment curves](results/figures/alignment.png)
+
+Both versions saw the same 290,000 pairs. GPU-minutes on one RTX 4090: 24.8 for the baseline and 28.7 for ours
+(+16%: the extra forward and backward through the low-rank matrices). Beam search with 3 beams adds 1.2-1.5 BLEU-4
+on val for both and is the decoding used for the test numbers; greedy numbers are kept in the tables.
+
+**How much of the gap comes from the connector?** None. Our version and the baseline have the same connector, so the
+whole gap (−0.083 in val loss, +2.0 BLEU-4, +0.064 CIDEr) comes from the training regime; and the screening shows
+that changing the connector alone at the same number of tokens would not have opened a gap (MLP +0.003, pooling
++0.025, resampler +0.058 in loss, all not better than the linear layer).
+
+
+## 5. The ready model: same architecture, different data
+
+`lusxvr/nanoVLM-460M-8k` has the same encoder, the same LM, pixel shuffle k = 4 + one linear layer and 64 image
+tokens, and all three parts were trained on FineVision (24M samples). We do not use the nanoVLM code at run time:
+`src/ownvlm/nanovlm.py` copies its weights into the same `VLM` class as our model (the vision tower into
+`SiglipVisionModel`, the LM with its 66 extra tokens into `LlamaForCausalLM`, the projection into our
+`ShuffleLinear`), so both models go through one training and evaluation code path.
+`scripts/check_ready_port.py` compares the port with the reference modules of the nanoVLM repository
+(commit 4e0c096) on the same inputs: the image tokens and the logits are identical, maximum absolute difference 0.0
+(`results/blind/ready_port_check.json`). It is used with one 512 × 512 image, without image splitting: the image
+string is its `<|global_image|>` token and 64 image tokens.
+
+### 5.1 Flickr30k test (1,000 photos, 5,000 captions), same prompt, no training of the ready model
+
+READY_TEST_TABLE
+
+- **In caption metrics our models are far ahead, and this measures style, not sight.** The ready model writes
+  captions twice as long (23.5 words against 11.1-11.4; the references have 12.4 on average) with details the
+  references do not mention; CIDEr-D punishes the length directly. Its loss on the reference captions is 0.28-0.36
+  nats higher for the same reason. Our models were trained on exactly this caption style.
+- **The prompt matters for the ready model** (val, greedy): the common prompt gives BLEU-4 14.3 and CIDEr 0.234;
+  "Describe the image briefly." gives 6.3 and 0.002 (a paragraph of 42 words); "Write a short caption for this
+  image." 11.5 and 0.258; "What is shown in this image? Answer in one short sentence." 14.4 and 0.366. No prompt
+  brings it near the models trained on Flickr30k.
+- **The visual gaps do not show that the ready model looks at the photo more.** Its gap(another image) is 1.33,
+  below our baseline (1.59) and our version (1.68); its permutation gap is as close to zero as ours (0.015). On
+  captions all three models read the image tokens as a bag, and a model whose loss with the true photo is lower has
+  more to lose from a wrong photo.
+- **Its LM has moved away from SmolLM2 further than ours.** Text KL 0.276 and 78.7% top-1 agreement with the
+  original LM on text-only prompts, against exactly 0 and 100% for both of our versions.
+- **Input convention.** The ready model was trained on pixels in [0, 1] without the SigLIP normalisation.
+  READY_NORM_SENTENCE
+
+### 5.2 Architecture or data?
+
+*Between our two versions* the connector is the same, so the connector explains none of the gap (section 4.4).
+
+*Between our baseline and the ready model* the architecture is identical, so everything comes from training: far
+more data, other tasks, and the fact that the encoder and the LM were trained too. On Flickr30k this "data gap" has
+the opposite sign to what one expects (BLEU-4 31.0 against 15.3 READY_BEAM_NOTE in favour of the baseline), because the benchmark
+rewards the caption style of its own training set. The honest measurement of what the data gives is section 6:
+both models are fine-tuned with one recipe on the same RefCOCO photos, and there the ready model is ahead.
+READY_GAP_SENTENCE
+
+### 5.3 What the ready model has seen
+
+`models/config.py` of nanoVLM names the training set: `HuggingFaceM4/FineVision`. Its 185 subsets were checked by
+name and by a full-text search of the dataset viewer (`results/blind/ready_training_data.json`):
+
+- **Flickr30k captions: not found.** There is no Flickr30k caption subset, so the Flickr30k test captions are new
+  to it. This makes the comparison of 5.1 zero-shot for the ready model and in-domain for ours.
+- **COCO photos: many subsets** (LLaVA-Instruct-150K, ShareGPT4V-COCO, VQAv2, A-OKVQA, COCO-QA, COCO-Text,
+  Visual7W, VSR, LVIS-Instruct4V, TallyQA and others). RefCOCO is built on COCO train2014, including its val, testA
+  and testB photos, so the ready model has very probably seen our test photos with other annotations.
+- **Our two object tasks, in another box format.** The `cambrian(filtered)_processed` subset contains the LLaVA
+  grounding instructions: 974 conversations match "Please provide the bounding box coordinate of the region this
+  sentence describes: ..." with answers like `[0.68, 0.4, 0.71, 0.43]`, and 1,094 match "Please provide a short
+  description for this region: [0.22, 0.82, 0.6, 1.0]." So the ready model was trained to find a region by a phrase
+  and to describe a region in a box, with boxes as four floats in [0, 1].
+  READY_NATIVE_SENTENCE
+
+What this means: a part of the ready model's advantage in section 6 is not "more data of a general kind" but
+earlier exposure to the same task family and probably to the same photos, which our rules forbid for our own model
+(no extra COCO-based data). Its test numbers are an upper reference, not a like-for-like competitor.

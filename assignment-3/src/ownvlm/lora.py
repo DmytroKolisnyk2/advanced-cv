@@ -80,3 +80,13 @@ def merge_lora(model):
 
 def lora_parameters(model):
     return [p for n, p in model.named_parameters() if n.endswith(("lora_a", "lora_b")) and p.requires_grad]
+
+
+def strip_lora(model):
+    for module in list(model.modules()):
+        if isinstance(module, LoRALinear):
+            continue
+        for child_name, child in list(module.named_children()):
+            while isinstance(child, LoRALinear):
+                child = child.base
+                setattr(module, child_name, child)
