@@ -1,0 +1,27 @@
+{
+ "name": "ft_mine",
+ "steps": 5093,
+ "examples": 325952,
+ "gpu_minutes": 36.201746157805125,
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "parameters": {
+  "connector": 11796480,
+  "lora": 3276800,
+  "trainable": 15073280,
+  "vision": 86433024,
+  "lm": 365097920,
+  "image_tokens": 64
+ },
+ "final": {
+  "step": 5093,
+  "examples": 325952,
+  "train_loss": 1.4017242193222046,
+  "lr_scale": 1.0106715292446111e-07,
+  "grad_norm": 0.25195014476776123,
+  "gpu_minutes": 36.201746157805125,
+  "val_find": 0.9419115598660786,
+  "val_describe": 2.2297709646806196,
+  "val_caption": 1.916169222192286,
+  "val_loss": 1.3477016866463385
+ }
+}
