@@ -1,1 +1,4 @@
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ready/flickr_test_loss: {"loss_true": 2.427284460153697, "loss_other": 3.758613045002177, "gap_other": 1.33132858484848, "loss_permuted": 2.4424714954036135, "gap_permuted": 0.01518703524991638, "loss_none": 3.289007234975542, "gap_none": 0.8617227748218448, "captions": 5000, "images": 1000}
+ready/flickr_test_captions: {"bleu4": 0.14470074946914563, "cider": 0.23609003329261657, "mean_len": 23.539, "n": 1000}
+ready flickr test ['loss', 'captions'] in 84s
