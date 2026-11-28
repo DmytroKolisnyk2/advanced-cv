@@ -1,3 +1,5 @@
 # the LoRA learning rate, then the runs that train the LM, at the screening budget
 prepare_h | uv run python scripts/prepare_data.py
 kl_lr_lora | for lr in 1e-4 3e-4 1e-3 3e-3; do uv run python scripts/evaluate.py --run lr_lora_$lr --suite flickr --split val --parts loss captions kl; done
+probe_loc | bash remote/ft_job.sh ft_probe probe_loc "find" model.init_from=scr_base train.lr_lm=1e-3 box_format=loc
+probe_flip | bash remote/ft_job.sh ft_probe probe_flip "find" model.init_from=scr_base train.lr_lm=1e-3 train.flip_aug=0.5

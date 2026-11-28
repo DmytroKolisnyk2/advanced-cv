@@ -7,6 +7,8 @@ scr_resampler_lr3e-4
 scr_lora
 scr_lora_img_lr3e-3
 scr_lora_img_lr1e-3
+scr_lora_img_lr1e-2
+scr_lora_img_mlp
 scr_lora_lr1e-3
 scr_lora_lr3e-4
 scr_lora_lr1e-4
