@@ -17,7 +17,10 @@ def merge(base, extra):
 
 
 def parse_value(text):
-    value = yaml.safe_load(text)
+    try:
+        value = yaml.safe_load(text)
+    except yaml.YAMLError:
+        return text
     if isinstance(value, str):
         try:
             return float(value)

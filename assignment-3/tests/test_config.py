@@ -8,6 +8,8 @@ def test_override_values_are_typed():
     assert parse_value("lora") == "lora"
     assert parse_value("{type: resampler, queries: 64}") == {"type": "resampler", "queries": 64}
     assert parse_value("[find, describe]") == ["find", "describe"]
+    prompt = "Please provide the box of the region this sentence describes: {phrase}."
+    assert parse_value(prompt) == prompt
 
 
 def test_overrides_reach_nested_keys():

@@ -106,6 +106,8 @@ def train(cfg, log=print):
     base_lrs = [g["lr"] for g in groups]
     trainable = [p for g in groups for p in g["params"]]
     total_steps = spec["examples"] // spec["batch_size"]
+    accumulate = spec.get("accumulate", 1)
+    micro_batch = spec["batch_size"] // accumulate
 
     step, seconds, curve = 0, 0.0, []
     if (ckpt_dir / "last.pt").exists():
@@ -118,8 +120,8 @@ def train(cfg, log=print):
     examples = training_examples(cfg)
     style = cfg["box_format"]
     dataset = ExampleDataset(examples, store_path(cfg, spec["dataset"]), cfg["prompts"], style, flip_aug=spec["flip_aug"])
-    loader = train_loader(dataset, epoch_batches(len(examples), spec["batch_size"], spec["seed"], step, total_steps),
-                          spec["workers"])
+    loader = train_loader(dataset, epoch_batches(len(examples), micro_batch, spec["seed"], step * accumulate,
+                                                 total_steps * accumulate), spec["workers"])
     val_examples = validation_examples(cfg)
     val_data = ExampleDataset(val_examples, store_path(cfg, spec["dataset"]), cfg["prompts"], style)
     val_loader = eval_loader(val_data, spec["batch_size"], min(4, spec["workers"]))
@@ -127,19 +129,21 @@ def train(cfg, log=print):
 
     window = []
     tick = time.time()
-    for batch in loader:
+    for micro, batch in enumerate(loader, start=1):
         scales = learning_rate_scale(step, total_steps, spec["warmup"])
         for group, lr in zip(optimizer.param_groups, base_lrs):
             group["lr"] = lr * scales
         with autocast(device):
             loss, _, _ = model.nll(batch["image"], batch["prompt"], batch["answer"],
                                    max_answer_tokens=spec["max_answer_tokens"])
-        loss.backward()
+        (loss / accumulate).backward()
+        window.append(loss.item())
+        if micro % accumulate:
+            continue
         grad_norm = torch.nn.utils.clip_grad_norm_(trainable, spec["grad_clip"])
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
         step += 1
-        window.append(loss.item())
         if not math.isfinite(window[-1]):
             raise RuntimeError(f"[{name}] loss is {window[-1]} at step {step}")
 
