@@ -1,0 +1,24 @@
+{
+ "name": "scr_base_seed1",
+ "steps": 1250,
+ "examples": 80000,
+ "gpu_minutes": 6.865855614344279,
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "parameters": {
+  "connector": 11796480,
+  "trainable": 11796480,
+  "vision": 86433024,
+  "lm": 361821120,
+  "image_tokens": 64
+ },
+ "final": {
+  "step": 1250,
+  "examples": 80000,
+  "train_loss": 2.1477785110473633,
+  "lr_scale": 1.676941488559791e-06,
+  "grad_norm": 0.13761015236377716,
+  "gpu_minutes": 6.865855614344279,
+  "val_caption": 2.133520502451128,
+  "val_loss": 2.133520502451128
+ }
+}
