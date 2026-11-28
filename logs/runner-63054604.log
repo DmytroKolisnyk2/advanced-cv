@@ -76,3 +76,6 @@ Checked 78 packages in 0.90ms
 11-28T19:55:30 finished ftlr_3e-3 exit 0
 11-28T19:55:37 start ftconn_3e-3
 11-28T20:05:36 finished ftconn_3e-3 exit 0
+11-28T20:05:41 code version 47a1170b
+Checked 78 packages in 0.89ms
+11-28T20:05:42 start probe_loc_3e-3
