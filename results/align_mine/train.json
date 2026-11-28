@@ -1,0 +1,25 @@
+{
+ "name": "align_mine",
+ "steps": 4531,
+ "examples": 289984,
+ "gpu_minutes": 28.680596816539765,
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "parameters": {
+  "connector": 11796480,
+  "lora": 3276800,
+  "trainable": 15073280,
+  "vision": 86433024,
+  "lm": 361821120,
+  "image_tokens": 64
+ },
+ "final": {
+  "step": 4531,
+  "examples": 289984,
+  "train_loss": 1.8896766034039585,
+  "lr_scale": 1.2768043922140038e-07,
+  "grad_norm": 0.22973741590976715,
+  "gpu_minutes": 28.680596816539765,
+  "val_caption": 2.023577240771153,
+  "val_loss": 2.023577240771153
+ }
+}
