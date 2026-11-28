@@ -31,3 +31,5 @@ Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  56%|█████▌    | 162/290 [00:00<00:00, 1618.64it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1387.02it/s]
 [tp_scr_mlp] 120624 train examples, 1500 steps of 64, parameters {'connector': 12720000, 'lora': 3276800, 'trainable': 15996800, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[tp_scr_mlp] step 500/1500 examples=32000.0000 train_loss=1.0579 lr_scale=0.7784 grad_norm=0.0965 gpu_minutes=3.0582 val_find=1.0603 val_loss=1.0603
+[tp_scr_mlp] step 1000/1500 examples=64000.0000 train_loss=0.9871 lr_scale=0.2651 grad_norm=0.1437 gpu_minutes=6.0796 val_find=1.0038 val_loss=1.0038
