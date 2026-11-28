@@ -9,3 +9,8 @@ align_base
 align_mine
 align_mlp
 align_lora
+ft_mine
+ft_ready
+ft_mine_find
+ft_base
+grpo

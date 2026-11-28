@@ -1,6 +1,6 @@
-# the ready model on Flickr30k val with several caption prompts, then connector geometry at the screening budget
+# the ready model on Flickr30k val with several caption prompts, connector learning rate, connector geometry at the screening budget
 prepare_d | uv run python scripts/prepare_data.py
-ready_prompts | uv run python scripts/train.py --config ready && for i in 1 2 3; do uv run python scripts/evaluate.py --run ready --suite flickr --split val --parts captions --tag _prompt$i --set "prompts.caption=$(sed -n ${i}p remote/prompts.txt)"; done
+lr_conn_3e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-3 train.lr_connector=3e-3
 scr_pool | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_pool $(cat results/sweep/lr_connector.args) model.connector.type=pool_mlp
 scr_resampler | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_resampler $(cat results/sweep/lr_connector.args) "model.connector={type: resampler, queries: 64, depth: 2}"
 scr_resampler_lr3e-4 | needs=results/sweep/lr_connector.args | bash remote/align_job.sh screen scr_resampler_lr3e-4 train.lr_connector=3e-4 "model.connector={type: resampler, queries: 64, depth: 2}"

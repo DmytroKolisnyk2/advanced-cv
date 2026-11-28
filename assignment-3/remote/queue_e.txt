@@ -1,11 +1,5 @@
-# both learning-rate sweeps, then the runs that train the LM, at the screening budget
+# the LoRA learning rate, then the runs that train the LM, at the screening budget
 prepare_e | uv run python scripts/prepare_data.py
-ready_val_beam | uv run python scripts/train.py --config ready && uv run python scripts/evaluate.py --run ready --suite flickr --split val --parts captions --beams 3
-ready_flickr_test | uv run python scripts/evaluate.py --run ready --suite flickr --split test --parts loss captions
-lr_conn_3e-4 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-4 train.lr_connector=3e-4
-lr_conn_1e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_1e-3 train.lr_connector=1e-3
-lr_conn_3e-3 | uv run python scripts/train.py --config sweep --set name=lr_conn_3e-3 train.lr_connector=3e-3
-pick_lr_conn | uv run python scripts/pick.py --key train.lr_connector --out lr_connector --runs lr_conn_3e-4=3e-4 lr_conn_1e-3=1e-3 lr_conn_3e-3=3e-3
 lr_lora_1e-4 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_1e-4 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=1e-4
 lr_lora_3e-4 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_3e-4 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=3e-4
 lr_lora_1e-3 | needs=results/sweep/lr_connector.args | uv run python scripts/train.py --config sweep --set name=lr_lora_1e-3 $(cat results/sweep/lr_connector.args) train.regime=lora train.lr_lm=1e-3

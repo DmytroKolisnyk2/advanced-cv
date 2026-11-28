@@ -102,10 +102,149 @@ def curves(name, runs, column="val_loss", title=""):
     plt.close(fig)
 
 
+def find_row(run, label, split="val", variant=""):
+    data = read(run, f"refcoco_{split}_find{variant}")
+    if data is None:
+        return None
+    width = lambda pair: pair[1] - pair[0]
+    return {"run": label, "Acc@0.5": pct(data["acc"]), "95% CI, images": interval(data["acc_ci_images"]),
+            "95% CI, binomial": interval(data["acc_ci_binomial"]),
+            "CI ratio": f"{width(data['acc_ci_images']) / width(data['acc_ci_binomial']):.2f}",
+            "mean IoU": f"{data['mean_iou']:.3f}", "unparsed, %": pct(data["parse_fail"], 2), "phrases": data["n"]}
+
+
+def find_table(name, runs, split="val"):
+    rows = [find_row(run, label, split) for run, label in runs.items()]
+    rows = [r for r in rows if r]
+    if rows:
+        write(name, pd.DataFrame(rows))
+
+
+def tasks_table(name, runs, split="val"):
+    rows = []
+    for run, label in runs.items():
+        find, scene, describe = (read(run, f"refcoco_{split}_{part}") for part in ("find", "scene", "describe"))
+        if find is None:
+            continue
+        row = {"run": label, "find Acc@0.5": pct(find["acc"]), "find mean IoU": f"{find['mean_iou']:.3f}"}
+        if describe:
+            row.update({"describe: listener Acc@0.5": pct(describe["listener_acc"]), "describe BLEU-4": pct(describe["bleu4"])})
+        if scene:
+            row.update({"scene BLEU-4": pct(scene["bleu4"]), "scene CIDEr": f"{scene['cider']:.3f}"})
+        rows.append(row)
+    if rows:
+        write(name, pd.DataFrame(rows).fillna(""))
+
+
+def gaps_table(name, runs, split="val"):
+    blind = json.loads((RESULTS / "blind" / "constant_box.json").read_text())
+    rows = []
+    for run, label in runs.items():
+        cells = {"true image": read(run, f"refcoco_{split}_find")}
+        for variant in ("other", "permuted", "zeros"):
+            cells[{"other": "another image", "permuted": "permuted tokens", "zeros": "zero image"}[variant]] = read(
+                run, f"refcoco_{split}_find_{variant}")
+        if cells["true image"] is None or cells["zero image"] is None:
+            continue
+        rows.append({"run": label, **{k: f"{pct(v['acc'])} {interval(v['acc_ci_images'])}" for k, v in cells.items() if v},
+                     "constant box": pct(blind[split]["acc"])})
+    if rows:
+        write(name, pd.DataFrame(rows))
+
+
+def flip_table(name, runs, split="val"):
+    rows = []
+    for run, label in runs.items():
+        data = read(run, f"refcoco_{split}_flip")
+        if data is None:
+            continue
+        for group, title in (("left_right", "with left/right"), ("no_left_right", "without left/right")):
+            g = data[group]
+            rows.append({"run": label, "phrases": f"{title} ({g['n']})", "Acc plain": pct(g["acc_plain"]),
+                         "Acc mirrored, words swapped": pct(g["acc_mirrored_with_swapped_words"]),
+                         "Acc mirrored, photo only": pct(g["acc_mirrored_photo_only"]),
+                         "consistent, %": pct(g["consistent"])})
+        rows.append({"run": label, "phrases": "all", "consistent, %": f"{pct(data['consistent'])} {interval(data['consistent_ci'])}"})
+    if rows:
+        write(name, pd.DataFrame(rows).fillna(""))
+
+
+def slices_table(name, runs, split="val"):
+    rows = []
+    for run, label in runs.items():
+        data = read(run, f"refcoco_{split}_find")
+        if data is None or "slices" not in data:
+            continue
+        for slicer, groups in data["slices"].items():
+            for key, g in groups.items():
+                rows.append({"slice": slicer.replace("_", " "), "group": key, "phrases": g["n"], label: pct(g["acc"])})
+    if not rows:
+        return
+    frame = pd.DataFrame(rows).groupby(["slice", "group", "phrases"], sort=False).first().reset_index()
+    write(name, frame.fillna(""))
+
+
+def forgetting_table(name, pairs):
+    rows = []
+    for label, runs in pairs.items():
+        for stage, run in runs.items():
+            loss, captions = read(run, "flickr_test_loss"), read(run, "flickr_test_captions")
+            if loss is None:
+                continue
+            rows.append({"model": label, "stage": stage, "caption loss": f"{loss['loss_true']:.3f}",
+                         "gap other": f"{loss['gap_other']:.3f}", "BLEU-4": pct(captions["bleu4"]) if captions else "",
+                         "CIDEr": f"{captions['cider']:.3f}" if captions else "",
+                         "words": f"{captions['mean_len']:.1f}" if captions else ""})
+    if rows:
+        write(name, pd.DataFrame(rows))
+
+
+def probe_table(name, runs):
+    rows = []
+    for run, (label, parent) in runs.items():
+        find, train = read(run, "refcoco_val_find"), read(run, "train")
+        if find is None:
+            continue
+        loss = read(parent, "flickr_val_loss") if parent else None
+        rows.append({"start": label, "caption val loss of the start": f"{loss['loss_true']:.3f}" if loss else "",
+                     "find Acc@0.5": pct(find["acc"]), "95% CI, images": interval(find["acc_ci_images"]),
+                     "mean IoU": f"{find['mean_iou']:.3f}", "unparsed, %": pct(find["parse_fail"], 2),
+                     "GPU-min": f"{train['gpu_minutes']:.1f}" if train else ""})
+    if rows:
+        write(name, pd.DataFrame(rows))
+
+
+def grpo_figure(run="grpo"):
+    path = RESULTS / run / "val_curve.csv"
+    if not path.exists():
+        return
+    val, train = pd.read_csv(path), pd.read_csv(RESULTS / run / "train_curve.csv")
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+    axes[0].plot(val["step"], 100 * val["acc"], marker="o")
+    axes[0].set_title("val Acc@0.5, %")
+    axes[1].plot(val["step"], val["mean_iou"], marker="o", label="val mean IoU")
+    axes[1].plot(train["step"], train["reward"].rolling(20, min_periods=1).mean(), label="reward of samples (mean of 20 steps)")
+    axes[1].legend(fontsize=8)
+    axes[2].plot(train["step"], train["skipped_groups"].rolling(20, min_periods=1).mean(), label="skipped groups")
+    axes[2].plot(val["step"], val["median_area_ratio"], marker="o", label="median predicted / true area (val)")
+    axes[2].legend(fontsize=8)
+    for ax in axes:
+        ax.set_xlabel("GRPO step")
+        ax.grid(alpha=0.3)
+    fig.tight_layout()
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIGURES / "grpo.png", dpi=130)
+    plt.close(fig)
+
+
 SCREEN = {"scr_base": "pixel shuffle 4 + linear (baseline)", "scr_base_seed1": "baseline, seed 1",
           "scr_mlp": "pixel shuffle 4 + MLP", "scr_pool": "average pool 4 + MLP", "scr_tok256": "pixel shuffle 2 + MLP",
           "scr_resampler": "resampler, 64 queries", "scr_resampler_lr3e-4": "resampler, lr 3e-4",
           "scr_lora": "baseline + LoRA", "scr_mlp_lora": "MLP + LoRA", "scr_mlp_full": "MLP + full LM"}
+ALIGN = {"align_base": "baseline: linear, connector only", "align_mlp": "MLP, connector only",
+         "align_lora": "linear + LoRA", "align_mine": "ours", "ready": "ready model (no training here)"}
+MAIN = {"ft_mine": "ours, three tasks", "ft_ready": "ready model, three tasks", "ft_mine_find": "ours, find only",
+        "ft_base": "baseline alignment, three tasks"}
 
 
 def main():
@@ -114,7 +253,23 @@ def main():
     sweep_table()
     alignment_table("screening", SCREEN)
     curves("screening", SCREEN, title="Screening, ")
-    alignment_table("ready_val", {"ready": "ready model (nanoVLM-460M-8k)"})
+    alignment_table("alignment_val", ALIGN)
+    alignment_table("alignment_test", ALIGN, split="test")
+    curves("alignment", {k: v for k, v in ALIGN.items() if k != "ready"}, title="Alignment, ")
+    curves("finetune", MAIN, title="Fine-tuning, ")
+    tasks_table("finetune_val", MAIN)
+    find_table("find_val", MAIN)
+    gaps_table("visual_gaps_val", MAIN)
+    flip_table("flip_val", MAIN)
+    slices_table("error_slices_val", MAIN)
+    for split in ("testA", "testB"):
+        find_table(f"find_{split}", {**MAIN, "grpo": "ours + GRPO"}, split)
+        tasks_table(f"finetune_{split}", MAIN, split)
+    forgetting_table("forgetting", {"ours": {"after alignment": "align_mine", "after three tasks": "ft_mine",
+                                             "after find only": "ft_mine_find"},
+                                    "baseline": {"after alignment": "align_base", "after three tasks": "ft_base"},
+                                    "ready model": {"as released": "ready", "after three tasks": "ft_ready"}})
+    grpo_figure()
 
 
 if __name__ == "__main__":
