@@ -1,6 +1,6 @@
-Sat Nov 28 20:44:37 UTC 2026
+Sat Nov 28 20:48:41 UTC 2026
 job: ft_ready
-NVIDIA GeForce RTX 4090, 100 %, 18752 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 97 %, 18752 MiB, 24564 MiB
 overlay         120G   62G   59G  52% /
 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 [ft_ready] 326261 train examples, 5093 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361884480, 'image_tokens': 64}
