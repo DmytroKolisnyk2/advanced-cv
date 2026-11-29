@@ -438,3 +438,16 @@ loss: a fresh LoRA at lr 1e-4, connector frozen (cosine schedule with warm-up, w
 - **H5b.2 No inflation without the reward.** *Prediction:* the median ratio of predicted to true area stays within
   1.00-1.03 for the control (1.104 after GRPO). If the control gains as much as GRPO, the GRPO gain has to be
   credited to more find training and not to the IoU reward.
+
+## Block 5c: GRPO from the best find model (added after the find-only run at lr 1e-3, before this run)
+
+The find-only model at LoRA lr 1e-3 reaches 73.5% on val, above the three-task model that GRPO started from (65.2,
+69.3 after GRPO). The same GRPO recipe (lr 1e-4, the value chosen on val in block 5; 400 steps of 32 phrases, groups
+of 8) is run from it.
+
+- **H5c.1 A smaller gain.** This model saw every find phrase 2.7 times and its val find loss had already turned up
+  (0.927 at step 3,500, 0.941 at the end), so its greedy boxes should have less to correct. *Prediction:* +1 to +3
+  Acc@0.5 points on val (the three-task start gained 4.1), McNemar p < 0.01, mean IoU up by 0.01-0.02.
+- **H5c.2 The same side effects.** *Prediction:* the median ratio of predicted to true area grows by 5-10% again;
+  no unparsed answers; 2-6% of the groups are skipped, more than from the three-task start, because a model
+  trained longer on boxes samples less diverse answers.

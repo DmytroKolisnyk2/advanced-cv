@@ -204,6 +204,15 @@ def forgetting_table(name, pairs):
         write(name, pd.DataFrame(rows))
 
 
+def loss_jump(run):
+    path = RESULTS / run / "curve.csv"
+    if not path.exists():
+        return None
+    curve = pd.read_csv(path)
+    curve = curve[curve["step"] > 100]
+    return float((curve["train_loss"] - curve["train_loss"].cummin().shift(1)).max())
+
+
 def probe_table(name, runs):
     rows = []
     for run, (label, parent) in runs.items():
@@ -214,7 +223,21 @@ def probe_table(name, runs):
         rows.append({"start": label, "caption val loss of the start": f"{loss['loss_true']:.3f}" if loss else "",
                      "find Acc@0.5": pct(find["acc"]), "95% CI, images": interval(find["acc_ci_images"]),
                      "mean IoU": f"{find['mean_iou']:.3f}", "unparsed, %": pct(find["parse_fail"], 2),
-                     "GPU-min": f"{train['gpu_minutes']:.1f}" if train else ""})
+                     "largest loss jump": f"{loss_jump(run):.2f}", "GPU-min": f"{train['gpu_minutes']:.1f}" if train else ""})
+    if rows:
+        write(name, pd.DataFrame(rows))
+
+
+def stability_table(name, runs):
+    rows = []
+    for run, label in runs.items():
+        find, cfg = read(run, "refcoco_val_find"), RESULTS / run / "config.yaml"
+        if find is None or not (RESULTS / run / "curve.csv").exists():
+            continue
+        curve = pd.read_csv(RESULTS / run / "curve.csv")
+        rows.append({"run": label, "steps": int(curve["step"].max()), "largest loss jump": f"{loss_jump(run):.2f}",
+                     "largest gradient norm": f"{curve[curve['step'] > 100]['grad_norm'].max():.1f}",
+                     "val Acc@0.5": pct(find["acc"])})
     if rows:
         write(name, pd.DataFrame(rows))
 
@@ -338,6 +361,7 @@ def main():
     probe_table("probes", PROBES)
     probe_table("transfer", TRANSFER)
     everything = {**MAIN, **STABLE, **COLLAPSED, **GRPO}
+    stability_table("stability", {**MAIN, **COLLAPSED, **STABLE})
     tasks_table("finetune_val", everything)
     find_table("find_val", everything)
     flags_table("parser_val", everything)

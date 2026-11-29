@@ -558,3 +558,58 @@ GRPO_CONTROL
 The gain holds on both test splits and is larger on testB (objects other than people). It closes about a quarter of
 the distance to the ready model (val: 65.2 → 69.3 against 81.5) and does not change the conclusion of section 9:
 what separates the two models is which object and how tight a box, and GRPO moves only the second a little.
+
+CONCLUSIONS_SECTION
+
+## Reproducing
+
+```bash
+uv sync --frozen
+uv run pytest -q                                  # boxes, parser, metrics, connectors, LoRA, Appendix 2 exercises
+uv run python scripts/prepare_data.py             # Flickr30k and the RefCOCO photos as 512 x 512 arrays, about 40 GB in data/
+uv run python scripts/blind_baselines.py --splits val testA testB
+```
+
+Every run saves its fully resolved config next to its results, and that file reproduces the run (a run that starts
+from another one needs the checkpoint of its parent in `checkpoints/`):
+
+```bash
+uv run python scripts/train.py --config results/align_base/config.yaml
+uv run python scripts/train.py --config results/align_mine/config.yaml
+uv run python scripts/evaluate.py --run align_mine --suite flickr --split val --parts loss captions kl --beams 1 3
+uv run python scripts/train.py --config results/ft_mine/config.yaml
+uv run python scripts/evaluate.py --run ft_mine --suite ground --split val --parts find gaps flip scene describe
+uv run python scripts/evaluate.py --run ft_mine --suite ground --split val --parts listen --listener ft_mine
+uv run python scripts/grpo.py --config results/grpo_lr1e-4/config.yaml
+uv run python scripts/compare.py --pairs ft_ready:ft_mine grpo_lr1e-4:ft_mine --files refcoco_val_find
+uv run python scripts/report.py                   # results/tables, results/figures
+```
+
+`scripts/evaluate.py` writes one JSON with the metrics and one JSONL with the per-example predictions for every
+evaluation (`results/<run>/<name>.json` and `.jsonl`). `remote/queue_*.txt` list all jobs in the order they were
+run. `configs/debug/` holds a tiny CPU configuration (SmolLM2-135M, a few dozen examples) that goes through every
+code path in a few minutes.
+
+| Path | What |
+|---|---|
+| `src/ownvlm/model.py` | the VLM: image tokens, sequence building, loss on the answer tokens, generation, location tokens |
+| `src/ownvlm/connectors.py` | pixel shuffle + linear / MLP, average pooling + MLP, resampler |
+| `src/ownvlm/lora.py` | LoRA, LoRA at the image positions, merging |
+| `src/ownvlm/nanovlm.py` | the ready model inside the same `VLM` class |
+| `src/ownvlm/runs.py` | building a model from the chain of runs it comes from; checkpoints hold the trained parts only |
+| `src/ownvlm/train.py`, `src/ownvlm/grpo.py` | supervised training with resume; GRPO |
+| `src/ownvlm/boxes.py`, `src/ownvlm/metrics.py` | box formats, parser, IoU, flips; Acc@0.5, intervals, McNemar, BLEU-4, CIDEr |
+| `src/ownvlm/data.py`, `src/ownvlm/evaluate.py` | tasks and prompts; losses, gaps, generation, flip test, listener, error slices, text KL |
+| `scripts/` | data preparation, training, evaluation, blind baselines, paired tests, report, figures |
+| `remote/` | job runner for rented GPU machines and the job queues |
+| `HYPOTHESES.md` | predictions written before each block of runs, outcomes after |
+
+## Compute
+
+All runs were made on single RTX 4090 machines rented on Vast.ai and driven by `remote/runner.sh`: a machine reads a
+queue of jobs, skips the finished ones, resumes an interrupted training from its last checkpoint (saved every 250
+steps) and publishes metrics, predictions and the small checkpoints after every job, so losing a machine costs at
+most one job.
+
+COMPUTE_TABLE
+

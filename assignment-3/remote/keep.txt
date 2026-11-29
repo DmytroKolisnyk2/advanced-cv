@@ -12,3 +12,5 @@ ft_mine_find_s1
 grpo_lr1e-4
 grpo_lr3e-4
 grpo_lr1e-3
+grpo_find
+ft_mine_find_lr1e-3
