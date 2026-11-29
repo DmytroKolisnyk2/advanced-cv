@@ -40,3 +40,38 @@ Notes:
 [ft_mine_lr1e-3] step 3500/5093 examples=224000.0000 train_loss=1.4153 lr_scale=0.2356 grad_norm=0.2811 gpu_minutes=24.2790 val_find=0.9770 val_describe=2.3082 val_caption=1.9355 val_loss=1.3859
 [ft_mine_lr1e-3] step 4000/5093 examples=256000.0000 train_loss=1.3593 lr_scale=0.1162 grad_norm=0.2588 gpu_minutes=27.7179 val_find=0.9694 val_describe=2.2836 val_caption=1.9272 val_loss=1.3756
 [ft_mine_lr1e-3] step 4500/5093 examples=288000.0000 train_loss=1.4004 lr_scale=0.0352 grad_norm=0.2549 gpu_minutes=31.1636 val_find=0.9638 val_describe=2.2735 val_caption=1.9225 val_loss=1.3695
+[ft_mine_lr1e-3] step 5000/5093 examples=320000.0000 train_loss=1.4321 lr_scale=0.0009 grad_norm=0.2832 gpu_minutes=34.6597 val_find=0.9626 val_describe=2.2681 val_caption=1.9209 val_loss=1.3676
+[ft_mine_lr1e-3] step 5093/5093 examples=325952.0000 train_loss=1.4319 lr_scale=0.0000 grad_norm=0.2656 gpu_minutes=35.3010 val_find=0.9626 val_describe=2.2688 val_caption=1.9203 val_loss=1.3676
+[ft_mine_lr1e-3] done in 35.3 GPU-minutes
+Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 6717.19it/s]
+[transformers] [1mSiglipVisionModel LOAD REPORT[0m from: google/siglip2-base-patch16-512
+Key                                                          | Status     |  | 
+-------------------------------------------------------------+------------+--+-
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  25%|██▍       | 72/290 [00:00<00:00, 709.91it/s]Loading weights:  49%|████▉     | 143/290 [00:00<00:00, 648.40it/s]Loading weights:  72%|███████▏  | 209/290 [00:00<00:00, 633.96it/s]Loading weights:  94%|█████████▍| 273/290 [00:00<00:00, 500.66it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 575.17it/s]
