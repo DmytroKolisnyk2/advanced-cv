@@ -32,3 +32,5 @@ Notes:
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3776.94it/s]
 [grpo_lr1e-4] step 0 val {'step': 0, 'acc': 0.6506666666666666, 'mean_iou': 0.554555046663882, 'parse_fail': 0.0, 'extra_text': 0.0, 'median_area_ratio': 1.0001562320596245, 'mean_area_ratio': 1.1513806438915546, 'whole_image_boxes': 0.015333333333333332, 'iou_0.3_0.5': 0.15533333333333332, 'iou_0.5_0.6': 0.12933333333333333} parameters {'lora': 3276800, 'trainable': 3276800, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}
 [grpo_lr1e-4] step 50/400 val acc 0.6793 iou 0.5764 reward 0.541 skipped 0.013
+[grpo_lr1e-4] step 100/400 val acc 0.6920 iou 0.5753 reward 0.592 skipped 0.014
+[grpo_lr1e-4] step 150/400 val acc 0.6927 iou 0.5785 reward 0.603 skipped 0.016
