@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/workspace/advanced-cv/assignment-3/scripts/evaluate.py", line 123, in <module>
+    main()
+  File "/workspace/advanced-cv/assignment-3/scripts/evaluate.py", line 116, in main
+    model = restore(cfg).to(device)
+            ^^^^^^^^^^^^
+  File "/workspace/advanced-cv/assignment-3/src/ownvlm/runs.py", line 100, in restore
+    chain = lineage(cfg)
+            ^^^^^^^^^^^^
+  File "/workspace/advanced-cv/assignment-3/src/ownvlm/runs.py", line 23, in lineage
+    chain.insert(0, yaml.safe_load(parent.read_text()))
+                                   ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/advanced-cv/assignment-3/checkpoints/ready/config.yaml'
