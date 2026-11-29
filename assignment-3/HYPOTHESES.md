@@ -264,6 +264,41 @@ survives the fine-tuning.
   model; BLEU-4 against the 2-3 reference phrases is low (5-15) for all models, because many different phrases
   single out the same object.
 
+### Outcome (block 3)
+
+Numbers: `results/tables/probes.md`, `transfer.md`, `finetune_val.md`, `find_val.md`, `forgetting.md`, per-run files in
+`results/ft_*`, `results/tp_*`, `results/probe_*`, `results/ftlr_*`. Recipe chosen by the probes: LoRA lr 3e-3 (25.8,
+32.9, 39.8 and 8.5 for 3e-4, 1e-3, 3e-3, 1e-2), connector lr 3e-4, digits, no flip augmentation.
+
+- H3.1 **wrong at the learning rate where the comparison is clean.** At LoRA lr 1e-3 location tokens and digits are
+  level (33.5 against 32.9, McNemar p = 0.21), not 3-10 points apart, and location tokens leave 13.5% of the answers
+  unparseable, not under 1%: the model writes a digit in place of a location token (`<loc236><loc608>4<loc999>`),
+  a side effect of initialising the new tokens from the digit embeddings. Digits had no unparseable answer in any
+  healthy run. Digits were chosen for that reason; the 20.5% of location tokens at lr 3e-3 is a collapsed run and
+  does not count as evidence (see LOC_SEED_SENTENCE).
+- H3.2 **levels underestimated, the gap confirmed.** Val Acc@0.5: our version 65.2 (predicted 35-50), the ready
+  model 81.5 (predicted 55-70), 16.3 points apart (predicted at least 10).
+- H3.3 FINDONLY_OUTCOME
+- H3.4 **confirmed at the full budget, and badly wrong at the probe budget.** After the full three-task
+  fine-tuning our version and the baseline alignment are at 65.2 and 65.2 (p = 0.91): the regime washed out, as
+  predicted. In the 96k find-only probe the starts are far apart: 39.8 from the baseline, 51.7 from plain LoRA, 60.0
+  from our version, and 40.5 from our version with its adapters removed. The prediction "below 3 points" holds
+  only for the end point. Geometry: PROBE_GEOMETRY_SENTENCE 256 tokens are 3.4 points above the 64-token MLP
+  (predicted at least 3); no alignment is 2.2 points below the baseline alignment (predicted 3-8). Not predicted:
+  the MLP connector, equal to the linear one for captions, is 15 points better as a start for boxes (54.7 against
+  39.8). The best captioner (plain LoRA) is not the best start.
+- H3.5 **confirmed.** Flickr30k test after the three-task fine-tuning: our version loses 6.1 BLEU-4 points (31.0 to
+  24.9; predicted 2-6) and 0.24 nats (predicted 0.1-0.3); the ready model gains 12.6 BLEU-4 points (14.5 to 27.1).
+  FINDONLY_FORGETTING_OUTCOME
+- H3.6 **confirmed, with a caveat about the listener.** The listener (our three-task model, 65.2% on human
+  phrases) finds the described object for 64.3% of our phrases and 66.1% of the ready model's (predicted 45-65,
+  more for the ready model); BLEU-4 is 15.9 and 17.1 (predicted 5-15). The generated phrases are found as often as
+  human phrases, so the metric is capped by the listener and separates the speakers poorly.
+- **Not predicted: collapses.** At LoRA lr 3e-3 three runs of this block had a loss spike and ended as image-blind
+  models at the level of the constant box: the find-only main run (spike at step 1,040 of 5,093, Acc@0.5 11.4),
+  the pooling probe (14.9; 49.8 with another seed) and the location-token probe (20.5). The learning rate was
+  chosen on one seed of a short probe and sits one step below the value where everything collapses (1e-2: 8.5).
+
 ## Block 4: does the model look at the image, and the test splits
 
 - **H4.1 The fine-tuned model without the image is better than the constant box.** A phrase alone often says where
@@ -285,6 +320,41 @@ survives the fine-tuning.
 - **H4.5 Test.** *Prediction:* testA (people) is 3-8 points above testB for both models; the ready model beats our
   version on both with McNemar p < 0.001; the bootstrap-over-images interval is 1.3-1.7 times wider than the
   binomial one (H0.2).
+
+### Outcome (block 4)
+
+Numbers: `results/tables/visual_gaps_val.md`, `flip_val.md`, `error_slices_val.md`, `find_testA.md`, `find_testB.md`,
+`test_pairs.json`, `results/blind/constant_box.json`.
+
+| val Acc@0.5 | true image | another image | permuted tokens | zero image | constant box |
+|---|---|---|---|---|---|
+| Ours, three tasks | 65.2 | 8.0 | 47.1 | 12.6 | 10.0 |
+| Ready model, three tasks | 81.5 | 7.5 | 72.6 | 9.6 | 10.0 |
+
+- H4.1 **wrong: the blind model is barely above the constant box.** With a zero image our model gets 12.6%
+  (predicted 15-25): 14.7% on phrases with "left" or "right" (predicted 25-35) and 10.6% on the others (predicted
+  about the constant box, 10.0: correct). 43% of its answers to a zero image are one box, the whole image: a zero
+  image is an input it has never seen, and it falls back to a default instead of using the phrase. This is the
+  weakness of zeros as a test, seen directly.
+- H4.2 **wrong for the permutation, right for another image.** Another image gives 8.0%, within 5 points of the
+  zero image and below the constant box. Permuted tokens give 47.1%, 34 points above the zero image, not within 5:
+  the model loses 18 points, not everything. Position is carried mostly inside the tokens (the encoder's position
+  embeddings survive the projection) and only partly by their order. For the ready model the loss is 9 points.
+- H4.3 **confirmed.** Consistent answers: 73.2% [71.8, 74.5] for ours (predicted 60-75) and 86.0% for the ready
+  model. Mirroring only the photo: on phrases with "left" or "right" Acc@0.5 falls from 70.8 to 2.7 (predicted a
+  fall of at least 25 points), on the others it moves from 60.2 to 60.5 (predicted less than 3).
+- H4.4 **mostly confirmed.** By box size: 30.6 / 57.3 / 80.3% for small / medium / large (predicted below 20 and
+  above 60: small objects are better than predicted). 5 or more same-category objects: 56.1 against 73.5 for 2,
+  17 points lower (predicted at least 15). Spatial words: with the broad list the difference is 0.8 points, not
+  5-10; with "left" / "right" only it is 10.6. The ready model wins most on small objects (+23.0) and on phrases
+  without spatial words (+19.1 against +14.8), as predicted.
+- H4.5 **confirmed except for the size of the testA-testB difference.** testA is above testB by 12.7 points for
+  our model (71.6 and 58.9) and by 9.0 for the ready model (85.4 and 76.4); predicted 3-8. The ready model beats
+  ours with McNemar p = 1e-124 on testA and 2e-134 on testB. The bootstrap-over-images interval is 1.57-1.67
+  times wider than the binomial one on the test splits and 1.75-1.84 times on val (predicted 1.3-1.7).
+- H0.1, the part left open: the constant box gives 11.4% on testA and 10.1% on testB, a difference of 1.3 points,
+  not the predicted 3 or more.
+- THREE_VS_FIND_OUTCOME
 
 ## Block 5 (optional part): GRPO with an IoU reward
 

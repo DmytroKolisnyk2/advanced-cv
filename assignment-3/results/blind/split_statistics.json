@@ -20,5 +20,27 @@
   "person_share": 0.5030175806874836,
   "median_box_area_share": 0.1508569983167447,
   "mean_words_per_phrase": 3.5717186634668634
+ },
+ "testA": {
+  "images": 750,
+  "objects": 1975,
+  "phrases": 5657,
+  "phrases_per_image": 7.542666666666666,
+  "spatial_word_share": 0.5405692062930882,
+  "left_right_share": 0.4037475693830652,
+  "person_share": 0.930126582278481,
+  "median_box_area_share": 0.17292123035363463,
+  "mean_words_per_phrase": 3.427258264097578
+ },
+ "testB": {
+  "images": 750,
+  "objects": 1810,
+  "phrases": 5095,
+  "phrases_per_image": 6.793333333333333,
+  "spatial_word_share": 0.7872423945044161,
+  "left_right_share": 0.5401373895976448,
+  "person_share": 0.0,
+  "median_box_area_share": 0.14599896054587932,
+  "mean_words_per_phrase": 3.6278704612365065
  }
 }

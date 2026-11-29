@@ -417,7 +417,42 @@ FLIP_TABLE
 
 ## 8. Test results (testA and testB, evaluated once)
 
-TEST_SECTION
+The final models were evaluated on the test splits once, after every choice above had been made on val.
+Acc@0.5 with the 95% interval from a bootstrap over the 750 images of each split, and the binomial interval:
+
+| Model | testA (people), 5,657 phrases | binomial | testB (other objects), 5,095 phrases | binomial |
+|---|---|---|---|---|
+| Constant box | 11.4 [10.0, 12.7] | [10.6, 12.2] | 10.1 [8.7, 11.5] | [9.3, 10.9] |
+| Ours, three tasks | **71.6** [69.7, 73.3] | [70.4, 72.7] | **58.9** [56.6, 61.1] | [57.5, 60.2] |
+| Ready model, three tasks | **85.4** [83.8, 86.8] | [84.5, 86.3] | **76.4** [74.3, 78.5] | [75.2, 77.6] |
+| Baseline alignment, three tasks | 70.9 [69.0, 72.7] | [69.7, 72.1] | 60.5 [58.2, 62.9] | [59.2, 61.9] |
+FINDONLY_TEST_ROWS
+
+| Model | mean IoU A / B | describe: listener Acc@0.5 A / B | describe BLEU-4 A / B | scene BLEU-4 A / B | scene CIDEr A / B |
+|---|---|---|---|---|---|
+| Ours, three tasks | 0.597 / 0.522 | 71.1 / 59.6 | 15.0 / 16.7 | 35.6 / 31.1 | 0.994 / 1.138 |
+| Ready model, three tasks | 0.716 / 0.641 | 72.5 / 60.9 | 16.6 / 19.8 | 39.2 / 35.1 | 1.124 / 1.299 |
+| Baseline alignment, three tasks | 0.596 / 0.528 | 70.3 / 60.0 | 13.1 / 18.7 | 35.7 / 30.7 | 0.987 / 1.126 |
+
+Paired comparisons on the same phrases (McNemar's exact test; `results/tables/test_pairs.json`):
+
+| Comparison | Split | Only the first right | Only the second right | p |
+|---|---|---|---|---|
+| Ready model vs ours | testA | 984 | 200 | 1e-124 |
+| Ready model vs ours | testB | 1,152 | 259 | 2e-134 |
+| Ours vs baseline alignment | testA | 466 | 427 | 0.20 |
+| Ours vs baseline alignment | testB | 429 | 512 | 0.0075 |
+FINDONLY_TEST_PAIRS
+
+- The ready model is 13.8 points ahead on testA and 17.5 on testB; the difference is far outside any interval.
+- People (testA) are easier than other objects (testB) by 12.7 points for our model and 9.0 for the ready model,
+  the same direction as in the val error analysis.
+- Our version and the baseline alignment are not distinguishable on testA; on testB the baseline is 1.6 points
+  ahead (p = 0.0075). Together with the tie on val (65.2 and 65.2) this says that the alignment regime has no
+  reliable effect on finding after the full fine-tuning.
+- The intervals from the bootstrap over images are 1.6-1.7 times wider than the binomial ones on the test splits.
+- The listener metric for describing is close to the listener's own accuracy on human phrases in every split
+  (71.6 and 58.9), for every speaker: it is capped by the listener (section 6.4).
 
 ## 9. Error analysis on val: where does our model lose to the ready one?
 
