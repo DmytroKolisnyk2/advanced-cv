@@ -1,33 +1,33 @@
-Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 5366.89it/s]
+Loading weights:   0%|          | 0/208 [00:00<?, ?it/s]Loading weights: 100%|██████████| 208/208 [00:00<00:00, 16277.01it/s]
 [transformers] [1mSiglipVisionModel LOAD REPORT[0m from: google/siglip2-base-patch16-512
 Key                                                          | Status     |  | 
 -------------------------------------------------------------+------------+--+-
-text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.mlp.fc1.weight            | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.v_proj.bias     | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.weight            | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.weight   | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm2.weight        | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
 text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  16%|█▌        | 46/290 [00:00<00:00, 458.00it/s]Loading weights:  32%|███▏      | 92/290 [00:00<00:00, 457.44it/s]Loading weights:  48%|████▊     | 138/290 [00:00<00:00, 455.14it/s]Loading weights:  65%|██████▌   | 189/290 [00:00<00:00, 476.64it/s]Loading weights:  82%|████████▏ | 238/290 [00:00<00:00, 480.82it/s]Loading weights:  99%|█████████▉| 287/290 [00:00<00:00, 483.00it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 479.90it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3365.04it/s]
 [ft_mine_find_s1] 120624 train examples, 5093 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}
