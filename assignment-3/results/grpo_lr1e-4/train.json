@@ -1,0 +1,38 @@
+{
+ "name": "grpo_lr1e-4",
+ "steps": 400,
+ "gpu_minutes": 11.757708756128947,
+ "samples": 102400,
+ "parameters": {
+  "lora": 3276800,
+  "trainable": 3276800,
+  "vision": 86433024,
+  "lm": 365097920,
+  "image_tokens": 64
+ },
+ "first": {
+  "step": 0,
+  "acc": 0.6506666666666666,
+  "mean_iou": 0.554555046663882,
+  "parse_fail": 0.0,
+  "extra_text": 0.0,
+  "median_area_ratio": 1.0001562320596245,
+  "mean_area_ratio": 1.1513806438915546,
+  "whole_image_boxes": 0.015333333333333332,
+  "iou_0.3_0.5": 0.15533333333333332,
+  "iou_0.5_0.6": 0.12933333333333333
+ },
+ "final": {
+  "step": 400,
+  "acc": 0.7013333333333334,
+  "mean_iou": 0.5839017888502314,
+  "parse_fail": 0.0,
+  "extra_text": 0.0,
+  "median_area_ratio": 1.092789619097354,
+  "mean_area_ratio": 1.2521437696557172,
+  "whole_image_boxes": 0.006,
+  "iou_0.3_0.5": 0.13933333333333334,
+  "iou_0.5_0.6": 0.13266666666666665,
+  "gpu_minutes": 11.757708756128947
+ }
+}

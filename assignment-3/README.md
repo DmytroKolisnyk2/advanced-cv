@@ -71,13 +71,16 @@ exercises are tests too (`tests/test_boxes.py`, `tests/test_metrics.py`, `tests/
 | Baseline | val Acc@0.5 | 95% CI, bootstrap over images | 95% CI, binomial | mean IoU |
 |---|---|---|---|---|
 | Best constant box, fitted on train: [0.09, 0.16, 0.70, 0.98] of the image, 50% of its area | 10.0 | [9.1, 11.0] | [9.5, 10.6] | 0.229 |
-| Our fine-tuned model with the image replaced by zeros | ZERO_PLACEHOLDER | | | |
+| Our fine-tuned model (section 6) with the image replaced by zeros | 12.6 | [11.6, 13.6] | [11.9, 13.2] | 0.271 |
+| Our fine-tuned model with the photo of another val example | 8.0 | [7.2, 8.7] | [7.4, 8.5] | 0.199 |
 
 The constant box maximises Acc@0.5 over the 120,624 train phrases (`scripts/blind_baselines.py`: a grid with step
 0.05 and two local refinements). It is not a central box: it starts at the left edge and reaches the bottom, because
 referred objects stand on the ground and an image with several similar objects rarely has one in the middle. Its
-interval from the bootstrap over images is 1.76 times wider than the binomial one. Every later Acc@0.5 is read
-against these two baselines.
+interval from the bootstrap over images is 1.76 times wider than the binomial one. The two model rows are the
+language prior of the fine-tuned model itself: what it answers from the phrase when the photo carries no
+information (section 7.1). Every later Acc@0.5 is read against these baselines: a model below about 13% is not
+using the photo.
 
 ## 3. The model
 
@@ -180,8 +183,8 @@ at most 0.1. Constraint (b) removes every plain LoRA run and the full LM; constr
 times) and the image-position LoRA that also adapts the MLP projections (1.68 times). The best of the rest is
 **pixel shuffle 4 + linear with LoRA at the image positions, lr 3e-3** (1.16 times the baseline GPU-minutes). The
 threshold 0.1 was set before any text KL had been measured and turned out stricter than the ready model itself
-(0.28); we kept the rule as written. A plain-LoRA version at the full budget is trained too and followed through the
-fine-tuning as a reference (sections 4.4 and 6.5), because it turned out to be the better start for boxes.
+(0.28); we kept the rule as written. A plain-LoRA version at the full budget is trained too, as a reference for what the
+rule gives up in caption quality (section 4.4).
 
 ### 4.4 Full budget (290,000 pairs, same data, val)
 
@@ -240,10 +243,12 @@ READY_TEST_TABLE
 
 *Between our baseline and the ready model* the architecture is identical, so everything comes from training: far
 more data, other tasks, and the fact that the encoder and the LM were trained too. On Flickr30k this "data gap" has
-the opposite sign to what one expects (BLEU-4 31.0 against 15.3 READY_BEAM_NOTE in favour of the baseline), because the benchmark
+the opposite sign to what one expects (BLEU-4 31.0 against 15.2 with 3 beams, in favour of the baseline), because the benchmark
 rewards the caption style of its own training set. The honest measurement of what the data gives is section 6:
 both models are fine-tuned with one recipe on the same RefCOCO photos, and there the ready model is ahead.
-READY_GAP_SENTENCE
+In numbers: the connector explains 0 of the gap between our versions; the training regime gives 0.083 nats and
+2 BLEU-4 points on Flickr30k; the data and the training of all three parts give 16.3 points of Acc@0.5 on RefCOCO
+val after the same fine-tuning, where our two alignments differ by 0.0.
 
 ### 5.3 What the ready model has seen
 
@@ -260,7 +265,14 @@ name and by a full-text search of the dataset viewer (`results/blind/ready_train
   sentence describes: ..." with answers like `[0.68, 0.4, 0.71, 0.43]`, and 1,094 match "Please provide a short
   description for this region: [0.22, 0.82, 0.6, 1.0]." So the ready model was trained to find a region by a phrase
   and to describe a region in a box, with boxes as four floats in [0, 1].
-  READY_NATIVE_SENTENCE
+  Asked in exactly that format without any fine-tuning (the LLaVA instruction, one 512 × 512 image, up to 64 new
+  tokens), the released model keeps the format and misses the object: 95.8% of the answers are a sentence like
+  `The bounding box coordinates for the region describing the front elephant are [0.45, 0.35, 0.55, 0.45].`, 2.4%
+  have no four numbers at all (they start a step-by-step explanation and run out of tokens), and the boxes are
+  small generic squares: 18% have zero area. Acc@0.5 is 3.9% [3.3, 4.5] and mean IoU 0.09, below the constant box
+  (`results/ready/refcoco_val_find_native.json`). The grounding conversations are about 2,000 of 24M samples and
+  left no usable zero-shot skill in this setting; what the ready model brings to section 6 is a better start for
+  the fine-tuning, not a ready answer.
 
 What this means: a part of the ready model's advantage in section 6 is not "more data of a general kind" but
 earlier exposure to the same task family and probably to the same photos, which our rules forbid for our own model
@@ -366,7 +378,10 @@ TRANSFER_TABLE
   before the fine-tuning (same connector) the probe gives 40.5, the level of the baseline (39.8, p = 0.09).
 - **Alignment as such gives little without the rest.** No alignment at all (random connector) gives 37.6; the
   baseline alignment adds 2.2 points.
-- **Geometry.** The resampler start is 7.6 points below the linear connector. POOL_SENTENCE
+- **Geometry.** The resampler start is 7.6 points below the linear connector. Average pooling, which keeps the
+  8 × 8 layout but averages each 4 × 4 block instead of concatenating it, gives 49.8 with seed 1, 4.9 points below
+  the MLP connector with concatenation; with seed 0 the same probe was hit by a loss spike and ended at 14.9
+  (see 6.4 on the instability at this learning rate).
 - **But the differences are about speed, not about the end point.** In the full runs of 6.4 (3.4 times more
   examples, three tasks) our version and the baseline end at the same 65.2. The probe measures how quickly a start
   learns to answer with coordinates, and at this learning rate also whether it stays stable.
@@ -479,3 +494,67 @@ SLICES_TABLE
   1,520 by neither.
 
 ![Predicted boxes](results/figures/examples.jpg)
+
+## 10. GRPO with an IoU reward (optional part)
+
+`src/ownvlm/grpo.py`, `scripts/grpo.py`, `configs/grpo.yaml`; hypotheses in `HYPOTHESES.md`, block 5.
+
+**Setup.** The start is our three-task model. One step takes 32 train phrases. For each phrase the current model
+samples 8 answers at temperature 1 (no gradients); every answer goes through the parser of 6.2 and gets the reward
+r = IoU with the true box, or 0 if it has no four numbers. Inside a group the advantage is
+A = (r − mean) / (std + 1e-6); a group whose 8 rewards are equal says nothing about which answer is better and is
+skipped. The loss is −(1/N) Σ A · log p(answer | image, phrase), with the log-probability of the whole answer (the
+sum over its 21 tokens) recomputed with gradients. The samples come from the current weights and are used for one
+update, so there is no importance ratio, clipping or KL term: it is the policy gradient with the group baseline and
+normalisation of GRPO. Only a fresh LoRA (r = 16, 3.28M parameters) is trained, on top of the merged supervised
+one; connector and encoder are frozen. AdamW with a constant learning rate, gradient clipping at 1.0. 400 steps are
+12,800 phrases (11% of the train phrases, all of them already seen in the supervised stage) and 102,400 sampled
+answers.
+
+**Result on val (10,834 phrases; the learning rate is chosen here).**
+
+GRPO_VAL_TABLE
+
+![GRPO](results/figures/grpo.png)
+
+- **Acc@0.5 rises from 65.2 to 69.3** (+4.1 points, interval of the paired difference over images [3.4, 4.9]; 879
+  phrases become right, 434 become wrong, McNemar p = 4e-35). Mean IoU rises with it (0.557 → 0.584), and so does
+  the accuracy at every threshold: Acc@0.3 81.2 → 84.5, Acc@0.75 27.3 → 29.7, Acc@0.9 5.2 → 5.6. The reward is a
+  continuous IoU, so there is no threshold to game, and the numbers agree.
+- **Most of the gain comes in the first 100 steps** (3,200 phrases): 65.1 → 69.2 on the 1,500-phrase val subset,
+  then 68.4-70.1 without a trend; the standard error of that subset is 1.2 points. The two learning rates are not
+  distinguishable (69.3 against 68.9, paired difference 0.4 [−0.1, 1.0], p = 0.07); lr 1e-4 has the higher val
+  accuracy and is the GRPO model reported on the test splits.
+- **Near misses are what gets fixed.** Of the 879 phrases gained, 684 (78%) had IoU 0.3-0.5 before; only 66 came
+  from boxes in the wrong place (IoU < 0.1). GRPO does not teach the model to pick another object, it adjusts the
+  extent of a box that was already on the right one.
+- **Reward hack (a), inflated boxes: present, and it has a price.** The median ratio of the predicted to the true
+  box area moves from 1.006 to 1.104, and the share of boxes larger than the true one from 51% to 63%. This is
+  what an IoU reward asks for when the position is uncertain: with a shift of 10% of the side, a box of the true
+  size has IoU 0.82 and a box 20% wider has 0.83, and the larger box loses less as the shift grows. The samples at
+  temperature 1 have a median ratio of 1.10 from the first step to the last; the greedy answer moved to where the
+  samples earn most. It is not the degenerate hack: whole-image boxes fall from 1.3% to 0.4%. The price is paid by
+  small objects, where a larger box costs most: Acc@0.5 on boxes under 5% of the image falls from 30.6 to 26.1
+  (222 phrases), while medium boxes gain 4.1 points and large ones 4.7.
+- **Reward hack (b), format: absent.** The reward has no term for a valid answer, and none was needed: 0 unparsed
+  greedy answers before and after, 3 of 10,834 answers with extra text after GRPO (0 before), under 0.1% unparsed
+  samples during the training.
+- **Empty groups are rare.** 1.3% of the groups are skipped in the first 100 steps and 2.0% in the last 100: with
+  12 sampled digits per box, 8 samples are almost always 8 different boxes (7.99 distinct answers per group on
+  average). The policy sharpens a little: the mean reward of the samples rises from 0.57 to 0.61 while the best of
+  the 8 falls from 0.71 to 0.69.
+GRPO_CONTROL
+
+**Test splits (evaluated once, for the lr 1e-4 model).**
+
+| Model | testA Acc@0.5 | testB Acc@0.5 |
+|---|---|---|
+| Ours, three tasks | 71.6 [69.7, 73.3] | 58.9 [56.6, 61.1] |
+| Ours, three tasks + GRPO | **73.9** [72.1, 75.8] | **63.4** [61.1, 65.7] |
+| Paired difference, interval over images | +2.4 [1.4, 3.4] | +4.5 [3.3, 5.8] |
+| Right only after / only before, McNemar p | 365 / 230, p = 3e-8 | 459 / 227, p = 5e-19 |
+| Ready model, three tasks | 85.4 [83.8, 86.8] | 76.4 [74.3, 78.5] |
+
+The gain holds on both test splits and is larger on testB (objects other than people). It closes about a quarter of
+the distance to the ready model (val: 65.2 → 69.3 against 81.5) and does not change the conclusion of section 9:
+what separates the two models is which object and how tight a box, and GRPO moves only the second a little.

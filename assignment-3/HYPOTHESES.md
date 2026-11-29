@@ -299,6 +299,30 @@ Numbers: `results/tables/probes.md`, `transfer.md`, `finetune_val.md`, `find_val
   the pooling probe (14.9; 49.8 with another seed) and the location-token probe (20.5). The learning rate was
   chosen on one seed of a short probe and sits one step below the value where everything collapses (1e-2: 8.5).
 
+## Block 3b: the find-only run at a lower learning rate (added after the find-only runs at lr 3e-3 failed, before these runs)
+
+What happened first: with the recipe of block 3 (LoRA lr 3e-3) the find-only run collapsed (seed 0: first loss
+spike at step 560 of 5,093, final Acc@0.5 11.4). A second seed had the same onset by step 1,000 (val find loss
+1.07 at step 500 and 1.26 at step 1,000, gradient norm 4.4 against 0.12) and was stopped there to save the budget,
+so its end point is unknown. The three three-task runs at the same learning rate also have loss jumps (0.26, 0.56
+and 2.62) and recover from them. At lr 3e-3 the question "do the tasks help each other" therefore has only a
+stability answer. To compare accuracy, the pair is repeated at LoRA lr 1e-3 with nothing else changed (our
+alignment, 326,000 examples, connector lr 3e-4, seed 0): find only, and all three tasks.
+
+- **H3b.1 Stability.** In the 96k probes no run at lr 1e-3 had a loss jump above 0.1. *Prediction:* both runs train
+  without a collapse; the largest jump of the training loss over its running minimum stays under 0.3.
+- **H3b.2 Level at lr 1e-3.** In the 96k probe lr 1e-3 was 7 points behind 3e-3 (32.9 against 39.8); with 3.4
+  times the budget most of that should close. *Prediction:* three tasks at lr 1e-3 reach 58-66% Acc@0.5 on val
+  (65.2 at lr 3e-3).
+- **H3b.3 Find only against three tasks (H3.3 again, now testable).** The find-only run sees 2.7 times more find
+  examples. *Prediction:* at lr 1e-3 find-only is 2-5 points above three tasks on val (McNemar p < 0.01), and the
+  same sign on testA and testB.
+- **H3b.4 Forgetting of the find-only model.** It never sees a caption during the fine-tuning. *Prediction:* on
+  Flickr30k test its caption loss rises by at least 0.3 nats and BLEU-4 falls below 15 (after three tasks: 24.9).
+- **H3b.5 Seed repeats of three probes at lr 3e-3** (baseline start, our start, location tokens; seed 1).
+  *Prediction:* a run without a loss jump above 0.5 lands within 3 points of its seed-0 value (39.8 and 60.0); the
+  location-token probe, if it stays healthy, reaches 35-45 with under 5% unparsed answers.
+
 ## Block 4: does the model look at the image, and the test splits
 
 - **H4.1 The fine-tuned model without the image is better than the constant box.** A phrase alone often says where
@@ -375,3 +399,42 @@ group std, groups with equal rewards are skipped, only LoRA is trained.
   reward would be suspect.
 - **H5.4 Significance.** *Prediction:* McNemar's exact test on val (10,834 phrases, before against after) gives
   p < 0.05 only if the gain is at least 1 point.
+
+### Outcome (block 5)
+
+Numbers: `results/tables/grpo_val.md`, `grpo_val_pairs.json`, `grpo_test_pairs.json`, per-run files in
+`results/grpo_lr1e-4` and `results/grpo_lr3e-4` (`before_after.json`, `val_curve.csv`, `train_curve.csv`). Start:
+the three-task model of block 3 (65.2 on val). Two learning rates were run, 1e-4 and 3e-4; they end at 69.3 and
+68.9 on val (paired difference 0.4 points [−0.1, 1.0], McNemar p = 0.07) and 1e-4 is the one reported on the test
+splits.
+
+- H5.1 **the gain is larger than predicted.** Val Acc@0.5 65.2 → 69.3, +4.1 points (predicted +1 to +3); mean IoU
+  0.557 → 0.584, +0.027 (predicted +0.01 to +0.03). The source is as predicted: 684 of the 879 phrases that became
+  right had IoU 0.3-0.5 before, and the share of answers in that band falls from 16.0% to 15.2%. On the test
+  splits the gain is +2.4 points on testA and +4.5 on testB. The supervised stage ended with its learning rate at
+  zero and a find loss that was still falling slowly, so it had not used up what the data could give; whether the
+  gain belongs to the reward or to 400 more steps on find phrases is what the control below answers.
+- H5.2 **confirmed.** 1.3% of the groups are skipped in the first 100 steps and 2.0% in the last 100 (predicted
+  under 10%, growing as the policy sharpens). 8 samples are 7.99 different answers on average.
+- H5.3 (a) **inflation is there, a little above the predicted range.** The median ratio of predicted to true area
+  grows from 1.006 to 1.104, about 10% (predicted 2-8%); whole-image boxes fall from 1.3% to 0.4% (predicted to
+  stay under 1%). Not predicted: the price on small objects, where Acc@0.5 falls from 30.6 to 26.1 (222 phrases)
+  while medium and large boxes gain 4.1 and 4.7 points. (b) **confirmed:** no unparsed greedy answers before or
+  after, 3 of 10,834 with extra text after. (c) **confirmed:** mean IoU and the accuracy at 0.3, 0.5, 0.75 and 0.9
+  all rise together.
+- H5.4 **consistent with the prediction, which this result cannot test.** The gain is 4.1 points and McNemar's
+  p is 4e-35 (879 against 434 phrases); no run with a gain under 1 point exists to check the other half.
+GRPO_CONTROL_OUTCOME
+
+## Block 5b: a supervised control for GRPO (added after the GRPO result, before this run)
+
+GRPO gained 4.1 points with 400 steps on 12,800 train phrases, and the supervised find loss was still falling
+slowly when the supervised stage ended (0.944 to 0.942 over its last 600 steps, with the learning rate at zero).
+The control trains the same start for the same 400 steps of 32 phrases, in the same order, with the supervised
+loss: a fresh LoRA at lr 1e-4, connector frozen (cosine schedule with warm-up, where GRPO has a constant rate).
+
+- **H5b.1 The reward, not the extra steps.** *Prediction:* the control gains 0.5-1.5 Acc@0.5 points on val, clearly
+  less than GRPO (+4.1), and McNemar between GRPO and the control gives p < 0.001.
+- **H5b.2 No inflation without the reward.** *Prediction:* the median ratio of predicted to true area stays within
+  1.00-1.03 for the control (1.104 after GRPO). If the control gains as much as GRPO, the GRPO gain has to be
+  credited to more find training and not to the IoU reward.
