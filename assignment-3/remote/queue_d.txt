@@ -14,3 +14,6 @@ ready_test_beam | uv run python scripts/evaluate.py --run ready --suite flickr -
 tp_scr_resampler | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_resampler "find" model.init_from=scr_resampler_lr3e-4 $(cat results/sweep/lr_ft.args)
 tp_scr_tok256 | needs=results/sweep/lr_ft.args | bash remote/ft_job.sh ft_probe tp_scr_tok256 "find" model.init_from=scr_tok256 train.accumulate=2 $(cat results/sweep/lr_ft.args)
 ready_native_find_long | uv run python scripts/evaluate.py --run ready --suite ground --split val --parts find --tag _native --set box_format=floats eval.box_max_new_tokens=64 "prompts.find=Please provide the bounding box coordinate of the region this sentence describes: {phrase}."
+grpo_lr1e-4 | needs=checkpoints/ft_mine/final.pt | uv run python scripts/grpo.py --config grpo --set name=grpo_lr1e-4 model.init_from=ft_mine train.lr_lm=1e-4
+tp_scr_pool_s1 | bash remote/ft_job.sh ft_probe tp_scr_pool_s1 "find" model.init_from=scr_pool train.lr_lm=3e-3 train.seed=1
+probe_loc_3e-3_s1 | bash remote/ft_job.sh ft_probe probe_loc_3e-3_s1 "find" model.init_from=scr_base train.lr_lm=3e-3 train.lr_new_tokens=3e-3 box_format=loc train.seed=1

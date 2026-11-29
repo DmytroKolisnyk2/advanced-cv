@@ -109,19 +109,24 @@ def train_grpo(cfg, log=print):
                "distinct_answers": float(np.mean([len(set(answers[i * group:(i + 1) * group])) for i in range(len(chunk))]))}
         if keep.any():
             index = np.flatnonzero(np.repeat(keep, group))
-            weights = torch.tensor(advantage.reshape(-1)[index], dtype=torch.float32, device=device)
-            prompts = [batch["prompt"][i // group] for i in index]
-            with autocast(device):
-                _, nll, length = model.nll(None, prompts, [answers[i] for i in index],
-                                           image_tokens=tokens.repeat_interleave(group, 0)[torch.as_tensor(index, device=device)])
-            log_prob = -nll / length if rl["length_normalised"] else -nll
-            loss = -(weights * log_prob).sum() / len(answers)
-            loss.backward()
+            repeated = tokens.repeat_interleave(group, 0)
+            loss_sum, nll_sum = 0.0, 0.0
+            for begin in range(0, len(index), rl["update_batch"]):
+                part = index[begin:begin + rl["update_batch"]]
+                weights = torch.tensor(advantage.reshape(-1)[part], dtype=torch.float32, device=device)
+                with autocast(device):
+                    _, nll, length = model.nll(None, [batch["prompt"][i // group] for i in part], [answers[i] for i in part],
+                                               image_tokens=repeated[torch.as_tensor(part, device=device)])
+                log_prob = -nll / length if rl["length_normalised"] else -nll
+                loss = -(weights * log_prob).sum() / len(answers)
+                loss.backward()
+                loss_sum += loss.item()
+                nll_sum += nll.sum().item()
             torch.nn.utils.clip_grad_norm_(trainable, spec["grad_clip"])
             optimizer.step()
             optimizer.zero_grad(set_to_none=True)
-            row["loss"] = float(loss.item())
-            row["sample_nll"] = float(nll.mean().item())
+            row["loss"] = loss_sum
+            row["sample_nll"] = nll_sum / len(index)
         history.append(row)
         if step % rl["eval_every"] == 0 or step == rl["steps"]:
             seconds += time.time() - tick

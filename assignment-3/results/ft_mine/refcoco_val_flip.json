@@ -1,0 +1,22 @@
+{
+ "consistent": 0.7322318626546058,
+ "consistent_ci": [
+  0.7178578998075894,
+  0.7452272506448079
+ ],
+ "both_parsed": 1.0,
+ "left_right": {
+  "n": 5103,
+  "acc_plain": 0.7084068195179306,
+  "acc_mirrored_with_swapped_words": 0.710562414266118,
+  "acc_mirrored_photo_only": 0.02704291593180482,
+  "consistent": 0.8050166568685088
+ },
+ "no_left_right": {
+  "n": 5731,
+  "acc_plain": 0.6019891816436922,
+  "acc_mirrored_with_swapped_words": 0.604781015529576,
+  "acc_mirrored_photo_only": 0.604781015529576,
+  "consistent": 0.6674227883440935
+ }
+}

@@ -257,8 +257,39 @@ CURVES = ["scr_base", "scr_mlp", "scr_pool", "scr_tok256", "scr_resampler_lr3e-4
           "scr_lora_img_lr3e-3"]
 ALIGN = {"align_base": "baseline: linear, connector only", "align_mlp": "MLP, connector only",
          "align_lora": "linear + LoRA", "align_mine": "ours", "ready": "ready model (no training here)"}
-MAIN = {"ft_mine": "ours, three tasks", "ft_ready": "ready model, three tasks", "ft_mine_find": "ours, find only",
+MAIN = {"ft_mine": "ours, three tasks", "ft_ready": "ready model, three tasks", "ft_mine_find_s1": "ours, find only",
         "ft_base": "baseline alignment, three tasks"}
+COLLAPSED = {"ft_mine_find": "ours, find only, seed 0 (collapsed)"}
+TRANSFER = {"tp_none": ("no alignment (random linear connector)", None),
+            "ftlr_3e-3": ("pixel shuffle 4 + linear, connector only (baseline)", "scr_base"),
+            "tp_scr_mlp": ("pixel shuffle 4 + MLP", "scr_mlp"),
+            "tp_scr_pool": ("average pool 4 + MLP (collapsed)", "scr_pool"),
+            "tp_scr_pool_s1": ("average pool 4 + MLP, seed 1", "scr_pool"),
+            "tp_scr_resampler": ("resampler, 64 queries", "scr_resampler_lr3e-4"),
+            "tp_scr_tok256": ("pixel shuffle 2 + MLP (256 tokens)", "scr_tok256"),
+            "tp_scr_lora": ("baseline + LoRA", "scr_lora"),
+            "tp_scr_lora_img": ("baseline + LoRA at image positions (ours)", "scr_lora_img_lr3e-3"),
+            "tp_img_no_adapters": ("ours, image-position adapters removed before fine-tuning", "scr_lora_img_lr3e-3")}
+PROBES = {"ftlr_3e-4": ("digits, LoRA lr 3e-4", None), "ftlr_1e-3": ("digits, LoRA lr 1e-3", None),
+          "ftlr_3e-3": ("digits, LoRA lr 3e-3", None), "ftlr_1e-2": ("digits, LoRA lr 1e-2", None),
+          "ftconn_3e-3": ("digits, LoRA lr 3e-3, connector lr 3e-3", None),
+          "probe_flip": ("digits, LoRA lr 1e-3, flip augmentation", None),
+          "probe_loc": ("location tokens, LoRA lr 1e-3", None),
+          "probe_loc_3e-3": ("location tokens, LoRA lr 3e-3 (collapsed)", None),
+          "probe_loc_3e-3_s1": ("location tokens, LoRA lr 3e-3, seed 1", None)}
+
+
+def flags_table(name, runs, split="val"):
+    rows = []
+    for run, label in runs.items():
+        data = read(run, f"refcoco_{split}_find")
+        if data is None:
+            continue
+        flags = data.get("flags", {})
+        rows.append({"run": label, **{flag: pct(flags.get(flag, 0.0), 2) for flag in
+                                      ("extra_text", "extra_numbers", "missing", "out_of_range", "swapped", "empty")}})
+    if rows:
+        write(name, pd.DataFrame(rows))
 
 
 def main():
@@ -270,17 +301,21 @@ def main():
     alignment_table("alignment_val", ALIGN)
     alignment_table("alignment_test", ALIGN, split="test")
     curves("alignment", {k: v for k, v in ALIGN.items() if k != "ready"}, title="Alignment, ")
-    curves("finetune", MAIN, title="Fine-tuning, ")
-    tasks_table("finetune_val", MAIN)
-    find_table("find_val", MAIN)
-    gaps_table("visual_gaps_val", MAIN)
+    curves("finetune", {**MAIN, **COLLAPSED}, column="val_find", title="Fine-tuning, ")
+    probe_table("probes", PROBES)
+    probe_table("transfer", TRANSFER)
+    everything = {**MAIN, **COLLAPSED, "grpo": "ours, three tasks + GRPO"}
+    tasks_table("finetune_val", everything)
+    find_table("find_val", everything)
+    flags_table("parser_val", everything)
+    gaps_table("visual_gaps_val", {**MAIN, **COLLAPSED})
     flip_table("flip_val", MAIN)
     slices_table("error_slices_val", MAIN)
     for split in ("testA", "testB"):
-        find_table(f"find_{split}", {**MAIN, "grpo": "ours + GRPO"}, split)
+        find_table(f"find_{split}", everything, split)
         tasks_table(f"finetune_{split}", MAIN, split)
     forgetting_table("forgetting", {"ours": {"after alignment": "align_mine", "after three tasks": "ft_mine",
-                                             "after find only": "ft_mine_find"},
+                                             "after find only": "ft_mine_find_s1"},
                                     "baseline": {"after alignment": "align_base", "after three tasks": "ft_base"},
                                     "ready model": {"as released": "ready", "after three tasks": "ft_ready"}})
     grpo_figure()
