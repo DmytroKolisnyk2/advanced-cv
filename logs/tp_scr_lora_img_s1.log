@@ -67,3 +67,5 @@ text_model.head.weight                                       | UNEXPECTED |  |
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 166/290 [00:00<00:00, 1261.24it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1230.16it/s]
+tp_scr_lora_img_s1/refcoco_val_find: {"acc": 0.5322134022521691, "mean_iou": 0.48763697708503545, "parse_fail": 0.0, "n": 10834, "images": 1500}
+tp_scr_lora_img_s1 ground val ['find'] in 110s
