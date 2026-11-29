@@ -1,19 +1,19 @@
-Sun Nov 29 03:58:23 UTC 2026
-job: tp_scr_lora_img_s1
-NVIDIA GeForce RTX 4090, 63 %, 7188 MiB, 24564 MiB
+Sun Nov 29 04:02:25 UTC 2026
+job: ftlr_3e-3_s1
+NVIDIA GeForce RTX 4090, 87 %, 15942 MiB, 24564 MiB
 overlay         120G   64G   57G  53% /
-text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
 text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 logit_bias                                                   | UNEXPECTED |  | 
 text_model.head.bias                                         | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 166/290 [00:00<00:00, 1261.24it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1230.16it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  39%|███▊      | 112/290 [00:00<00:00, 1118.53it/s]Loading weights:  79%|███████▊  | 228/290 [00:00<00:00, 1138.58it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1321.79it/s]
+[ftlr_3e-3_s1] 120624 train examples, 1500 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[ftlr_3e-3_s1] step 500/1500 examples=32000.0000 train_loss=1.1419 lr_scale=0.7784 grad_norm=0.1647 gpu_minutes=3.0586 val_find=1.1372 val_loss=1.1372
