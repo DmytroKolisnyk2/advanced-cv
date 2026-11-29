@@ -5,7 +5,40 @@ connector that is trained from scratch on Flickr30k captions. The result is comp
 the same architecture trained on far more data (nanoVLM-460M-8k), and both are fine-tuned with one recipe on three
 tasks over the RefCOCO photos: find an object by a phrase, describe an object in a box, describe the scene.
 
-SUMMARY_PLACEHOLDER
+**Results in one table** (finding: Acc@0.5 in %, 95% interval from a bootstrap over images; every choice was made
+on val, each model was evaluated on the test splits once):
+
+| Model | val, 10,834 phrases | testA, 5,657 | testB, 5,095 |
+|---|---|---|---|
+| Best constant box, no image | 10.0 [9.1, 11.0] | 11.4 [10.0, 12.7] | 10.1 [8.7, 11.5] |
+| Ours, three tasks | 65.2 [63.6, 66.7] | 71.6 [69.7, 73.3] | 58.9 [56.6, 61.1] |
+| Ours, three tasks + GRPO | 69.3 [67.8, 70.8] | 73.9 [72.1, 75.8] | 63.4 [61.1, 65.7] |
+| Ours, find only | 73.5 [72.0, 74.9] | 78.0 [76.3, 79.7] | 67.7 [65.5, 69.9] |
+| Ready model, three tasks | 81.5 [80.2, 82.9] | 85.4 [83.8, 86.8] | 76.4 [74.3, 78.5] |
+
+- **Alignment (section 4).** Our version trains, next to the connector, a LoRA that acts only at the positions of
+  the image tokens. It lowers the Flickr30k caption loss from 2.168 to 2.085 and adds 2 BLEU-4 points for 16% more
+  GPU time, and leaves the text behaviour of the LM exactly as it was (text KL 0). A plain LoRA writes better
+  captions and turns the LM into a captioner (text KL 1.11). The connector is the same in both versions, so it
+  explains none of the gap.
+- **Architecture or data (section 5).** On Flickr30k the ready model is far behind (BLEU-4 15.2 against 32.0): it
+  writes captions twice as long, and its training set has no Flickr30k captions. After the same fine-tuning it is
+  16.3 points ahead in finding. Its training set contains the COCO photos and the two object tasks in another box
+  format, so it is an upper reference rather than a like-for-like competitor.
+- **Fine-tuning (section 6).** After 326,000 examples our alignment and the baseline alignment end at the same
+  65.2%: the choice of Part 2 washes out. The tasks do not help each other in finding: at the same learning rate
+  find only reaches 73.5% and three tasks 59.9%. The learning rate chosen on a short probe turned out to sit at the
+  edge of stability: the three-task runs survive its loss spikes, the find-only run collapses to the level of the
+  constant box, and this is reported as measured.
+- **Does it look (section 7).** With another photo the model falls to 8.0%, below the constant box; with permuted
+  image tokens to 47.1% (for captions the same permutation cost 0.01 nats). 73.2% of the answers follow a mirrored
+  photo with swapped "left" and "right"; with only the photo mirrored, accuracy on those phrases falls from 70.8
+  to 2.7.
+- **Where the ready model wins (section 9).** Small objects (53.6 against 30.6), tight boxes (Acc@0.75 53.0
+  against 27.3), phrases without spatial words, crowded scenes.
+- **GRPO (section 10).** An IoU reward adds 4.1 points on val (McNemar p = 4e-35), 2.4 and 4.5 on the test splits;
+  the same number of supervised steps adds 0.6. The price: boxes 10% larger and small objects worse.
+GRPO_FIND_SUMMARY
 
 ## 1. Data, splits and protocol
 
@@ -44,10 +77,11 @@ by d along a side of length w gives IoU = (w − d)/(w + d), so a hit needs d �
 `tests/test_boxes.py::test_exercise2_overlap_and_shift`). Acc@0.5 therefore says little about how close the misses
 are, which is why the mean IoU and the error analysis by box size are reported next to it.
 
-**Describe the object.** The generated phrase is given to a find model (the listener: our best find model, fixed for
-all comparisons), and the phrase counts as correct if the listener's box has IoU ≥ 0.5 with the box that was
-described. BLEU-4 against the 2-3 reference phrases of the object is reported too; it is low for every model because
-many different phrases single out the same object.
+**Describe the object.** The generated phrase is given to a find model (the listener, the same for every speaker),
+and the phrase counts as correct if the listener's box has IoU ≥ 0.5 with the box that was described. Two listeners
+are used: our three-task model (65.2% on human phrases) and the fine-tuned ready model (81.5%); section 6.4 shows
+why one is not enough. BLEU-4 against the 2-3 reference phrases of the object is reported too; it is low for every
+model because many different phrases single out the same object.
 
 **Describe the scene.** BLEU-4 and CIDEr-D against the 5 reference captions. Both are our own implementations
 (corpus-level BLEU with clipped counts and the closest reference length; CIDEr-D with n = 1..4, σ = 6) on lower-cased
@@ -151,7 +185,25 @@ without image tokens, minus the loss with the true photo. Text KL is KL(original
 continuations of 64 text-only prompts (`src/ownvlm/text_prompts.txt`); top-1 is the share of positions where both
 models prefer the same token. Captions are greedy.
 
-SCREENING_TABLE
+| run                                                            |   image tokens |   trainable, M |   GPU-min |   loss | loss 95% CI    |   gap other |   gap permuted |   gap none |   BLEU-4 |   CIDEr |   words |   text KL |   top-1 agree |
+|:---------------------------------------------------------------|---------------:|---------------:|----------:|-------:|:---------------|------------:|---------------:|-----------:|---------:|--------:|--------:|----------:|--------------:|
+| pixel shuffle 4 + linear, connector only (baseline)            |             64 |           11.8 |       6.9 |  2.194 | [2.169, 2.219] |       1.357 |          0.01  |      1.272 |     28.7 |   0.694 |    11.3 |    0      |         100   |
+| baseline, seed 1                                               |             64 |           11.8 |       6.9 |  2.195 | [2.170, 2.221] |       1.372 |          0.007 |      1.27  |     27.9 |   0.699 |    11.2 |    0      |         100   |
+| pixel shuffle 4 + MLP                                          |             64 |           12.7 |       6.9 |  2.197 | [2.172, 2.222] |       1.344 |          0.016 |      1.269 |     29.1 |   0.699 |    11.2 |    0      |         100   |
+| average pool 4 + MLP                                           |             64 |            1.7 |       6.9 |  2.219 | [2.195, 2.245] |       1.259 |          0.011 |      1.246 |     28.6 |   0.691 |    10.9 |    0      |         100   |
+| pixel shuffle 2 + MLP (256 tokens)                             |            256 |            3.9 |      13.8 |  2.134 | [2.109, 2.161] |       1.401 |          0.015 |      1.331 |     31.1 |   0.764 |    11.3 |    0      |         100   |
+| resampler, 64 queries, lr 3e-3                                 |             64 |           15.8 |       7.4 |  2.503 | [2.478, 2.528] |       0.76  |          0.005 |      0.963 |     20   |   0.376 |    10.6 |    0      |         100   |
+| resampler, 64 queries, lr 3e-4                                 |             64 |           15.8 |       7.4 |  2.252 | [2.227, 2.278] |       1.251 |          0.084 |      1.213 |     28.7 |   0.679 |    10.8 |    0      |         100   |
+| baseline + LoRA, lr 1e-4                                       |             64 |           15.1 |       7.5 |  2.136 | [2.111, 2.161] |       1.374 |          0.004 |      0.733 |     28.8 |   0.712 |    11.7 |    0.1482 |          84.1 |
+| baseline + LoRA, lr 3e-4                                       |             64 |           15.1 |       7.8 |  2.11  | [2.086, 2.136] |       1.389 |          0.003 |      0.731 |     29.3 |   0.72  |    11.6 |    0.3037 |          78.3 |
+| baseline + LoRA, lr 1e-3                                       |             64 |           15.1 |       7.6 |  2.075 | [2.051, 2.101] |       1.425 |          0.002 |      0.754 |     30.9 |   0.748 |    11.4 |    0.4475 |          74.4 |
+| baseline + LoRA, lr 3e-3                                       |             64 |           15.1 |      12   |  2.057 | [2.032, 2.082] |       1.469 |          0.002 |      0.776 |     30.5 |   0.747 |    11.4 |    0.8342 |          68.2 |
+| MLP + LoRA, lr 3e-3                                            |             64 |           16   |       7.6 |  2.086 | [2.061, 2.112] |       1.435 |          0.002 |      0.728 |     30.9 |   0.764 |    11.3 |    1.0136 |          64.6 |
+| MLP + full LM, lr 5e-5                                         |             64 |          374.5 |       8.2 |  2.049 | [2.024, 2.075] |       1.379 |          0.002 |      0.711 |     31.1 |   0.775 |    11.4 |    0.4297 |          75.5 |
+| baseline + LoRA at image positions, lr 1e-3                    |             64 |           15.1 |       8.3 |  2.135 | [2.111, 2.160] |       1.413 |          0.005 |      1.33  |     29.5 |   0.731 |    11.5 |    0      |         100   |
+| baseline + LoRA at image positions, lr 3e-3                    |             64 |           15.1 |       8   |  2.126 | [2.101, 2.152] |       1.438 |          0.004 |      1.339 |     30   |   0.736 |    11.3 |    0      |         100   |
+| baseline + LoRA at image positions, lr 1e-2                    |             64 |           15.1 |       8   |  4.211 | [4.176, 4.248] |       0.153 |          0.026 |     -0.746 |     10.3 |   0.07  |     9.8 |    0      |         100   |
+| baseline + LoRA at image positions, attention and MLP, lr 3e-3 |             64 |           20.5 |      11.6 |  2.116 | [2.092, 2.141] |       1.438 |          0.004 |      1.352 |     30.5 |   0.747 |    11.4 |    0      |         100   |
 
 ![Screening curves](results/figures/screening.png)
 
@@ -188,13 +240,24 @@ rule gives up in caption quality (section 4.4).
 
 ### 4.4 Full budget (290,000 pairs, same data, val)
 
-ALIGN_VAL_TABLE
+| run                              |   image tokens |   trainable, M |   GPU-min |   loss | loss 95% CI    |   gap other |   gap permuted |   gap none |   BLEU-4 |   CIDEr |   words |   BLEU-4 beam 3 |   CIDEr beam 3 |   text KL |   top-1 agree |
+|:---------------------------------|---------------:|---------------:|----------:|-------:|:---------------|------------:|---------------:|-----------:|---------:|--------:|--------:|----------------:|---------------:|----------:|--------------:|
+| baseline: linear, connector only |             64 |           11.8 |      24.8 |  2.168 | [2.142, 2.195] |       1.541 |          0.009 |      1.297 |     28.9 |   0.724 |    11.3 |            30.4 |          0.766 |    0      |         100   |
+| linear + LoRA                    |             64 |           15.1 |      27.2 |  2.01  | [1.985, 2.037] |       1.706 |          0.002 |      0.86  |     32.1 |   0.812 |    11.5 |            32.6 |          0.832 |    1.1115 |          61.8 |
+| ours                             |             64 |           15.1 |      28.7 |  2.085 | [2.060, 2.111] |       1.624 |          0.006 |      1.38  |     30.9 |   0.788 |    11.6 |            32.1 |          0.821 |    0      |         100   |
+| ready model (no training here)   |             64 |            0   |       0   |  2.438 | [2.412, 2.466] |       1.298 |          0.017 |      0.845 |     14.3 |   0.234 |    24   |            15.2 |          0.261 |    0.276  |          78.7 |
 
 ![Alignment curves](results/figures/alignment.png)
 
 Both versions saw the same 290,000 pairs. GPU-minutes on one RTX 4090: 24.8 for the baseline and 28.7 for ours
 (+16%: the extra forward and backward through the low-rank matrices). Beam search with 3 beams adds 1.2-1.5 BLEU-4
 on val for both and is the decoding used for the test numbers; greedy numbers are kept in the tables.
+
+**What the text-KL limit kept out.** The plain-LoRA reference has the best captions of the table (val loss 2.010)
+and a text KL of 1.11 with 61.8% top-1 agreement. Asked "Explain in two sentences why the sky is blue." it answers
+"A man in a blue shirt is standing in front of a blue sky."; asked for a haiku about autumn rain, "A man in a red
+shirt is walking through the rain." Its LM has become a captioner. Our version gives the answers of the original
+SmolLM2, token for token (`results/align_*/text_kl.json`).
 
 **How much of the gap comes from the connector?** None. Our version and the baseline have the same connector, so the
 whole gap (−0.083 in val loss, +2.0 BLEU-4, +0.064 CIDEr) comes from the training regime; and the screening shows
@@ -216,7 +279,16 @@ string is its `<|global_image|>` token and 64 image tokens.
 
 ### 5.1 Flickr30k test (1,000 photos, 5,000 captions), same prompt, no training of the ready model
 
-READY_TEST_TABLE
+| Model | decoding | loss | BLEU-4 | CIDEr | words | gap another image | gap permuted | gap no image | text KL |
+|---|---|---|---|---|---|---|---|---|---|
+| Baseline (connector only) | greedy | 2.150 | 29.5 | 0.739 | 11.1 | 1.594 | 0.008 | 1.318 | 0.000 |
+| Baseline (connector only) | 3 beams | 2.150 | 31.0 | 0.793 | 11.6 | 1.594 | 0.008 | 1.318 | 0.000 |
+| Ours (LoRA at image positions) | greedy | 2.065 | 31.0 | 0.770 | 11.4 | 1.681 | 0.004 | 1.402 | 0.000 |
+| Ours (LoRA at image positions) | 3 beams | 2.065 | 32.0 | 0.819 | 11.9 | 1.681 | 0.004 | 1.402 | 0.000 |
+| Plain LoRA reference | greedy | 1.988 | 32.2 | 0.808 | 11.4 | 1.776 | 0.001 | 0.884 | 1.112 |
+| Plain LoRA reference | 3 beams | 1.988 | 33.0 | 0.859 | 12.3 | 1.776 | 0.001 | 0.884 | 1.112 |
+| Ready model, no training | greedy | 2.427 | 14.5 | 0.236 | 23.5 | 1.331 | 0.015 | 0.862 | 0.276 |
+| Ready model, no training | 3 beams | 2.427 | 15.2 | 0.259 | 23.3 | 1.331 | 0.015 | 0.862 | 0.276 |
 
 - **In caption metrics our models are far ahead, and this measures style, not sight.** The ready model writes
   captions twice as long (23.5 words against 11.1-11.4; the references have 12.4 on average) with details the
@@ -319,14 +391,17 @@ examples from the 80k-pair baseline alignment) compare them on val:
 | Box format | LoRA lr 1e-3: Acc@0.5 | unparsed | LoRA lr 3e-3: Acc@0.5 | unparsed |
 |---|---|---|---|---|
 | Digits, 20 tokens | 32.9 | 0.0% | **39.8** | 0.0% |
-| Location tokens, 4 tokens | 33.5 | 13.5% | 20.5 | 0.0% |
+| Location tokens, 4 tokens | 33.5 | 13.5% | 20.5 (loss spike) | 0.0% |
 
 At lr 1e-3 the two formats are level (McNemar p = 0.21), but 13.5% of the location-token answers are incomplete:
-the model writes a digit where a location token should be, for example `<loc236><loc608>4<loc999>`. At the
-learning rate that is best for digits, location tokens fall to 20.5%. A digit is one of 10 classes that the LM
-already knows and sees 12 times per box; each of the 1,000 new tokens is the target about 480 times in the whole
-probe and has to be learned from scratch, with neighbouring cells sharing nothing. **Digits are used everywhere
-below.** The price is speed: 21 decoding steps per box instead of 5.
+the model writes a digit where a location token should be, for example `<loc236><loc608>4<loc999>` (the new rows
+were initialised from the digit embeddings). The 20.5% at lr 3e-3 is not a fair measurement of the format: that run
+was hit by a loss spike (the training loss jumped by 2.4 around step 500; the instability of this learning rate is
+the subject of 6.4) and was not repeated. So the evidence is the left half of the table: equal accuracy, and a
+failure mode that digits do not have. A digit is one of 10 classes that the LM already knows and sees 12 times per
+box; each of the 1,000 new tokens is the target about 480 times in the whole probe and has to be learned from
+scratch, with neighbouring cells sharing nothing. **Digits are used everywhere below.** The price is speed: 21
+decoding steps per box instead of 5.
 
 ### 6.3 Recipe, chosen on val
 
@@ -336,30 +411,110 @@ examples from the 80k-pair baseline alignment (`results/ftlr_*`, `results/ftconn
 
 | Choice | Values tried (val Acc@0.5) | Chosen |
 |---|---|---|
-| LoRA learning rate | 3e-4: 25.8, 1e-3: 32.9, **3e-3: 39.8**, 1e-2: 8.5 | 3e-3 |
+| LoRA learning rate | 3e-4: 25.8, 1e-3: 32.9, **3e-3: 39.8** (seed 1, run later: 25.9), 1e-2: 8.5 | 3e-3 |
 | Connector learning rate | **3e-4: 39.8**, 3e-3: 35.8 | 3e-4 |
-| Box format | digits 39.8, location tokens 20.5 (at lr 3e-3) | digits |
+| Box format | lr 1e-3: digits 32.9, location tokens 33.5 with 13.5% unparsed answers | digits |
 | Flip augmentation with swapped words, p = 0.5 | off 32.9, on 32.8 (lr 1e-3, McNemar p = 0.72) | off |
 
-The same recipe is used for every run of 6.4, including the ready model.
+The same recipe is used for the three-task runs of 6.4, including the ready model.
+
+**What a 1,500-step probe could not show.** The LoRA learning rate was picked on one seed of a short find-only
+probe. Two things appeared later: at lr 3e-3 the training has loss spikes that a full find-only run does not
+survive (6.4), and the deciding probe itself does not repeat: with seed 1 the same lr 3e-3 probe has a loss jump of
+1.9 at step 180 and ends at 25.9 instead of 39.8, below the 32.9 of lr 1e-3. The choice between 1e-3 and 3e-3 was
+inside the seed noise of the probe. The three-task runs were made with the recipe as it was fixed here, the numbers
+of sections 7-9 belong to them, and 6.4 measures what the choice cost and where it was right.
 
 ### 6.4 The runs (val: 1,500 photos, 10,834 phrases, 3,811 objects)
 
-MAIN_VAL_TABLE
+| Run | LoRA lr | find Acc@0.5 [95% CI, images] | find mean IoU | describe: listener Acc@0.5 | describe BLEU-4 | scene BLEU-4 | scene CIDEr | largest loss jump | GPU-min |
+|---|---|---|---|---|---|---|---|---|---|
+| Ours, three tasks | 3e-3 | 65.2 [63.6, 66.7] | 0.557 | 64.3 | 15.9 | 33.5 | 1.091 | 0.26 | 36.2 |
+| Ready model, three tasks | 3e-3 | 81.5 [80.2, 82.9] | 0.684 | 66.1 | 17.1 | 37.6 | 1.223 | 2.62 | 29.8 |
+| Baseline alignment, three tasks | 3e-3 | 65.2 [63.6, 66.7] | 0.559 | 65.9 | 14.7 | 33.2 | 1.075 | 0.56 | 29.6 |
+| Ours, find only (collapsed) | 3e-3 | 11.4 [10.5, 12.4] | 0.230 | – | – | – | – | 5.57 | 34.2 |
+| Ours, find only | 1e-3 | 73.5 [72.0, 74.9] | 0.614 | – | – | – | – | 0.03 | 34.6 |
+| Ours, three tasks | 1e-3 | 59.9 [58.4, 61.5] | 0.525 | – | – | – | – | 0.13 | 35.3 |
 
 - **The ready model is 16.3 points ahead with the same recipe** (81.5 against 65.2 Acc@0.5, McNemar p < 1e-270 on
   the same phrases), and ahead on the two describing tasks too. Section 9 shows where.
 - **After the full fine-tuning the alignment regime no longer matters for finding.** Our version and the baseline
   alignment end at 65.2 and 65.2 (939 phrases right only for ours, 933 only for the baseline, p = 0.91), with the
   same val loss curve from the first evaluation on. Fine-tuning trains a LoRA on the whole LM anyway.
-- **The parser had nothing to repair.** All 10,834 answers of each fine-tuned model are clean `[ddd, ddd, ddd, ddd]`
-  boxes: no extra text, no missing numbers, no swapped corners, no empty boxes. The repair cases appear only in
-  runs that went wrong: 13.5% incomplete answers with location tokens (6.2), and extra text in 0.1-1.8% of the
-  answers of the collapsed runs below.
+- **The parser had almost nothing to repair.** All 10,834 val answers of each three-task model are clean
+  `[ddd, ddd, ddd, ddd]` boxes: no extra text, no missing numbers, no swapped corners, no empty boxes. The
+  find-only model at lr 1e-3 has 1 answer with swapped corners on val (2 with extra text and 3 with swapped corners
+  on the two test splits together), the GRPO model 3 answers with extra text. The repair cases appear in numbers
+  only in runs that went wrong: 13.5% incomplete answers with location tokens (6.2), 1.8% of answers with extra
+  text at LoRA lr 1e-2, and a few answers without four numbers in the collapsed runs (0.03-0.04%).
 - **Intervals.** The bootstrap over images gives intervals 1.74-1.84 times wider than the binomial formula
   (65.2 [63.6, 66.7] against [64.3, 66.1]).
+- **Describing objects: the listener decides what the metric can see** (val, 3,811 objects, one generated phrase
+  each, 2.6 words on average against 3.6 in the references):
 
-FINDONLY_PARAGRAPH
+  | Speaker | found by our three-task model | found by the fine-tuned ready model | BLEU-4 |
+  |---|---|---|---|
+  | Ours, three tasks | 64.3 | 74.8 | 15.9 |
+  | Baseline alignment, three tasks | 65.9 | 76.6 | 14.7 |
+  | Ready model, three tasks | 66.1 | 81.2 | 17.1 |
+  | Human phrases (the listener's own find accuracy, per phrase) | 65.2 | 81.5 | |
+
+  With our model as the listener every speaker lands at the listener's own accuracy on human phrases, 64-66%: the
+  metric is capped by the listener and the speakers differ by under 2 points. With the stronger listener they come
+  apart: the ready model's phrases are found 6.4 points more often than ours ([5.2, 7.5] over images, McNemar
+  p = 1e-26) and are as good as human phrases for it (81.2 against 81.5), while ours lose about 7 points to human
+  phrases. The ready model listens to its own phrases here, which may favour it; but the order of the speakers is
+  the same under both listeners. The baseline alignment describes slightly better than our version under both
+  (+1.6 and +1.8 points, p = 0.004 and 0.0002): the one place where the two alignments differ after the fine-tuning.
+
+**The find-only run: the recipe is unstable, and the other tasks hide it.** With the recipe of 6.3 the find-only
+run collapsed. Its training loss was 1.06 at step 540, 3.8 at step 560, and never came back; the run ends at 11.4%,
+and section 7.1 shows what kind of model that is: 10.7% with another photo and 11.3% with permuted tokens, an
+image-blind model at the level of the constant box. A second seed had the same onset (find loss on val 1.07 at step
+500 and 1.26 at step 1,000, gradient norm 4.4 against 0.12) and was stopped there to save the budget; its end point
+is unknown. Looking back, loss jumps at LoRA lr 3e-3 are the rule (the largest jump of the training loss above its
+running minimum, after step 100):
+
+| run                                       |   steps |   largest loss jump |   largest gradient norm |   val Acc@0.5 |
+|:------------------------------------------|--------:|--------------------:|------------------------:|--------------:|
+| ours, three tasks                         |    5093 |                0.26 |                     2.3 |          65.2 |
+| ready model, three tasks                  |    5093 |                2.62 |                    17.9 |          81.5 |
+| baseline alignment, three tasks           |    5093 |                0.56 |                     3.2 |          65.2 |
+| ours, find only, LoRA lr 3e-3 (collapsed) |    5093 |                5.57 |                 14902.4 |          11.4 |
+| ours, find only, LoRA lr 1e-3             |    5093 |                0.03 |                     0.3 |          73.5 |
+| ours, three tasks, LoRA lr 1e-3           |    5093 |                0.13 |                     0.3 |          59.9 |
+
+All three three-task runs have jumps (the ready model one of 2.6 at step 180) and recover from each. Of the
+fourteen find-only probes at this learning rate (6.3 and 6.5) three have a jump of about 2 and end far below their
+level (average pooling 14.9, location tokens 20.5, the baseline start with seed 1 25.9), eight have jumps of
+0.1-0.7 and three are smooth; the probe that chose the learning rate happened to be one of the smooth ones, and the
+next value of the grid, 1e-2, loses the run completely (8.5%). A find-only batch is 64
+answers of the same 21-token form, so one bad step moves every example of the next batch the same way; in the
+mixed stream two thirds of each batch are phrases and captions, whose gradients do not depend on the digit
+positions. This is an explanation we did not test.
+
+**Find only against three tasks at a learning rate where both are stable.** The pair was repeated at LoRA lr 1e-3
+with nothing else changed (`HYPOTHESES.md`, block 3b). Both runs are smooth (largest loss jump 0.03 and 0.13).
+
+| LoRA lr | Three tasks, val Acc@0.5 | Find only, val Acc@0.5 | Difference on the same phrases |
+|---|---|---|---|
+| 3e-3 (recipe) | 65.2 [63.6, 66.7] | 11.4 (collapsed) | – |
+| 1e-3 | 59.9 [58.4, 61.5] | **73.5** [72.0, 74.9] | +13.6 [12.4, 14.7]; 1,956 phrases right only for find only, 486 only for three tasks; McNemar p = 7e-208 |
+
+- **At an equal budget the other two tasks cost finding 13.6 points.** They do not help it. The find-only run
+  spends all 326,000 examples on boxes (2.7 passes over the find phrases); the three-task run spends 37% of them
+  (one pass). What these runs cannot separate is whether a describe or caption example is useless for finding or
+  merely worth less than a find example: there is no find-only run with exactly one pass.
+- **The learning rate of the recipe was right for three tasks and wrong for find only.** Three tasks give 65.2 at
+  3e-3 and 59.9 at 1e-3 (+5.3 [4.4, 6.3] on the same phrases, p = 1e-39): for the mixed stream the higher rate is
+  better, as the short probe said. The find-only stream does not survive it.
+- **The find-only model at lr 1e-3 is our best find model:** 8.3 points above the three-task model of the recipe
+  ([7.2, 9.3], p = 1e-88) and 8.1 below the ready model ([7.0, 9.1], p = 1e-87). It is also a model that can do
+  nothing else: it answers every prompt with a box (6.6).
+- **The loss does not show any of this.** The find loss on val is 0.941 for the find-only model, 0.942 for the
+  three-task model at 3e-3 and 0.963 at 1e-3; the first two differ by 8.3 points of Acc@0.5. The find-only loss even
+  turns up after step 3,500 (0.927 → 0.941), which looks like overfitting, in the run with the highest accuracy of
+  all our models. Models were therefore compared by Acc@0.5 on val, not by the validation loss of the curve.
 
 ![Fine-tuning curves](results/figures/finetune.png)
 
@@ -368,27 +523,53 @@ FINDONLY_PARAGRAPH
 The same find-only probe (96,000 examples, the recipe of 6.3) is started from different alignments, all trained on
 the same 80,000 caption pairs (`results/tp_*`):
 
-TRANSFER_TABLE
+| start                                                    |   caption val loss of the start |   find Acc@0.5 | 95% CI, images   |   mean IoU |   unparsed, % |   largest loss jump |   GPU-min |
+|:---------------------------------------------------------|--------------------------------:|---------------:|:-----------------|-----------:|--------------:|--------------------:|----------:|
+| no alignment (random linear connector)                   |                                 |           37.6 | [36.2, 39.0]     |      0.385 |          0    |                0.67 |       9.1 |
+| pixel shuffle 4 + linear, connector only (baseline)      |                           2.194 |           39.8 | [38.3, 41.3]     |      0.4   |          0    |                0.02 |       8.6 |
+| baseline, seed 1                                         |                           2.194 |           25.9 | [24.5, 27.1]     |      0.314 |          0    |                1.93 |       9.2 |
+| pixel shuffle 4 + MLP                                    |                           2.197 |           54.7 | [53.1, 56.2]     |      0.49  |          0    |                0.12 |       9.1 |
+| average pool 4 + MLP (collapsed)                         |                           2.219 |           14.9 | [13.8, 15.9]     |      0.225 |          0.03 |                2.64 |       9.1 |
+| average pool 4 + MLP, seed 1                             |                           2.219 |           49.8 | [48.3, 51.3]     |      0.465 |          0    |                0.04 |       8.5 |
+| resampler, 64 queries                                    |                           2.252 |           32.2 | [30.8, 33.6]     |      0.349 |          0    |                0.65 |       9.1 |
+| pixel shuffle 2 + MLP (256 tokens)                       |                           2.134 |           58.1 | [56.6, 59.7]     |      0.515 |          0    |                0.16 |      18   |
+| baseline + LoRA                                          |                           2.057 |           51.7 | [50.2, 53.2]     |      0.48  |          0    |                0.23 |      14   |
+| baseline + LoRA at image positions (ours)                |                           2.126 |           60   | [58.4, 61.5]     |      0.527 |          0    |                0.02 |       9.6 |
+| baseline + LoRA at image positions (ours), seed 1        |                           2.126 |           53.2 | [51.7, 54.7]     |      0.488 |          0    |                0.3  |      10.5 |
+| ours, image-position adapters removed before fine-tuning |                           2.126 |           40.5 | [39.1, 42.0]     |      0.403 |          0    |                0.32 |       8.5 |
 
-- **The best captioner is not the best start for boxes.** Plain LoRA has the lowest caption loss of the 64-token
-  versions (2.057) and gives 51.7; the MLP connector, which changes nothing for captions (2.197 against 2.194),
-  gives 54.7 against 39.8 for the linear layer; our version (2.126) gives 60.0, more than 256 tokens (58.1,
-  McNemar p = 3e-5). Caption loss does not rank the starts.
+- **A start whose LM path was adapted learns boxes faster than the connector-only start, in both seeds.** Our
+  version gives 60.0 and 53.2, the baseline 39.8 and 25.9; the lower seed of ours is 13.4 points above the higher
+  seed of the baseline (McNemar p = 2e-166 on the same phrases).
+- **The seed spread is large, so the finer ranking is not established.** Two seeds of one probe differ by 6.8
+  points for our start and by 13.9 for the baseline; each time the lower run is the one with the larger loss jump
+  (0.30 against 0.02, and 1.93 against 0.02). Our version against 256 tokens (60.0 and 58.1), plain LoRA (51.7) or
+  the MLP connector (54.7) are single runs inside that spread, and so are the statements about geometry: the
+  resampler (32.2) lies between the two seeds of the linear connector, and average pooling with an MLP (49.8; its
+  other seed collapsed to 14.9) is 4.9 points below pixel shuffle with the same MLP.
+- **The best captioner is not a better start for boxes.** Plain LoRA has the lowest caption loss of the 64-token
+  versions (2.057) and gives 51.7, no more than our version (2.126) in either seed; the MLP connector, with the
+  baseline's caption loss (2.197 against 2.194), gives 54.7 against the baseline's 39.8 and 25.9. Caption loss does
+  not rank the starts.
 - **What helps in our version are the adapters, not the connector.** With the image-position adapters removed
-  before the fine-tuning (same connector) the probe gives 40.5, the level of the baseline (39.8, p = 0.09).
-- **Alignment as such gives little without the rest.** No alignment at all (random connector) gives 37.6; the
-  baseline alignment adds 2.2 points.
-- **Geometry.** The resampler start is 7.6 points below the linear connector. Average pooling, which keeps the
-  8 × 8 layout but averages each 4 × 4 block instead of concatenating it, gives 49.8 with seed 1, 4.9 points below
-  the MLP connector with concatenation; with seed 0 the same probe was hit by a loss spike and ended at 14.9
-  (see 6.4 on the instability at this learning rate).
-- **But the differences are about speed, not about the end point.** In the full runs of 6.4 (3.4 times more
-  examples, three tasks) our version and the baseline end at the same 65.2. The probe measures how quickly a start
-  learns to answer with coordinates, and at this learning rate also whether it stays stable.
+  before the fine-tuning (same connector) the probe gives 40.5, the level of the baseline's better seed.
+- **An aligned connector alone is not measurably better than a random one here.** No alignment at all gives 37.6,
+  between the two seeds of the baseline alignment.
+- **And all of it is about speed, not about the end point.** In the full runs of 6.4 (3.4 times more examples,
+  three tasks) our version and the baseline end at the same 65.2.
 
 ### 6.6 Forgetting: Flickr30k test before and after the fine-tuning (same prompt, greedy)
 
-FORGETTING_TABLE
+| model       | stage                                |   caption loss |   gap other |   BLEU-4 |   CIDEr |   words |
+|:------------|:-------------------------------------|---------------:|------------:|---------:|--------:|--------:|
+| ours        | after alignment                      |          2.065 |       1.681 |     31   |   0.77  |    11.4 |
+| ours        | after three tasks                    |          2.305 |       1.5   |     24.9 |   0.638 |    10.1 |
+| ours        | after find only, lr 1e-3             |          4.199 |       1.027 |      0   |   0     |     4   |
+| ours        | after find only, lr 3e-3 (collapsed) |         35.877 |      -0.006 |      0   |   0     |     4   |
+| baseline    | after alignment                      |          2.15  |       1.594 |     29.5 |   0.739 |    11.1 |
+| baseline    | after three tasks                    |          2.339 |       1.451 |     24.4 |   0.628 |    10.1 |
+| ready model | as released                          |          2.427 |       1.331 |     14.5 |   0.236 |    23.5 |
+| ready model | after three tasks                    |          2.194 |       1.526 |     27.1 |   0.714 |    10   |
 
 - Our version loses 6.1 BLEU-4 points and 0.24 nats after the three-task fine-tuning, the baseline 5.1 and 0.19.
   The captions become shorter (11.4 → 10.1 words): the scene task teaches the plainer COCO style under the same
@@ -396,13 +577,23 @@ FORGETTING_TABLE
   is a change of style, measured against Flickr references.
 - The ready model moves the other way: BLEU-4 14.5 → 27.1, CIDEr 0.24 → 0.71, loss 2.43 → 2.19. It had no short
   caption style before, and COCO captions are much closer to Flickr30k captions than its own long descriptions.
-- FINDONLY_FORGETTING
+- The find-only model (lr 1e-3) forgets the caption task as a behaviour: asked for a caption it answers with a box
+  (`[050, 076, 832, 988]`), so BLEU-4 and CIDEr are 0, and the loss of the reference captions rises from 2.07 to
+  4.20. Its gap(another image) is still 1.03 nats: the likelihood of the true caption still depends on the photo.
+  The model has not lost the image, it has lost every answer that is not a box. The collapsed find-only run (lr
+  3e-3) is a different thing: loss 35.9 and a gap of −0.006, nothing is left.
 
 ## 7. Does the model look at the image?
 
 ### 7.1 Visual gaps on the find task (val Acc@0.5, 95% interval over images)
 
-GAPS_TABLE
+| run                                       | true image        | another image    | permuted tokens   | zero image        |   constant box |
+|:------------------------------------------|:------------------|:-----------------|:------------------|:------------------|---------------:|
+| ours, three tasks                         | 65.2 [63.6, 66.7] | 8.0 [7.2, 8.7]   | 47.1 [45.7, 48.6] | 12.6 [11.6, 13.6] |             10 |
+| ready model, three tasks                  | 81.5 [80.2, 82.9] | 7.5 [6.7, 8.3]   | 72.6 [71.1, 74.1] | 9.6 [8.8, 10.5]   |             10 |
+| baseline alignment, three tasks           | 65.2 [63.6, 66.7] | 8.5 [7.7, 9.4]   | 43.9 [42.5, 45.3] | 14.2 [13.3, 15.2] |             10 |
+| ours, find only, LoRA lr 1e-3             | 73.5 [72.0, 74.9] | 7.5 [6.8, 8.3]   | 52.7 [51.2, 54.1] | 13.2 [12.2, 14.1] |             10 |
+| ours, find only, LoRA lr 3e-3 (collapsed) | 11.4 [10.5, 12.4] | 10.7 [9.8, 11.7] | 11.3 [10.4, 12.3] | 12.8 [11.8, 13.9] |             10 |
 
 - **Without the right photo the models are at or below the blind baselines.** With another photo our model gets
   8.0%, below the constant box (10.0%): it answers confidently for the photo it sees. With a zero image it gets
@@ -415,16 +606,33 @@ GAPS_TABLE
   the projection keeps them. The LM reads "where" partly from the content of a token and only partly from its
   place in the sequence. The ready model, whose encoder was trained together with the LM, depends on the order
   least.
+- **The find-only model (LoRA lr 1e-3, section 6.4) shows the same picture at a higher level:** 73.5 with the true
+  photo, 7.5 with another one, 13.2 with a zero image, 52.7 with permuted tokens. A better find model is not a
+  model that guesses better without the photo; all of its gain needs the image.
 
 ### 7.2 Flip test (val)
 
 The photo is mirrored and "left" / "right" are swapped in the phrase; the answer is consistent if the mirrored
 first box and the second box have IoU ≥ 0.5. Then only the photo is mirrored.
 
-FLIP_TABLE
+| run                             | phrases                   |   Acc plain |   Acc mirrored, words swapped |   Acc mirrored, photo only | consistent, %     |
+|:--------------------------------|:--------------------------|------------:|------------------------------:|---------------------------:|:------------------|
+| ours, three tasks               | with left/right (5103)    |        70.8 |                          71.1 |                        2.7 | 80.5              |
+| ours, three tasks               | without left/right (5731) |        60.2 |                          60.5 |                       60.5 | 66.7              |
+| ours, three tasks               | all                       |             |                               |                            | 73.2 [71.8, 74.5] |
+| ready model, three tasks        | with left/right (5103)    |        83.8 |                          83.2 |                        7.8 | 89.5              |
+| ready model, three tasks        | without left/right (5731) |        79.5 |                          78.4 |                       78.4 | 83.0              |
+| ready model, three tasks        | all                       |             |                               |                            | 86.0 [84.9, 87.1] |
+| baseline alignment, three tasks | with left/right (5103)    |        71.3 |                          70.1 |                        2.4 | 82.8              |
+| baseline alignment, three tasks | without left/right (5731) |        59.7 |                          59.2 |                       59.2 | 66.3              |
+| baseline alignment, three tasks | all                       |             |                               |                            | 74.1 [72.7, 75.4] |
+| ours, find only, LoRA lr 1e-3   | with left/right (5103)    |        77   |                          78.3 |                        4.5 | 85.2              |
+| ours, find only, LoRA lr 1e-3   | without left/right (5731) |        70.3 |                          69   |                       69   | 76.5              |
+| ours, find only, LoRA lr 1e-3   | all                       |             |                               |                            | 80.6 [79.4, 81.7] |
 
-- **Consistency** is 73.2% [71.8, 74.5] for our model and 86.0% [84.9, 87.1] for the ready model; accuracy on the
-  mirrored pair is the same as on the original (65.5 against 65.2 for ours), so the model has no left-right bias.
+- **Consistency** is 73.2% [71.8, 74.5] for our three-task model, 80.6% [79.4, 81.7] for the find-only model and
+  86.0% [84.9, 87.1] for the ready model: it follows the accuracy. Accuracy on the mirrored pair is the same as on
+  the original (65.5 against 65.2 for ours), so the model has no left-right bias.
 - **Mirroring only the photo** is the control: on the 5,103 phrases with "left" or "right" the accuracy against
   the mirrored box falls from 70.8 to 2.7 (the model follows the word to the other side, as it should), and on
   the 5,731 other phrases it does not move (60.2 → 60.5). The model reads the spatial words and binds them to
@@ -432,7 +640,8 @@ FLIP_TABLE
 
 ## 8. Test results (testA and testB, evaluated once)
 
-The final models were evaluated on the test splits once, after every choice above had been made on val.
+Every model below was evaluated on the test splits once, after the choices above had been made on val; no choice
+was made from a test number.
 Acc@0.5 with the 95% interval from a bootstrap over the 750 images of each split, and the binomial interval:
 
 | Model | testA (people), 5,657 phrases | binomial | testB (other objects), 5,095 phrases | binomial |
@@ -441,7 +650,9 @@ Acc@0.5 with the 95% interval from a bootstrap over the 750 images of each split
 | Ours, three tasks | **71.6** [69.7, 73.3] | [70.4, 72.7] | **58.9** [56.6, 61.1] | [57.5, 60.2] |
 | Ready model, three tasks | **85.4** [83.8, 86.8] | [84.5, 86.3] | **76.4** [74.3, 78.5] | [75.2, 77.6] |
 | Baseline alignment, three tasks | 70.9 [69.0, 72.7] | [69.7, 72.1] | 60.5 [58.2, 62.9] | [59.2, 61.9] |
-FINDONLY_TEST_ROWS
+| Ours, find only, LoRA lr 1e-3 | 78.0 [76.3, 79.7] | [76.9, 79.1] | 67.7 [65.5, 69.9] | [66.4, 69.0] |
+| Ours, three tasks, LoRA lr 1e-3 | 66.6 [64.7, 68.6] | [65.4, 67.9] | 53.7 [51.3, 56.0] | [52.3, 55.0] |
+| Ours, three tasks + GRPO (section 10) | 73.9 [72.1, 75.8] | [72.8, 75.1] | 63.4 [61.1, 65.7] | [62.1, 64.8] |
 
 | Model | mean IoU A / B | describe: listener Acc@0.5 A / B | describe BLEU-4 A / B | scene BLEU-4 A / B | scene CIDEr A / B |
 |---|---|---|---|---|---|
@@ -449,29 +660,50 @@ FINDONLY_TEST_ROWS
 | Ready model, three tasks | 0.716 / 0.641 | 72.5 / 60.9 | 16.6 / 19.8 | 39.2 / 35.1 | 1.124 / 1.299 |
 | Baseline alignment, three tasks | 0.596 / 0.528 | 70.3 / 60.0 | 13.1 / 18.7 | 35.7 / 30.7 | 0.987 / 1.126 |
 
-Paired comparisons on the same phrases (McNemar's exact test; `results/tables/test_pairs.json`):
+Paired comparisons on the same phrases (McNemar's exact test, and the difference with its interval from a bootstrap
+over images; `results/tables/test_pairs.json`, `find_only_pairs.json`, `grpo_test_pairs.json`):
 
-| Comparison | Split | Only the first right | Only the second right | p |
-|---|---|---|---|---|
-| Ready model vs ours | testA | 984 | 200 | 1e-124 |
-| Ready model vs ours | testB | 1,152 | 259 | 2e-134 |
-| Ours vs baseline alignment | testA | 466 | 427 | 0.20 |
-| Ours vs baseline alignment | testB | 429 | 512 | 0.0075 |
-FINDONLY_TEST_PAIRS
+| Comparison (first vs second) | Split | Difference, points | Only the first right | Only the second right | p |
+|---|---|---|---|---|---|
+| Ready model vs ours, three tasks | testA | +13.9 [12.4, 15.3] | 984 | 200 | 1e-124 |
+| Ready model vs ours, three tasks | testB | +17.5 [15.6, 19.5] | 1,152 | 259 | 2e-134 |
+| Ready model vs ours, find only (lr 1e-3) | testA | +7.4 [6.0, 8.7] | 677 | 259 | 9e-44 |
+| Ready model vs ours, find only (lr 1e-3) | testB | +8.7 [7.0, 10.5] | 802 | 357 | 8e-40 |
+| Find only vs three tasks, both at lr 1e-3 | testA | +11.4 [9.9, 12.9] | 900 | 255 | 1e-84 |
+| Find only vs three tasks, both at lr 1e-3 | testB | +14.0 [12.3, 15.6] | 964 | 250 | 3e-99 |
+| Find only (lr 1e-3) vs three tasks (recipe, lr 3e-3) | testA | +6.5 [5.2, 7.8] | 672 | 306 | 3e-32 |
+| Find only (lr 1e-3) vs three tasks (recipe, lr 3e-3) | testB | +8.8 [7.2, 10.3] | 757 | 309 | 6e-44 |
+| Ours vs baseline alignment, three tasks | testA | +0.7 [−0.5, 1.9] | 466 | 427 | 0.20 |
+| Ours vs baseline alignment, three tasks | testB | −1.6 [−3.1, −0.1] | 429 | 512 | 0.0075 |
 
-- The ready model is 13.8 points ahead on testA and 17.5 on testB; the difference is far outside any interval.
+- **Our best model against the ready model.** The ready model is 13.9 points ahead of our three-task model on
+  testA and 17.5 on testB, and 7.4 and 8.7 points ahead of our best find model (find only, lr 1e-3); every
+  difference is far outside its interval.
+- **Three tasks against find only.** At the same learning rate (1e-3) find only is 11.4 and 14.0 points ahead; the
+  val result (13.6) holds on both test splits. Against the three-task model of the recipe it is 6.5 and 8.8 ahead.
 - People (testA) are easier than other objects (testB) by 12.7 points for our model and 9.0 for the ready model,
   the same direction as in the val error analysis.
 - Our version and the baseline alignment are not distinguishable on testA; on testB the baseline is 1.6 points
   ahead (p = 0.0075). Together with the tie on val (65.2 and 65.2) this says that the alignment regime has no
   reliable effect on finding after the full fine-tuning.
-- The intervals from the bootstrap over images are 1.6-1.7 times wider than the binomial ones on the test splits.
+- The intervals from the bootstrap over images are 1.5-1.8 times wider than the binomial ones on the test splits.
 - The listener metric for describing is close to the listener's own accuracy on human phrases in every split
   (71.6 and 58.9), for every speaker: it is capped by the listener (section 6.4).
 
 ## 9. Error analysis on val: where does our model lose to the ready one?
 
-SLICES_TABLE
+| slice                 | group          |   phrases |   ours, three tasks |   ready model, three tasks |   baseline alignment, three tasks |   ours, find only, LoRA lr 1e-3 |   ours, three tasks + GRPO, lr 1e-4 |
+|:----------------------|:---------------|----------:|--------------------:|---------------------------:|----------------------------------:|--------------------------------:|------------------------------------:|
+| box area              | large (>20%)   |      3982 |                80.3 |                       90.3 |                              80   |                            85.1 |                                85   |
+| box area              | medium (5-20%) |      6630 |                57.3 |                       77.2 |                              57.4 |                            67.5 |                                61.4 |
+| box area              | small (<5%)    |       222 |                30.6 |                       53.6 |                              29.3 |                            44.1 |                                26.1 |
+| category              | other          |      5336 |                57.3 |                       76.6 |                              57.9 |                            67.1 |                                61.3 |
+| category              | person         |      5498 |                72.9 |                       86.3 |                              72.2 |                            79.7 |                                77.1 |
+| spatial words         | with           |      7096 |                65.5 |                       80.3 |                              65.3 |                            72.9 |                                69.3 |
+| spatial words         | without        |      3738 |                64.7 |                       83.8 |                              64.8 |                            74.6 |                                69.3 |
+| same category objects | 2              |      3742 |                73.5 |                       87.5 |                              73.5 |                            81.1 |                                76.9 |
+| same category objects | 3-4            |      2865 |                67.8 |                       84.7 |                              68   |                            75   |                                72   |
+| same category objects | 5+             |      4227 |                56.1 |                       74.1 |                              55.8 |                            65.7 |                                60.8 |
 
 - **Box size is the main axis.** Our model finds 80% of the large objects and 31% of the small ones; the ready model
   loses much less on the way down (90 → 54). The gap between the models grows from 10 points on large boxes to 20
@@ -492,6 +724,11 @@ SLICES_TABLE
   the ready model falls from 87.5 to 74.1. Its advantage grows from 14.0 to 18.0 points.
 - **Overlap of the errors.** 6,584 phrases are found by both, 2,249 only by the ready model, 481 only by ours,
   1,520 by neither.
+- **The better recipe closes about half of the distance on every slice.** The find-only model at LoRA lr 1e-3
+  (section 6.4) stands between our three-task model and the ready model everywhere: small boxes 44.1 (30.6 and
+  53.6), medium 67.5 (57.3 and 77.2), large 85.1 (80.3 and 90.3), objects other than people 67.1 (57.3 and 76.6),
+  5 or more objects of the category 65.7 (56.1 and 74.1), Acc@0.75 37.2 (27.3 and 53.0). The order of difficulty
+  does not change; what the ready model keeps is the same list as above: small objects, tight boxes, appearance.
 
 ![Predicted boxes](results/figures/examples.jpg)
 
@@ -513,7 +750,12 @@ answers.
 
 **Result on val (10,834 phrases; the learning rate is chosen here).**
 
-GRPO_VAL_TABLE
+| model                                           |   Acc@0.5 |   mean IoU |   unparsed, % |   extra text, % |   median area ratio |   whole-image boxes, % |   IoU 0.3-0.5, % |   IoU 0.5-0.6, % | right only after / only before   |   McNemar p |   GPU-min |
+|:------------------------------------------------|----------:|-----------:|--------------:|----------------:|--------------------:|-----------------------:|-----------------:|-----------------:|:---------------------------------|------------:|----------:|
+| before GRPO                                     |      65.2 |      0.557 |             0 |            0    |               1.006 |                   1.32 |             16   |             12.6 |                                  |             |           |
+| ours, three tasks + GRPO, lr 1e-4               |      69.3 |      0.584 |             0 |            0.03 |               1.104 |                   0.42 |             15.2 |             13   | 879 / 434                        |     3.6e-35 |      11.8 |
+| ours, three tasks + GRPO, lr 3e-4               |      68.9 |      0.585 |             0 |            0.02 |               1.103 |                   0.51 |             15.8 |             12.4 | 918 / 521                        |     8.1e-26 |      18   |
+| supervised control: the same 400 steps, lr 1e-4 |      65.8 |      0.561 |             0 |            0    |               1.006 |                   1.18 |             15.7 |             12.4 | 238 / 172                        |     0.0013  |       2.1 |
 
 ![GRPO](results/figures/grpo.png)
 
@@ -537,13 +779,17 @@ GRPO_VAL_TABLE
   small objects, where a larger box costs most: Acc@0.5 on boxes under 5% of the image falls from 30.6 to 26.1
   (222 phrases), while medium boxes gain 4.1 points and large ones 4.7.
 - **Reward hack (b), format: absent.** The reward has no term for a valid answer, and none was needed: 0 unparsed
-  greedy answers before and after, 3 of 10,834 answers with extra text after GRPO (0 before), under 0.1% unparsed
-  samples during the training.
+  greedy answers before and after, 3 of 10,834 answers with extra text after GRPO (0 before), at most 0.1%
+  unparsed samples during the training.
 - **Empty groups are rare.** 1.3% of the groups are skipped in the first 100 steps and 2.0% in the last 100: with
   12 sampled digits per box, 8 samples are almost always 8 different boxes (7.99 distinct answers per group on
   average). The policy sharpens a little: the mean reward of the samples rises from 0.57 to 0.61 while the best of
   the 8 falls from 0.71 to 0.69.
-GRPO_CONTROL
+- **The gain belongs to the reward, not to the extra steps.** The supervised stage ended with its learning rate at
+  zero, so a part of any further gain could be just more training. The control trains the same start for the same
+  400 steps of 32 phrases, in the same order, with the supervised loss (a fresh LoRA at lr 1e-4, connector frozen):
+  val Acc@0.5 65.2 → 65.8 (+0.6 points [0.2, 1.0], McNemar p = 0.001), median area ratio 1.006. GRPO is 3.5 points
+  above the control on the same phrases ([2.8, 4.3], p = 8e-27), and the larger boxes appear only with the reward.
 
 **Test splits (evaluated once, for the lr 1e-4 model).**
 
@@ -559,7 +805,96 @@ The gain holds on both test splits and is larger on testB (objects other than pe
 the distance to the ready model (val: 65.2 → 69.3 against 81.5) and does not change the conclusion of section 9:
 what separates the two models is which object and how tight a box, and GRPO moves only the second a little.
 
-CONCLUSIONS_SECTION
+## 11. Conclusions
+
+### 11.1 Which choice in Part 2 mattered for the fine-tuning, and which did not? Was the best captioner the best start?
+
+- **After the full fine-tuning nothing from Part 2 is left in the find accuracy.** Our version and the baseline
+  alignment end at 65.2 and 65.2 on val (p = 0.91), 71.6 and 70.9 on testA (p = 0.20), 58.9 and 60.5 on testB
+  (p = 0.008, the baseline ahead). The fine-tuning trains a LoRA over the whole LM on 326,000 examples; what a
+  LoRA at the image positions learned from 290,000 captions is relearned on the way. The only trace is in
+  describing objects, where the baseline's phrases are found 1.6-1.8 points more often (6.4).
+- **At a small fine-tuning budget the same choice decided the result.** In the 96,000-example find-only probe the
+  start sets how fast the model learns to write coordinates: the connector-only start gives 39.8 and 25.9 in two
+  seeds, our version 60.0 and 53.2. Two seeds of one probe differ by 7-14 points, so only this kind of difference
+  can be read from the probes; the order among our version, plain LoRA (51.7), the MLP connector (54.7) and 256
+  tokens (58.1) is not established.
+- **The best captioner was not the best start.** Plain LoRA has the best caption loss of the 64-token versions
+  (2.057) and is no better a start than our version (2.126); the MLP connector, with the baseline's caption loss,
+  is 15-29 points above the baseline's two seeds. The gaps explain why a caption metric cannot rank the starts: a
+  caption does not need the layout of the image tokens (permuting them costs 0.01 nats), a box does (permuting
+  them costs 18-21 points). Caption loss measures what the LM can say about a bag of image tokens; finding needs
+  to know where they are.
+- **What mattered more than any choice of Part 2 was the fine-tuning recipe.** Our best find model differs from our three-task model in nothing that was chosen in Part 2, only in what the
+  326,000 examples were spent on: find only at LoRA lr 1e-3 gives 73.5, three tasks 59.9 at the same rate and 65.2
+  at the recipe's rate (6.4). And the recipe's rate, right for three tasks, destroys the find-only run.
+
+### 11.2 What does the training data of the ready model give that our connector cannot replace?
+
+The two models have the same encoder, the same LM and the same connector type; after the same fine-tuning the ready
+model is 16.3 points ahead on val (13.9 on testA, 17.5 on testB), and still 8.1 points ahead of our best find
+model. The error analysis says what the difference consists of:
+
+- **Fine localisation.** Acc@0.75 is 53.0% against 27.3%; small boxes 53.6% against 30.6%. Our encoder is frozen
+  SigLIP 2, trained to match whole images with texts; in the ready model it was trained further together with the
+  LM on tasks that need exact positions. A connector can only pass on what the frozen features contain.
+- **Position inside the tokens.** With permuted image tokens the ready model loses 9 points and ours 18: its
+  tokens carry "where" themselves, ours rely more on the order in the sequence.
+- **Appearance, not only position.** The advantage is largest on phrases without spatial words (+19.1 against
+  +14.8) and in crowded scenes (+18.0 with 5 or more objects of the category): choosing the right object by
+  attributes is what an LM learns from 24M image-text samples and not from 145,000 captions.
+- **An LM that already reads image tokens.** Our LM meets image tokens for the first time in the alignment; the
+  ready model's LM has read them in 24M samples. Its find loss on val is below ours from the first evaluation of
+  the fine-tuning (1.02 against 1.10 at step 500) to the last (0.875 against 0.942).
+
+None of this is in a 12M-parameter projection. In the screening every connector variant moved the caption loss by
+at most 0.06 nats, and after the fine-tuning the difference between alignments was zero. Two cautions: a part of
+the ready model's advantage is earlier exposure to the COCO photos and to the grounding task family (5.3), so it
+is an upper reference rather than a like-for-like competitor; and the data did not give it the task itself
+(zero-shot it is at 3.9% in its own box format): it gave a model that learns the task better.
+
+### 11.3 When is it worth building your own small VLM instead of fine-tuning a ready one?
+
+For accuracy on a downstream task with the same fine-tuning data, it is not: with the same recipe and the same
+GPU-minutes the ready model is 16 points ahead on finding and ahead on both describing tasks, it is still 8 points
+ahead of our best find-only model, and it does not need the alignment stage at all. Building one's own is worth it when something other than that number matters:
+
+- **Control over what the model has seen.** Our model has provably seen no COCO photo before the fine-tuning and
+  no test photo ever; the ready model has seen COCO in many subsets and the grounding prompts. For a clean
+  measurement, or when the licence or the origin of the training data matters, this decides.
+- **Guarantees about the LM.** Our alignment leaves the text behaviour of SmolLM2 exactly unchanged (text KL 0,
+  100% top-1 agreement); the ready model's LM has moved (0.28), and a plainly LoRA-trained one turned into a
+  captioner (1.11). When one LM has to serve text and images, the image-position adapters keep it intact.
+- **A pair of parts for which no ready VLM exists:** another language, a domain encoder, a smaller or newer LM.
+  The alignment costs 25-29 GPU-minutes; that is cheap, and a connector-only alignment already gave a usable
+  start (the baseline alignment reached the same find accuracy as ours).
+- **A narrow output style that matches one's own data.** On Flickr30k captions our model, trained on 145,000
+  in-domain captions, has BLEU-4 32.0 against 15.2 for the ready model out of the box. The advantage is the style,
+  and it disappears once the ready model is fine-tuned on short captions too (27.1 after COCO captions).
+- **Understanding.** Every measurement in this report that says where the image is used (the gaps, the
+  permutation, the image-position adapters, the collapse at a high learning rate) was possible because every part
+  was ours to change.
+
+### 11.4 Hypotheses that turned out wrong
+
+The full log with the reasons is `HYPOTHESES.md`; the wrong predictions that taught the most:
+
+| Hypothesis | Predicted | Measured | What it showed |
+|---|---|---|---|
+| H1.6 permuted image tokens, captions | gap 0.1-0.4 nats | 0.01 | for captions the LM reads the image tokens as a bag |
+| H4.2 permuted image tokens, boxes | falls to the zero-image level (about 13%) | 47.1% | position travels mostly inside the tokens, only partly in their order |
+| H4.1 zero image | 15-25% from the phrase alone | 12.6%, 43% of answers are the whole image | zeros are an input the model never saw; it falls back to a default, which makes zeros a weak test |
+| H2.4 the ready model looks more | gap(another image) 1.5 times ours | smaller than ours (1.33 against 1.59) | caption gaps do not compare models with different caption styles |
+| H1.2 full fine-tuning drifts most | text KL 3 times LoRA's | lower than LoRA's (0.43 against 0.83) | the drift follows the learning rate, not the number of trained weights |
+| H1.7 our version would be MLP + LoRA | MLP + LoRA wins the screening | the MLP adds nothing, plain LoRA breaks the text-KL limit | led to LoRA at the image positions (block 1b) |
+| H3.1 digits beat location tokens | by 3-10 points | level at lr 1e-3, but 13.5% of location answers incomplete | the formats differ in failure modes, not in accuracy |
+| H3.2 levels | ours 35-50%, ready 55-70% | 65.2% and 81.5% | as in H1.7 and H2.3, every predicted level was too low: a frozen 360M LM reads 64 projected SigLIP tokens much better than assumed |
+| H3.4 the alignment regime washes out | under 3 points in the probe too | 20 points in the 96k probe, 0 at the full budget | the alignment sets the speed of the fine-tuning, not its end point |
+| H3.3 find only against three tasks | find only 2-5 points ahead | collapse at the recipe's learning rate; +13.6 points at lr 1e-3 | the other tasks do not help finding, they take two thirds of the budget; and whether a learning rate is stable depends on the task mix |
+| H5.1, H5.3 GRPO | +1 to +3 points, boxes 2-8% larger | +4.1 points, boxes 10% larger, small objects worse | the IoU reward buys accuracy partly with larger boxes |
+
+Not predicted at all: the collapses at LoRA lr 3e-3 (6.4), and that plain LoRA on captions makes the LM answer
+text questions with captions (4.4).
 
 ## Reproducing
 

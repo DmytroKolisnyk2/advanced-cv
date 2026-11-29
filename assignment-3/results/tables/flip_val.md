@@ -9,3 +9,6 @@
 | baseline alignment, three tasks | with left/right (5103)    |        71.3 |                          70.1 |                        2.4 | 82.8              |
 | baseline alignment, three tasks | without left/right (5731) |        59.7 |                          59.2 |                       59.2 | 66.3              |
 | baseline alignment, three tasks | all                       |             |                               |                            | 74.1 [72.7, 75.4] |
+| ours, find only, LoRA lr 1e-3   | with left/right (5103)    |        77   |                          78.3 |                        4.5 | 85.2              |
+| ours, find only, LoRA lr 1e-3   | without left/right (5731) |        70.3 |                          69   |                       69   | 76.5              |
+| ours, find only, LoRA lr 1e-3   | all                       |             |                               |                            | 80.6 [79.4, 81.7] |

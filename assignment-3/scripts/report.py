@@ -367,7 +367,8 @@ def main():
     flags_table("parser_val", everything)
     gaps_table("visual_gaps_val", {**MAIN, **STABLE, **COLLAPSED})
     flip_table("flip_val", {**MAIN, **STABLE})
-    slices_table("error_slices_val", {**MAIN, **STABLE, **GRPO})
+    slices_table("error_slices_val", {**MAIN, "ft_mine_find_lr1e-3": STABLE["ft_mine_find_lr1e-3"],
+                                      "grpo_lr1e-4": GRPO["grpo_lr1e-4"]})
     for split in ("testA", "testB"):
         find_table(f"find_{split}", everything, split)
         tasks_table(f"finetune_{split}", MAIN, split)
@@ -376,7 +377,7 @@ def main():
                                              "after find only, lr 3e-3 (collapsed)": "ft_mine_find"},
                                     "baseline": {"after alignment": "align_base", "after three tasks": "ft_base"},
                                     "ready model": {"as released": "ready", "after three tasks": "ft_ready"}})
-    grpo_table("grpo_val", "ft_mine", GRPO)
+    grpo_table("grpo_val", "ft_mine", {**GRPO, "ctrl_sup_find": "supervised control: the same 400 steps, lr 1e-4"})
     grpo_figure({run: label.split(", ")[-1] for run, label in GRPO.items()})
 
 

@@ -275,29 +275,36 @@ Numbers: `results/tables/probes.md`, `transfer.md`, `finetune_val.md`, `find_val
   unparseable, not under 1%: the model writes a digit in place of a location token (`<loc236><loc608>4<loc999>`),
   a side effect of initialising the new tokens from the digit embeddings. Digits had no unparseable answer in any
   healthy run. Digits were chosen for that reason; the 20.5% of location tokens at lr 3e-3 is a collapsed run and
-  does not count as evidence (see LOC_SEED_SENTENCE).
+  does not count as evidence (see the collapses below; that probe was not repeated with another seed).
 - H3.2 **levels underestimated, the gap confirmed.** Val Acc@0.5: our version 65.2 (predicted 35-50), the ready
   model 81.5 (predicted 55-70), 16.3 points apart (predicted at least 10).
-- H3.3 FINDONLY_OUTCOME
+- H3.3 **not testable with the recipe; right in sign and far too small once it could be tested.** With the recipe
+  (LoRA lr 3e-3) the find-only run collapsed (11.4). At lr 1e-3, where both runs are stable (block 3b), find only
+  reaches 73.5 against 59.9 for three tasks: 13.6 points, not 2-5.
 - H3.4 **confirmed at the full budget, and badly wrong at the probe budget.** After the full three-task
   fine-tuning our version and the baseline alignment are at 65.2 and 65.2 (p = 0.91): the regime washed out, as
   predicted. In the 96k find-only probe the starts are far apart: 39.8 from the baseline, 51.7 from plain LoRA, 60.0
   from our version, and 40.5 from our version with its adapters removed. The prediction "below 3 points" holds
-  only for the end point. Geometry: PROBE_GEOMETRY_SENTENCE 256 tokens are 3.4 points above the 64-token MLP
+  only for the end point. Geometry: average pooling is 4.9 points below pixel shuffle with the same MLP (49.8 with
+  seed 1 against 54.7; predicted at least 5; its seed-0 run collapsed to 14.9), the resampler is 7.6 points below
+  the linear connector (32.2 against 39.8; predicted at least 10), 256 tokens are 3.4 points above the 64-token MLP
   (predicted at least 3); no alignment is 2.2 points below the baseline alignment (predicted 3-8). Not predicted:
   the MLP connector, equal to the linear one for captions, is 15 points better as a start for boxes (54.7 against
-  39.8). The best captioner (plain LoRA) is not the best start.
+  39.8). The best captioner (plain LoRA) is not the best start. (Seed repeats of two of these probes: block 3b.)
 - H3.5 **confirmed.** Flickr30k test after the three-task fine-tuning: our version loses 6.1 BLEU-4 points (31.0 to
   24.9; predicted 2-6) and 0.24 nats (predicted 0.1-0.3); the ready model gains 12.6 BLEU-4 points (14.5 to 27.1).
-  FINDONLY_FORGETTING_OUTCOME
+  The find-only model (lr 1e-3, block 3b) forgets most, as predicted, and more than predicted: its caption loss
+  rises by 2.13 nats (2.065 to 4.199; predicted 0.3 or more) and BLEU-4 is 0.0, because it answers the caption
+  prompt with a box.
 - H3.6 **confirmed, with a caveat about the listener.** The listener (our three-task model, 65.2% on human
   phrases) finds the described object for 64.3% of our phrases and 66.1% of the ready model's (predicted 45-65,
   more for the ready model); BLEU-4 is 15.9 and 17.1 (predicted 5-15). The generated phrases are found as often as
   human phrases, so the metric is capped by the listener and separates the speakers poorly.
-- **Not predicted: collapses.** At LoRA lr 3e-3 three runs of this block had a loss spike and ended as image-blind
-  models at the level of the constant box: the find-only main run (spike at step 1,040 of 5,093, Acc@0.5 11.4),
-  the pooling probe (14.9; 49.8 with another seed) and the location-token probe (20.5). The learning rate was
-  chosen on one seed of a short probe and sits one step below the value where everything collapses (1e-2: 8.5).
+- **Not predicted: collapses.** At LoRA lr 3e-3 three runs of this block had a loss spike they did not recover
+  from: the find-only main run (first spike at step 560 of 5,093; it ends at 11.4, the same with another photo:
+  an image-blind model at the level of the constant box), the pooling probe (14.9; 49.8 with another seed) and the
+  location-token probe (20.5). The learning rate was chosen on one seed of a short probe and sits one step below
+  the value where everything collapses (1e-2: 8.5). Block 3b follows this up.
 
 ## Block 3b: the find-only run at a lower learning rate (added after the find-only runs at lr 3e-3 failed, before these runs)
 
@@ -322,6 +329,36 @@ alignment, 326,000 examples, connector lr 3e-4, seed 0): find only, and all thre
 - **H3b.5 Seed repeats of three probes at lr 3e-3** (baseline start, our start, location tokens; seed 1).
   *Prediction:* a run without a loss jump above 0.5 lands within 3 points of its seed-0 value (39.8 and 60.0); the
   location-token probe, if it stays healthy, reaches 35-45 with under 5% unparsed answers.
+
+### Outcome (block 3b)
+
+Numbers: `results/ft_mine_find_lr1e-3`, `results/ft_mine_lr1e-3`, `results/tables/find_only_pairs.json`,
+`stability.md`, `transfer.md`.
+
+| LoRA lr | three tasks, val Acc@0.5 | find only, val Acc@0.5 |
+|---|---|---|
+| 3e-3 (recipe) | 65.2 | 11.4 (collapsed) |
+| 1e-3 | 59.9 | 73.5 |
+
+- H3b.1 **confirmed.** The largest loss jump is 0.03 for find only and 0.13 for three tasks; neither run collapses.
+- H3b.2 **confirmed, at the low end.** Three tasks at lr 1e-3 reach 59.9% (predicted 58-66), 5.3 points below the
+  same run at 3e-3 (McNemar p = 1e-39). For the mixed stream the recipe's learning rate was the right one.
+- H3b.3 **right in sign, wrong in size.** Find only is 13.6 points above three tasks at the same learning rate
+  (predicted 2-5; 1,956 against 486 phrases, p = 7e-208), 11.4 on testA and 14.0 on testB. The prediction counted
+  the 2.7 times more find examples as a small advantage; it is the main factor. The other two tasks do not help
+  finding at an equal budget, they take two thirds of it. The find loss on val hides the difference (0.941 for
+  find only, 0.942 for three tasks at 3e-3, 0.963 at 1e-3).
+- H3b.4 **confirmed and exceeded.** Caption loss on Flickr30k test 2.065 → 4.199 (+2.13 nats; predicted at least
+  0.3), BLEU-4 0.0 (predicted below 15): the model answers the caption prompt with a box. Its gap(another image)
+  is still 1.03 nats, so the image is still read; what is gone is every answer that is not a box.
+- H3b.5 **wrong, and the consequence reaches back to block 3.** Our start with seed 1 gives 53.2 with a loss jump
+  of 0.30 (seed 0: 60.0, no jump): 6.8 points apart with a jump under 0.5, not within 3. The baseline start with
+  seed 1 has a jump of 1.93 at step 180 and ends at 25.9 (seed 0: 39.8). The location-token repeat was not run
+  (budget). So (1) the probe that chose LoRA lr 3e-3 over 1e-3 (39.8 against 32.9) does not repeat: with seed 1 it
+  is 25.9, and the choice was inside the seed noise; (2) in the transfer table of block 3 only differences well
+  above 10 points can be read. The order "our start above the baseline start" holds for both seeds (53.2 and 60.0
+  against 25.9 and 39.8); the order among our version, plain LoRA, the MLP connector and 256 tokens is not
+  established.
 
 ## Block 4: does the model look at the image, and the test splits
 
@@ -378,7 +415,8 @@ Numbers: `results/tables/visual_gaps_val.md`, `flip_val.md`, `error_slices_val.m
   times wider than the binomial one on the test splits and 1.75-1.84 times on val (predicted 1.3-1.7).
 - H0.1, the part left open: the constant box gives 11.4% on testA and 10.1% on testB, a difference of 1.3 points,
   not the predicted 3 or more.
-- THREE_VS_FIND_OUTCOME
+- Three tasks against find only on the test splits (the pair of block 3b, both at LoRA lr 1e-3): find only is
+  ahead by 11.4 points on testA and 14.0 on testB (McNemar p = 1e-84 and 3e-99), as on val (13.6).
 
 ## Block 5 (optional part): GRPO with an IoU reward
 
@@ -424,7 +462,7 @@ splits.
   all rise together.
 - H5.4 **consistent with the prediction, which this result cannot test.** The gain is 4.1 points and McNemar's
   p is 4e-35 (879 against 434 phrases); no run with a gain under 1 point exists to check the other half.
-GRPO_CONTROL_OUTCOME
+- The control that separates the reward from the extra steps is block 5b.
 
 ## Block 5b: a supervised control for GRPO (added after the GRPO result, before this run)
 
@@ -438,6 +476,18 @@ loss: a fresh LoRA at lr 1e-4, connector frozen (cosine schedule with warm-up, w
 - **H5b.2 No inflation without the reward.** *Prediction:* the median ratio of predicted to true area stays within
   1.00-1.03 for the control (1.104 after GRPO). If the control gains as much as GRPO, the GRPO gain has to be
   credited to more find training and not to the IoU reward.
+
+### Outcome (block 5b)
+
+Numbers: `results/ctrl_sup_find`, `results/tables/grpo_control_pairs.json`.
+
+- H5b.1 **confirmed.** The supervised control moves val Acc@0.5 from 65.2 to 65.8, +0.6 points (predicted 0.5-1.5;
+  238 phrases become right and 172 wrong, McNemar p = 0.001, paired interval over images [0.2, 1.0]). GRPO is 3.5
+  points above the control on the same phrases ([2.8, 4.3], 820 against 441, p = 8e-27). The gain of GRPO is not
+  the gain of 400 more steps on find phrases.
+- H5b.2 **confirmed.** The median ratio of predicted to true area after the control is 1.006, the same as before
+  (1.104 after GRPO), and whole-image boxes stay at 1.2%. Larger boxes are what the IoU reward adds; likelihood
+  training on the same phrases does not produce them.
 
 ## Block 5c: GRPO from the best find model (added after the find-only run at lr 1e-3, before this run)
 
