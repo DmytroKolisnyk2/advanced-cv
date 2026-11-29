@@ -1,4 +1,19 @@
-Sun Nov 29 01:32:23 UTC 2026
+Sun Nov 29 01:36:27 UTC 2026
 job: final_ft_ready
-NVIDIA GeForce RTX 4090, 0 %, 1 MiB, 24564 MiB
-overlay         120G   61G   60G  51% /
+NVIDIA GeForce RTX 4090, 0 %, 4 MiB, 24564 MiB
+overlay         120G   63G   58G  53% /
+text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  36%|███▌      | 103/290 [00:00<00:00, 1024.13it/s]Loading weights:  79%|███████▊  | 228/290 [00:00<00:00, 1154.16it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1180.92it/s]
+ft_ready/refcoco_testA_describe: {"bleu4": 0.16601692118373396, "mean_len": 2.5751898734177217, "listener_acc": 0.7250632911392405, "listener_mean_iou": 0.6101823849897872, "n": 1975}
+ft_ready ground testA ['find', 'scene', 'describe', 'listen'] in 128s
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
