@@ -32,3 +32,4 @@ Notes:
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  39%|███▊      | 112/290 [00:00<00:00, 1118.53it/s]Loading weights:  79%|███████▊  | 228/290 [00:00<00:00, 1138.58it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1321.79it/s]
 [ftlr_3e-3_s1] 120624 train examples, 1500 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
 [ftlr_3e-3_s1] step 500/1500 examples=32000.0000 train_loss=1.1419 lr_scale=0.7784 grad_norm=0.1647 gpu_minutes=3.0586 val_find=1.1372 val_loss=1.1372
+[ftlr_3e-3_s1] step 1000/1500 examples=64000.0000 train_loss=1.0820 lr_scale=0.2651 grad_norm=0.1478 gpu_minutes=6.1378 val_find=1.0890 val_loss=1.0890
