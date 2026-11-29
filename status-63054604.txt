@@ -1,19 +1,19 @@
-Sun Nov 29 01:23:54 UTC 2026
-job: grpo_lr1e-4
-NVIDIA GeForce RTX 4090, 35 %, 7196 MiB, 24564 MiB
+Sun Nov 29 01:27:58 UTC 2026
+job: tp_scr_pool_s1
+NVIDIA GeForce RTX 4090, 97 %, 15700 MiB, 24564 MiB
 overlay         120G   63G   58G  53% /
-text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.v_proj.weight   | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+logit_scale                                                  | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3170.15it/s]
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 3552.43it/s]
+[tp_scr_pool_s1] 120624 train examples, 1500 steps of 64, parameters {'connector': 1660800, 'lora': 3276800, 'trainable': 4937600, 'vision': 86433024, 'lm': 361821120, 'image_tokens': 64}
+[tp_scr_pool_s1] step 500/1500 examples=32000.0000 train_loss=1.0615 lr_scale=0.7784 grad_norm=0.1424 gpu_minutes=2.8432 val_find=1.0658 val_loss=1.0658
