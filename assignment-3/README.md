@@ -11,9 +11,10 @@ on val, each model was evaluated on the test splits once):
 | Model | val, 10,834 phrases | testA, 5,657 | testB, 5,095 |
 |---|---|---|---|
 | Best constant box, no image | 10.0 [9.1, 11.0] | 11.4 [10.0, 12.7] | 10.1 [8.7, 11.5] |
-| Ours, three tasks | 65.2 [63.6, 66.7] | 71.6 [69.7, 73.3] | 58.9 [56.6, 61.1] |
+| Ours, three tasks (the recipe fixed in 6.3) | 65.2 [63.6, 66.7] | 71.6 [69.7, 73.3] | 58.9 [56.6, 61.1] |
 | Ours, three tasks + GRPO | 69.3 [67.8, 70.8] | 73.9 [72.1, 75.8] | 63.4 [61.1, 65.7] |
-| Ours, find only | 73.5 [72.0, 74.9] | 78.0 [76.3, 79.7] | 67.7 [65.5, 69.9] |
+| Ours, find only (LoRA lr 1e-3) | 73.5 [72.0, 74.9] | 78.0 [76.3, 79.7] | 67.7 [65.5, 69.9] |
+| Ours, find only + GRPO | 74.3 [72.9, 75.7] | 79.5 [77.9, 81.1] | 69.5 [67.3, 71.7] |
 | Ready model, three tasks | 81.5 [80.2, 82.9] | 85.4 [83.8, 86.8] | 76.4 [74.3, 78.5] |
 
 - **Alignment (section 4).** Our version trains, next to the connector, a LoRA that acts only at the positions of
@@ -38,7 +39,7 @@ on val, each model was evaluated on the test splits once):
   against 27.3), phrases without spatial words, crowded scenes.
 - **GRPO (section 10).** An IoU reward adds 4.1 points on val (McNemar p = 4e-35), 2.4 and 4.5 on the test splits;
   the same number of supervised steps adds 0.6. The price: boxes 10% larger and small objects worse.
-GRPO_FIND_SUMMARY
+  From our best find model the same GRPO adds 0.9 points on val and 1.5-1.8 on the test splits.
 
 ## 1. Data, splits and protocol
 
@@ -315,8 +316,8 @@ string is its `<|global_image|>` token and 64 image tokens.
 
 *Between our baseline and the ready model* the architecture is identical, so everything comes from training: far
 more data, other tasks, and the fact that the encoder and the LM were trained too. On Flickr30k this "data gap" has
-the opposite sign to what one expects (BLEU-4 31.0 against 15.2 with 3 beams, in favour of the baseline), because the benchmark
-rewards the caption style of its own training set. The honest measurement of what the data gives is section 6:
+the opposite sign to what one expects (BLEU-4 31.0 against 15.2 with 3 beams, in favour of the baseline), because
+the benchmark rewards the caption style of its own training set. The honest measurement of what the data gives is section 6:
 both models are fine-tuned with one recipe on the same RefCOCO photos, and there the ready model is ahead.
 In numbers: the connector explains 0 of the gap between our versions; the training regime gives 0.083 nats and
 2 BLEU-4 points on Flickr30k; the data and the training of all three parts give 16.3 points of Acc@0.5 on RefCOCO
@@ -538,8 +539,8 @@ the same 80,000 caption pairs (`results/tp_*`):
 | baseline + LoRA at image positions (ours), seed 1        |                           2.126 |           53.2 | [51.7, 54.7]     |      0.488 |          0    |                0.3  |      10.5 |
 | ours, image-position adapters removed before fine-tuning |                           2.126 |           40.5 | [39.1, 42.0]     |      0.403 |          0    |                0.32 |       8.5 |
 
-- **A start whose LM path was adapted learns boxes faster than the connector-only start, in both seeds.** Our
-  version gives 60.0 and 53.2, the baseline 39.8 and 25.9; the lower seed of ours is 13.4 points above the higher
+- **Our alignment is a faster start for boxes than the baseline alignment, in both seeds.** Our version gives
+  60.0 and 53.2, the baseline 39.8 and 25.9; the lower seed of ours is 13.4 points above the higher
   seed of the baseline (McNemar p = 2e-166 on the same phrases).
 - **The seed spread is large, so the finer ranking is not established.** Two seeds of one probe differ by 6.8
   points for our start and by 13.9 for the baseline; each time the lower run is the one with the larger loss jump
@@ -653,6 +654,7 @@ Acc@0.5 with the 95% interval from a bootstrap over the 750 images of each split
 | Ours, find only, LoRA lr 1e-3 | 78.0 [76.3, 79.7] | [76.9, 79.1] | 67.7 [65.5, 69.9] | [66.4, 69.0] |
 | Ours, three tasks, LoRA lr 1e-3 | 66.6 [64.7, 68.6] | [65.4, 67.9] | 53.7 [51.3, 56.0] | [52.3, 55.0] |
 | Ours, three tasks + GRPO (section 10) | 73.9 [72.1, 75.8] | [72.8, 75.1] | 63.4 [61.1, 65.7] | [62.1, 64.8] |
+| Ours, find only + GRPO (section 10) | 79.5 [77.9, 81.1] | [78.5, 80.6] | 69.5 [67.3, 71.7] | [68.2, 70.7] |
 
 | Model | mean IoU A / B | describe: listener Acc@0.5 A / B | describe BLEU-4 A / B | scene BLEU-4 A / B | scene CIDEr A / B |
 |---|---|---|---|---|---|
@@ -669,6 +671,8 @@ over images; `results/tables/test_pairs.json`, `find_only_pairs.json`, `grpo_tes
 | Ready model vs ours, three tasks | testB | +17.5 [15.6, 19.5] | 1,152 | 259 | 2e-134 |
 | Ready model vs ours, find only (lr 1e-3) | testA | +7.4 [6.0, 8.7] | 677 | 259 | 9e-44 |
 | Ready model vs ours, find only (lr 1e-3) | testB | +8.7 [7.0, 10.5] | 802 | 357 | 8e-40 |
+| Ready model vs ours, find only + GRPO | testA | +5.9 [4.6, 7.2] | 614 | 280 | 2e-29 |
+| Ready model vs ours, find only + GRPO | testB | +6.9 [5.2, 8.6] | 738 | 385 | 3e-26 |
 | Find only vs three tasks, both at lr 1e-3 | testA | +11.4 [9.9, 12.9] | 900 | 255 | 1e-84 |
 | Find only vs three tasks, both at lr 1e-3 | testB | +14.0 [12.3, 15.6] | 964 | 250 | 3e-99 |
 | Find only (lr 1e-3) vs three tasks (recipe, lr 3e-3) | testA | +6.5 [5.2, 7.8] | 672 | 306 | 3e-32 |
@@ -677,8 +681,8 @@ over images; `results/tables/test_pairs.json`, `find_only_pairs.json`, `grpo_tes
 | Ours vs baseline alignment, three tasks | testB | −1.6 [−3.1, −0.1] | 429 | 512 | 0.0075 |
 
 - **Our best model against the ready model.** The ready model is 13.9 points ahead of our three-task model on
-  testA and 17.5 on testB, and 7.4 and 8.7 points ahead of our best find model (find only, lr 1e-3); every
-  difference is far outside its interval.
+  testA and 17.5 on testB, 7.4 and 8.7 points ahead of our find-only model (lr 1e-3), and 5.9 and 6.9 points ahead
+  of our best find model (find only + GRPO); every difference is far outside its interval.
 - **Three tasks against find only.** At the same learning rate (1e-3) find only is 11.4 and 14.0 points ahead; the
   val result (13.6) holds on both test splits. Against the three-task model of the recipe it is 6.5 and 8.8 ahead.
 - People (testA) are easier than other objects (testB) by 12.7 points for our model and 9.0 for the ready model,
@@ -805,6 +809,34 @@ The gain holds on both test splits and is larger on testB (objects other than pe
 the distance to the ready model (val: 65.2 → 69.3 against 81.5) and does not change the conclusion of section 9:
 what separates the two models is which object and how tight a box, and GRPO moves only the second a little.
 
+**The same GRPO from our best find model** (find only at LoRA lr 1e-3, 73.5 on val; `HYPOTHESES.md`, block 5c; the
+learning rate 1e-4 chosen above, nothing else changed):
+
+| model                           |   Acc@0.5 |   mean IoU |   unparsed, % |   extra text, % |   median area ratio |   whole-image boxes, % |   IoU 0.3-0.5, % |   IoU 0.5-0.6, % | right only after / only before   |   McNemar p |   GPU-min |
+|:--------------------------------|----------:|-----------:|--------------:|----------------:|--------------------:|-----------------------:|-----------------:|-----------------:|:---------------------------------|------------:|----------:|
+| before GRPO                     |      73.5 |      0.614 |          0    |            0    |               1.012 |                   0.82 |             12   |             10.4 |                                  |             |           |
+| ours, find only + GRPO, lr 1e-4 |      74.3 |      0.624 |          0.04 |            0.24 |               1.049 |                   0.36 |             12.5 |             10.1 | 439 / 347                        |      0.0012 |      17.2 |
+
+| | val | testA | testB |
+|---|---|---|---|
+| Find only | 73.5 [72.0, 74.9] | 78.0 [76.3, 79.7] | 67.7 [65.5, 69.9] |
+| Find only + GRPO | **74.3** [72.9, 75.7] | **79.5** [77.9, 81.1] | **69.5** [67.3, 71.7] |
+| Paired difference, interval over images | +0.9 [0.2, 1.5] | +1.5 [0.8, 2.1] | +1.8 [0.9, 2.8] |
+| Right only after / only before, McNemar p | 439 / 347, p = 0.001 | 195 / 111, p = 2e-6 | 248 / 156, p = 5e-6 |
+
+- **The gain is about five times smaller on val** (0.9 against 4.1 points). A model that spent its whole budget on
+  boxes leaves the reward less to correct: before GRPO 12.0% of its answers are near misses with IoU 0.3-0.5,
+  against 16.0% for the three-task model. On the 1,500-phrase val subset the curve has no trend at all (73.0 at
+  the start, 73.6 at the end); the gain is visible only in the paired tests on the full splits.
+- **The side effects repeat.** The boxes grow (median area ratio 1.012 → 1.049), whole-image boxes become rarer
+  (0.8% → 0.4%), and small objects pay again, more than before: 44.1 → 34.2 on the 222 phrases with boxes under 5%
+  of the image, while medium and large boxes gain 1.0 and 1.2 points.
+- **This time the format moves a little.** After GRPO 4 of the 10,834 answers have no four numbers, 26 have extra
+  text and 10 have swapped corners (0, 0 and 1 before). The reward punishes an unparseable answer with 0 but has
+  nothing against text after a valid box; from this start a few samples found that out.
+- **This is our best model for finding:** 74.3 on val, 79.5 and 69.5 on the test splits. The ready model stays
+  7.2, 5.9 and 6.9 points ahead (McNemar p < 1e-25 on each split).
+
 ## 11. Conclusions
 
 ### 11.1 Which choice in Part 2 mattered for the fine-tuning, and which did not? Was the best captioner the best start?
@@ -825,15 +857,16 @@ what separates the two models is which object and how tight a box, and GRPO move
   caption does not need the layout of the image tokens (permuting them costs 0.01 nats), a box does (permuting
   them costs 18-21 points). Caption loss measures what the LM can say about a bag of image tokens; finding needs
   to know where they are.
-- **What mattered more than any choice of Part 2 was the fine-tuning recipe.** Our best find model differs from our three-task model in nothing that was chosen in Part 2, only in what the
-  326,000 examples were spent on: find only at LoRA lr 1e-3 gives 73.5, three tasks 59.9 at the same rate and 65.2
-  at the recipe's rate (6.4). And the recipe's rate, right for three tasks, destroys the find-only run.
+- **What mattered more than any choice of Part 2 was the fine-tuning recipe.** Our best find model differs from
+  our three-task model in nothing that was chosen in Part 2, only in what the 326,000 examples were spent on: find
+  only at LoRA lr 1e-3 gives 73.5, three tasks 59.9 at the same rate and 65.2 at the recipe's rate (6.4). And the
+  recipe's rate, right for three tasks, destroys the find-only run.
 
 ### 11.2 What does the training data of the ready model give that our connector cannot replace?
 
 The two models have the same encoder, the same LM and the same connector type; after the same fine-tuning the ready
-model is 16.3 points ahead on val (13.9 on testA, 17.5 on testB), and still 8.1 points ahead of our best find
-model. The error analysis says what the difference consists of:
+model is 16.3 points ahead on val (13.9 on testA, 17.5 on testB), and still 7.2 points ahead of our best find
+model (find only + GRPO). The error analysis says what the difference consists of:
 
 - **Fine localisation.** Acc@0.75 is 53.0% against 27.3%; small boxes 53.6% against 30.6%. Our encoder is frozen
   SigLIP 2, trained to match whole images with texts; in the ready model it was trained further together with the
@@ -856,12 +889,14 @@ is an upper reference rather than a like-for-like competitor; and the data did n
 ### 11.3 When is it worth building your own small VLM instead of fine-tuning a ready one?
 
 For accuracy on a downstream task with the same fine-tuning data, it is not: with the same recipe and the same
-GPU-minutes the ready model is 16 points ahead on finding and ahead on both describing tasks, it is still 8 points
-ahead of our best find-only model, and it does not need the alignment stage at all. Building one's own is worth it when something other than that number matters:
+GPU-minutes the ready model is 16 points ahead on finding and ahead on both describing tasks, it is still 7 points
+ahead of our best find-only model, and it does not need the alignment stage at all. Building one's own is worth it
+when something other than that number matters:
 
-- **Control over what the model has seen.** Our model has provably seen no COCO photo before the fine-tuning and
-  no test photo ever; the ready model has seen COCO in many subsets and the grounding prompts. For a clean
-  measurement, or when the licence or the origin of the training data matters, this decides.
+- **Control over what the model has seen.** Nothing we trained saw a COCO photo before the fine-tuning or a test
+  photo at any time (what the two pretrained parts met in their own pretraining is outside our control); the
+  ready model has seen COCO in many subsets and the grounding prompts. For a clean measurement, or when the
+  licence or the origin of the training data matters, this decides.
 - **Guarantees about the LM.** Our alignment leaves the text behaviour of SmolLM2 exactly unchanged (text KL 0,
   100% top-1 agreement); the ready model's LM has moved (0.28), and a plainly LoRA-trained one turned into a
   captioner (1.11). When one LM has to serve text and images, the image-position adapters keep it intact.
@@ -891,7 +926,7 @@ The full log with the reasons is `HYPOTHESES.md`; the wrong predictions that tau
 | H3.2 levels | ours 35-50%, ready 55-70% | 65.2% and 81.5% | as in H1.7 and H2.3, every predicted level was too low: a frozen 360M LM reads 64 projected SigLIP tokens much better than assumed |
 | H3.4 the alignment regime washes out | under 3 points in the probe too | 20 points in the 96k probe, 0 at the full budget | the alignment sets the speed of the fine-tuning, not its end point |
 | H3.3 find only against three tasks | find only 2-5 points ahead | collapse at the recipe's learning rate; +13.6 points at lr 1e-3 | the other tasks do not help finding, they take two thirds of the budget; and whether a learning rate is stable depends on the task mix |
-| H5.1, H5.3 GRPO | +1 to +3 points, boxes 2-8% larger | +4.1 points, boxes 10% larger, small objects worse | the IoU reward buys accuracy partly with larger boxes |
+| H5.1, H5.3 GRPO | +1 to +3 points, boxes 2-8% larger | +4.1 points from the three-task model (+0.9 from the find-only one), boxes 10% larger, small objects worse | the IoU reward buys accuracy partly with larger boxes, and gives the most where supervised training gave the least |
 
 Not predicted at all: the collapses at LoRA lr 3e-3 (6.4), and that plain LoRA on captions makes the LM answer
 text questions with captions (4.4).
@@ -946,5 +981,23 @@ queue of jobs, skips the finished ones, resumes an interrupted training from its
 steps) and publishes metrics, predictions and the small checkpoints after every job, so losing a machine costs at
 most one job.
 
-COMPUTE_TABLE
+| Machine | Kind | $/h | GPU hours | Cost, $ | What ran |
+|---|---|---|---|---|---|
+| 1 | on-demand | 0.41 | 5.9 | 2.82 | screening, our three-task fine-tuning, test evaluations, GRPO (lr 3e-4 and from the find-only model), the lr 1e-3 pair, seed repeats |
+| 2 | on-demand | 0.43 | 5.2 | 2.41 | screening, probes, fine-tuning of the ready model, GRPO (lr 1e-4), the stopped second find-only seed |
+| 3 | on-demand | 0.40 | 4.0 | 1.86 | connector learning rates, screening, the three full alignments, baseline-alignment fine-tuning |
+| 4 | on-demand | 0.41 | 2.5 | 1.27 | probes, the collapsed find-only run |
+| 5 | on-demand | 0.44 | 2.0 | 0.95 | LoRA learning rates, probes |
+| 6 | interruptible | 0.25 | 0.3 | 0.13 | data preparation; preempted |
+| 7 | interruptible | 0.25 | 0.2 | 0.13 | data preparation, port check, ready model on Flickr30k val; preempted |
+| 8 | interruptible | 0.32 | 0.3 | 0.12 | data preparation, ready model on Flickr30k; preempted |
+| others | | | | 0.10 | four machines that were preempted or unreachable before their first job |
+| **Total** | | | **20.4** | **9.80** | GPU 8.38, disk 1.03, traffic 0.38 |
+
+57 training runs took 11.6 GPU-hours of training time; 20.4 GPU-hours were billed. The rest is evaluation (every
+find evaluation generates 10,834 boxes, and the gaps and the flip test repeat it five more times), the data
+preparation on every new machine (15-20 minutes each), set-up, and the idle minutes before a machine with an empty
+queue stops itself. The first machines were interruptible (about $0.25 per hour); all three were preempted within
+half an hour, so the rest of the work ran on on-demand machines ($0.40-0.44 per hour). Disk is billed while a
+machine is stopped too. One full alignment costs about $0.20, one full fine-tuning with its evaluations about $0.35.
 

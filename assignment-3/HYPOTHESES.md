@@ -501,3 +501,20 @@ of 8) is run from it.
 - **H5c.2 The same side effects.** *Prediction:* the median ratio of predicted to true area grows by 5-10% again;
   no unparsed answers; 2-6% of the groups are skipped, more than from the three-task start, because a model
   trained longer on boxes samples less diverse answers.
+
+### Outcome (block 5c)
+
+Numbers: `results/grpo_find`, `results/tables/grpo_find_val.md`, `grpo_find_pairs.json`.
+
+- H5c.1 **direction right, the gain just under the predicted range.** Val Acc@0.5 73.5 → 74.3, +0.85 points
+  (predicted +1 to +3; 439 phrases become right and 347 wrong, McNemar p = 0.001, paired interval [0.2, 1.5]); mean
+  IoU +0.010 (predicted 0.01-0.02). On the test splits +1.5 (testA) and +1.8 (testB), p = 2e-6 and 5e-6. The gain is
+  about five times smaller than from the three-task start, as the reasoning said: this model has fewer near misses
+  to correct (12.0% of answers with IoU 0.3-0.5 against 16.0%).
+- H5c.2 **wrong in three details.** The median area ratio grows by 3.7% (1.012 → 1.049), less than the predicted
+  5-10%. The format does not stay untouched: 4 unparsed answers, 26 with extra text and 10 with swapped corners of
+  10,834 after GRPO (0, 0 and 1 before). And fewer groups are skipped than from the three-task start, not more
+  (0.8% in the first 100 steps, 1.6% in the last; 1.3% and 2.0% there): 8 samples are still 7.99 different boxes,
+  so a longer supervised training did not make the sampled boxes less diverse. Not predicted again: small objects
+  lose 9.9 points (44.1 → 34.2), medium and large gain about 1.
+

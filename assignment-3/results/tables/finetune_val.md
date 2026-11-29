@@ -8,3 +8,4 @@
 | ours, find only, LoRA lr 3e-3 (collapsed) |           11.4 |           0.23  |                              |                   |                |               |
 | ours, three tasks + GRPO, lr 1e-4         |           69.3 |           0.584 |                              |                   |                |               |
 | ours, three tasks + GRPO, lr 3e-4         |           68.9 |           0.585 |                              |                   |                |               |
+| ours, find only + GRPO, lr 1e-4           |           74.3 |           0.624 |                              |                   |                |               |

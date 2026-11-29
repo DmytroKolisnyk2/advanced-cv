@@ -313,6 +313,7 @@ MAIN = {"ft_mine": "ours, three tasks", "ft_ready": "ready model, three tasks",
 STABLE = {"ft_mine_find_lr1e-3": "ours, find only, LoRA lr 1e-3", "ft_mine_lr1e-3": "ours, three tasks, LoRA lr 1e-3"}
 COLLAPSED = {"ft_mine_find": "ours, find only, LoRA lr 3e-3 (collapsed)"}
 GRPO = {"grpo_lr1e-4": "ours, three tasks + GRPO, lr 1e-4", "grpo_lr3e-4": "ours, three tasks + GRPO, lr 3e-4"}
+GRPO_FIND = {"grpo_find": "ours, find only + GRPO, lr 1e-4"}
 TRANSFER = {"tp_none": ("no alignment (random linear connector)", None),
             "ftlr_3e-3": ("pixel shuffle 4 + linear, connector only (baseline)", "scr_base"),
             "ftlr_3e-3_s1": ("baseline, seed 1", "scr_base"),
@@ -360,7 +361,7 @@ def main():
     curves("finetune", {**MAIN, **STABLE, **COLLAPSED}, column="val_find", title="Fine-tuning, ")
     probe_table("probes", PROBES)
     probe_table("transfer", TRANSFER)
-    everything = {**MAIN, **STABLE, **COLLAPSED, **GRPO}
+    everything = {**MAIN, **STABLE, **COLLAPSED, **GRPO, **GRPO_FIND}
     stability_table("stability", {**MAIN, **COLLAPSED, **STABLE})
     tasks_table("finetune_val", everything)
     find_table("find_val", everything)
@@ -378,7 +379,8 @@ def main():
                                     "baseline": {"after alignment": "align_base", "after three tasks": "ft_base"},
                                     "ready model": {"as released": "ready", "after three tasks": "ft_ready"}})
     grpo_table("grpo_val", "ft_mine", {**GRPO, "ctrl_sup_find": "supervised control: the same 400 steps, lr 1e-4"})
-    grpo_figure({run: label.split(", ")[-1] for run, label in GRPO.items()})
+    grpo_table("grpo_find_val", "ft_mine_find_lr1e-3", GRPO_FIND)
+    grpo_figure({"grpo_lr1e-4": "three tasks, lr 1e-4", "grpo_lr3e-4": "three tasks, lr 3e-4", "grpo_find": "find only, lr 1e-4"})
 
 
 if __name__ == "__main__":

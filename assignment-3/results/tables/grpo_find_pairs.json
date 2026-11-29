@@ -1,0 +1,110 @@
+[
+ {
+  "a": "grpo_find",
+  "b": "ft_mine_find_lr1e-3",
+  "split": "refcoco_val_find",
+  "n": 10834,
+  "acc_a": 0.7432158021044859,
+  "acc_b": 0.7347240169835703,
+  "difference": 0.008491785120915635,
+  "difference_ci_images": [
+   0.0020061415973661656,
+   0.014647028682890846
+  ],
+  "both": 7613,
+  "neither": 2435,
+  "only_a": 439,
+  "only_b": 347,
+  "p": 0.0011574641588224526
+ },
+ {
+  "a": "grpo_find",
+  "b": "ft_mine_find_lr1e-3",
+  "split": "refcoco_testA_find",
+  "n": 5657,
+  "acc_a": 0.7951210889163868,
+  "acc_b": 0.7802722290966944,
+  "difference": 0.014848859819692417,
+  "difference_ci_images": [
+   0.007836101291713912,
+   0.021379203924473796
+  ],
+  "both": 4303,
+  "neither": 1048,
+  "only_a": 195,
+  "only_b": 111,
+  "p": 1.8117730000209722e-06
+ },
+ {
+  "a": "grpo_find",
+  "b": "ft_mine_find_lr1e-3",
+  "split": "refcoco_testB_find",
+  "n": 5095,
+  "acc_a": 0.6947988223748773,
+  "acc_b": 0.6767419038272816,
+  "difference": 0.018056918547595682,
+  "difference_ci_images": [
+   0.008617584099111805,
+   0.02748592469712964
+  ],
+  "both": 3292,
+  "neither": 1399,
+  "only_a": 248,
+  "only_b": 156,
+  "p": 5.468282016133485e-06
+ },
+ {
+  "a": "ft_ready",
+  "b": "grpo_find",
+  "split": "refcoco_val_find",
+  "n": 10834,
+  "acc_a": 0.8153036736200849,
+  "acc_b": 0.7432158021044859,
+  "difference": 0.07208787151559903,
+  "difference_ci_images": [
+   0.0612138743571318,
+   0.08273536387469645
+  ],
+  "both": 7462,
+  "neither": 1411,
+  "only_a": 1371,
+  "only_b": 590,
+  "p": 2.4289612073705704e-71
+ },
+ {
+  "a": "ft_ready",
+  "b": "grpo_find",
+  "split": "refcoco_testA_find",
+  "n": 5657,
+  "acc_a": 0.8541629839137352,
+  "acc_b": 0.7951210889163868,
+  "difference": 0.05904189499734842,
+  "difference_ci_images": [
+   0.04617138982921989,
+   0.07157956663369942
+  ],
+  "both": 4218,
+  "neither": 545,
+  "only_a": 614,
+  "only_b": 280,
+  "p": 1.8087641299658315e-29
+ },
+ {
+  "a": "ft_ready",
+  "b": "grpo_find",
+  "split": "refcoco_testB_find",
+  "n": 5095,
+  "acc_a": 0.7640824337585869,
+  "acc_b": 0.6947988223748773,
+  "difference": 0.06928361138370952,
+  "difference_ci_images": [
+   0.05153071996331649,
+   0.08630700222020293
+  ],
+  "both": 3155,
+  "neither": 817,
+  "only_a": 738,
+  "only_b": 385,
+  "p": 3.2338916730547867e-26
+ }
+]
