@@ -1,3 +1,49 @@
+5d326abdb2a53870cef4a8c6e64345950697bc0f 2026-11-29T02:58:17+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Hypotheses for GRPO from the find-only model (before the run); stability and loss-jump tables; defence notes on the code
+2e9d8043f28596a956d283df481e171dc8f5899a 2026-11-29T02:21:35+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    GRPO results on val and test with reward-hack checks; hypotheses for the find-only pair at LoRA lr 1e-3, seed repeats and the supervised control of GRPO (before these runs)
+39aab23ce2c79b7d2a49eb0a312d4954f6b3aa7c 2026-11-29T01:46:20+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Test results of the ready model, paired tests, constant box on the test splits; outcomes of blocks 3 and 4 (find-only rerun pending)
+b7b5969fd7ecaa84c0c0842f19206ac33ba8cac4 2026-11-29T01:35:21+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Test results of our model and the baseline alignment, listener check, error analysis, example boxes; report sections 6-9
+ac02ef4761b82b1e63590163080e4afe2fa91744 2026-11-29T01:29:14+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Main fine-tuning results on val; GRPO update in chunks; report tables for transfer probes, parser flags and collapsed runs
+c53f664ba60bbb32703506d88cac4532ab5e48e4 2026-11-29T01:18:13+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Defence notes: summary of the implementation
+8e8596e732328da2f0d84e0d726951f6bf558783 2026-11-28T20:34:46+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Report: fine-tuning tasks, box format and recipe; figure of predicted boxes; compressed per-example files are readable
+d65a1ddfd53afaa7b00c1c24daa5b81e523389e2 2026-11-28T20:31:48+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Block 2 outcome; plain-LoRA alignment at the full budget
+50b184b4f46e8166c0cfaaff1414476dd47c2ed8 2026-11-28T20:30:15+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Transfer probes: our version is also the best start for boxes; control without the parent adapters; report sections 4-5
+23d266eb06ef0f4d5a18acd4b1e64a9740270ff1 2026-11-28T20:16:28+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Full-budget alignment of our version, Flickr30k test results, fine-tuning recipe probes; main fine-tuning runs queued
+bc92e57f318b836aa471fb0fbf4d8b5dd0ec013d 2026-11-28T19:57:40+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Queues: plain-LoRA alignment at the full budget, transfer probes on a fourth machine
+a1b42bebfae763c27fc9f87c96f693a2e9fc49c5 2026-11-28T19:56:45+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Block 1b outcome: LoRA at the image positions is our version; probe results so far
+be803e1f3ed0e0a70382914b695a1f55d5213353 2026-11-28T19:27:36+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Block 1 outcome
+ac717fcc3e7512701b3fb944b094c6b35be23713 2026-11-28T19:26:38+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Screening results: LoRA learning rates, full LM, LoRA at the image positions; first find probe
+6440def7b9877f532efda7a01c9ef9497ecd6d83 2026-11-28T19:16:03+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    LoRA limited to the image positions; MLP + LoRA screening result; zero-shot check of the ready model in its own box format
+8281d4372dbe88b9cdf9f12344fe750ad01fb51a 2026-11-28T19:06:20+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Hypotheses for block 1b (LoRA at the image positions, lower LoRA learning rates), before the runs
+e390c7f6094bec3d23cfaf3186dfd73c938ec5df 2026-11-28T19:05:05+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Text KL report keeps sample answers of the base and tuned LM; full-budget baseline results
+fb3cadbfafb8601658716dcc5e68b71adcda1137 2026-11-28T19:01:19+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Screening results with 256 tokens and LoRA; probes for the fine-tuning learning rate
+ad52338c944b67a79f1ee4fdcc50dba6cc8b1be3 2026-11-28T18:55:59+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Queues: transfer probes, LoRA learning-rate sweep results
+a8e1004773aa061516fb81b5df47e9591c6558fc 2026-11-28T18:40:31+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Block 0 outcome; connector learning-rate sweep with a fourth value
+f7a735ce5bb64b59309c0bd4b83fe89e94a14399 2026-11-28T18:38:53+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Gradient accumulation for runs that do not fit in 24 GB; overrides with free text; more screening results
+2d12a42b4b8325481d2fa7b56fba316d8910157e 2026-11-28T18:25:53+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    Screening results for MLP, pooling and resampler connectors; GRPO report compares the same phrases
+c0807d565b1c91541df2927914d669d84b3ab6ee 2026-11-28T18:16:43+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
+    First screening results; fine-tuning configs; report draft
 74aa1e5297f7f8b3d5ce4995e19db93061bdd2c7 2026-11-28T18:13:55+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>
     Connector learning-rate sweep results; float box format of the ready model; queue updates
 376515ae458713abc3351da37cb3c2a225ec4bb7 2026-11-28T18:00:51+00:00 DmytroKolisnyk2 <d.s.kolisnyk@i.ua>

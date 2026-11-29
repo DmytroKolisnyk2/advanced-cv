@@ -30,3 +30,5 @@ logit_scale                                                  | UNEXPECTED |  |
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 182/290 [00:00<00:00, 1385.69it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1705.76it/s]
+[grpo_find] step 0 val {'step': 0, 'acc': 0.73, 'mean_iou': 0.6130655860149649, 'parse_fail': 0.0, 'extra_text': 0.0, 'median_area_ratio': 1.003231447969068, 'mean_area_ratio': 1.1293520637798882, 'whole_image_boxes': 0.008, 'iou_0.3_0.5': 0.13066666666666665, 'iou_0.5_0.6': 0.11333333333333333} parameters {'lora': 3276800, 'trainable': 3276800, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}
+[grpo_find] step 50/400 val acc 0.7400 iou 0.6198 reward 0.662 skipped 0.006
