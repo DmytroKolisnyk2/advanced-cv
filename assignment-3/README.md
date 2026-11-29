@@ -330,3 +330,117 @@ examples from the 80k-pair baseline alignment (`results/ftlr_*`, `results/ftconn
 | Flip augmentation with swapped words, p = 0.5 | off 32.9, on 32.8 (lr 1e-3, McNemar p = 0.72) | off |
 
 The same recipe is used for every run of 6.4, including the ready model.
+
+### 6.4 The runs (val: 1,500 photos, 10,834 phrases, 3,811 objects)
+
+MAIN_VAL_TABLE
+
+- **The ready model is 16.3 points ahead with the same recipe** (81.5 against 65.2 Acc@0.5, McNemar p < 1e-270 on
+  the same phrases), and ahead on the two describing tasks too. Section 9 shows where.
+- **After the full fine-tuning the alignment regime no longer matters for finding.** Our version and the baseline
+  alignment end at 65.2 and 65.2 (939 phrases right only for ours, 933 only for the baseline, p = 0.91), with the
+  same val loss curve from the first evaluation on. Fine-tuning trains a LoRA on the whole LM anyway.
+- **The parser had nothing to repair.** All 10,834 answers of each fine-tuned model are clean `[ddd, ddd, ddd, ddd]`
+  boxes: no extra text, no missing numbers, no swapped corners, no empty boxes. The repair cases appear only in
+  runs that went wrong: 13.5% incomplete answers with location tokens (6.2), and extra text in 0.1-1.8% of the
+  answers of the collapsed runs below.
+- **Intervals.** The bootstrap over images gives intervals 1.74-1.84 times wider than the binomial formula
+  (65.2 [63.6, 66.7] against [64.3, 66.1]).
+
+FINDONLY_PARAGRAPH
+
+![Fine-tuning curves](results/figures/finetune.png)
+
+### 6.5 Which choice of the alignment survives the fine-tuning?
+
+The same find-only probe (96,000 examples, the recipe of 6.3) is started from different alignments, all trained on
+the same 80,000 caption pairs (`results/tp_*`):
+
+TRANSFER_TABLE
+
+- **The best captioner is not the best start for boxes.** Plain LoRA has the lowest caption loss of the 64-token
+  versions (2.057) and gives 51.7; the MLP connector, which changes nothing for captions (2.197 against 2.194),
+  gives 54.7 against 39.8 for the linear layer; our version (2.126) gives 60.0, more than 256 tokens (58.1,
+  McNemar p = 3e-5). Caption loss does not rank the starts.
+- **What helps in our version are the adapters, not the connector.** With the image-position adapters removed
+  before the fine-tuning (same connector) the probe gives 40.5, the level of the baseline (39.8, p = 0.09).
+- **Alignment as such gives little without the rest.** No alignment at all (random connector) gives 37.6; the
+  baseline alignment adds 2.2 points.
+- **Geometry.** The resampler start is 7.6 points below the linear connector. POOL_SENTENCE
+- **But the differences are about speed, not about the end point.** In the full runs of 6.4 (3.4 times more
+  examples, three tasks) our version and the baseline end at the same 65.2. The probe measures how quickly a start
+  learns to answer with coordinates, and at this learning rate also whether it stays stable.
+
+### 6.6 Forgetting: Flickr30k test before and after the fine-tuning (same prompt, greedy)
+
+FORGETTING_TABLE
+
+- Our version loses 6.1 BLEU-4 points and 0.24 nats after the three-task fine-tuning, the baseline 5.1 and 0.19.
+  The captions become shorter (11.4 → 10.1 words): the scene task teaches the plainer COCO style under the same
+  prompt. The gap(another image) stays large (1.50), so the model still reads the photo; a part of the "forgetting"
+  is a change of style, measured against Flickr references.
+- The ready model moves the other way: BLEU-4 14.5 → 27.1, CIDEr 0.24 → 0.71, loss 2.43 → 2.19. It had no short
+  caption style before, and COCO captions are much closer to Flickr30k captions than its own long descriptions.
+- FINDONLY_FORGETTING
+
+## 7. Does the model look at the image?
+
+### 7.1 Visual gaps on the find task (val Acc@0.5, 95% interval over images)
+
+GAPS_TABLE
+
+- **Without the right photo the models are at or below the blind baselines.** With another photo our model gets
+  8.0%, below the constant box (10.0%): it answers confidently for the photo it sees. With a zero image it gets
+  12.6%; 43% of its answers are then the whole image `[000, 000, 999, 988]`, a fallback for an input it never saw,
+  which is why zeros are a weak test. The phrase alone helps a little: 14.7% on phrases with "left" or "right"
+  against 10.6% on the others.
+- **Permuting the image tokens costs 18 points, not everything** (65.2 → 47.1; the ready model 81.5 → 72.6). For
+  captions the permutation cost 0.01 nats; for boxes the order matters, but most of the position information
+  survives the shuffle, so it must travel inside the tokens: SigLIP adds position embeddings to the patches, and
+  the projection keeps them. The LM reads "where" partly from the content of a token and only partly from its
+  place in the sequence. The ready model, whose encoder was trained together with the LM, depends on the order
+  least.
+
+### 7.2 Flip test (val)
+
+The photo is mirrored and "left" / "right" are swapped in the phrase; the answer is consistent if the mirrored
+first box and the second box have IoU ≥ 0.5. Then only the photo is mirrored.
+
+FLIP_TABLE
+
+- **Consistency** is 73.2% [71.8, 74.5] for our model and 86.0% [84.9, 87.1] for the ready model; accuracy on the
+  mirrored pair is the same as on the original (65.5 against 65.2 for ours), so the model has no left-right bias.
+- **Mirroring only the photo** is the control: on the 5,103 phrases with "left" or "right" the accuracy against
+  the mirrored box falls from 70.8 to 2.7 (the model follows the word to the other side, as it should), and on
+  the 5,731 other phrases it does not move (60.2 → 60.5). The model reads the spatial words and binds them to
+  the image frame.
+
+## 8. Test results (testA and testB, evaluated once)
+
+TEST_SECTION
+
+## 9. Error analysis on val: where does our model lose to the ready one?
+
+SLICES_TABLE
+
+- **Box size is the main axis.** Our model finds 80% of the large objects and 31% of the small ones; the ready model
+  loses much less on the way down (90 → 54). The gap between the models grows from 10 points on large boxes to 20
+  on medium and 23 on small ones.
+- **Precision of the box.** Acc@0.75 is 27.3% for our model and 53.0% for the ready model: among the answers that
+  count as hits at 0.5, 42% of ours and 65% of the ready model's also pass 0.75. Of our 3,769 misses 46% have
+  IoU ≥ 0.3 (the right region, a loose box), 28% have IoU 0.1-0.3 and 26% are in the wrong place (IoU < 0.1). Our
+  frozen encoder was trained for image-text matching; in the ready model it was trained further together with the
+  LM on tasks that need fine localisation (documents, charts, grounding).
+- **People are easier than other objects** for both models (72.9 against 57.3 for ours), and the ready model gains
+  more on the other objects (+19.3) than on people (+13.4).
+- **Spatial words.** Phrases with "left" or "right" are 10.6 points easier for our model than the rest (70.8
+  against 60.2): position is what 64 tokens carry best. With the broader list of spatial words the difference is
+  small (65.5 against 64.7). The ready model is the other way round, better on phrases without spatial words
+  (83.8 against 80.3): it resolves "the lady with the blue shirt" by appearance, where our model is weakest. Its
+  advantage is 19.1 points on phrases without spatial words and 14.8 on phrases with them.
+- **Crowded scenes.** With 2 objects of the category in the photo our model is at 73.5%, with 5 or more at 56.1%;
+  the ready model falls from 87.5 to 74.1. Its advantage grows from 14.0 to 18.0 points.
+- **Overlap of the errors.** 6,584 phrases are found by both, 2,249 only by the ready model, 481 only by ours,
+  1,520 by neither.
+
+![Predicted boxes](results/figures/examples.jpg)

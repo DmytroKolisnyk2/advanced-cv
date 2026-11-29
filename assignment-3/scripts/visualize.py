@@ -64,7 +64,7 @@ def main():
     fig.legend(handles=handles, loc="lower center", ncol=len(handles), frameon=False)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     (RESULTS / "figures").mkdir(parents=True, exist_ok=True)
-    fig.savefig(RESULTS / "figures" / f"{args.out}.png", dpi=110)
+    fig.savefig(RESULTS / "figures" / f"{args.out}.jpg", dpi=90, pil_kwargs={"quality": 85})
 
 
 if __name__ == "__main__":
