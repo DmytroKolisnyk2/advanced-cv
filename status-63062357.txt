@@ -1,7 +1,14 @@
-Sun Nov 29 04:26:42 UTC 2026
+Sun Nov 29 04:30:45 UTC 2026
 job: grpo_find
-NVIDIA GeForce RTX 4090, 100 %, 13698 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 0 %, 13698 MiB, 24564 MiB
 overlay         120G   64G   57G  53% /
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.k_proj.weight   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 text_model.head.weight                                       | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
@@ -9,11 +16,4 @@ logit_scale                                                  | UNEXPECTED |  |
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 182/290 [00:00<00:00, 1385.69it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1705.76it/s]
-[grpo_find] step 0 val {'step': 0, 'acc': 0.73, 'mean_iou': 0.6130655860149649, 'parse_fail': 0.0, 'extra_text': 0.0, 'median_area_ratio': 1.003231447969068, 'mean_area_ratio': 1.1293520637798882, 'whole_image_boxes': 0.008, 'iou_0.3_0.5': 0.13066666666666665, 'iou_0.5_0.6': 0.11333333333333333} parameters {'lora': 3276800, 'trainable': 3276800, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}
-[grpo_find] step 50/400 val acc 0.7400 iou 0.6198 reward 0.662 skipped 0.006
-[grpo_find] step 100/400 val acc 0.7327 iou 0.6178 reward 0.685 skipped 0.010
-[grpo_find] step 150/400 val acc 0.7433 iou 0.6210 reward 0.695 skipped 0.010
-[grpo_find] step 200/400 val acc 0.7333 iou 0.6186 reward 0.696 skipped 0.016
-[grpo_find] step 250/400 val acc 0.7353 iou 0.6208 reward 0.704 skipped 0.009
-[grpo_find] step 300/400 val acc 0.7300 iou 0.6186 reward 0.699 skipped 0.012
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  38%|███▊      | 109/290 [00:00<00:00, 1089.30it/s]Loading weights:  75%|███████▌  | 218/290 [00:00<00:00, 1065.67it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1068.75it/s]
