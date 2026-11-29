@@ -167,3 +167,5 @@ text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  |
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
 Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 165/290 [00:00<00:00, 1588.96it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1931.64it/s]
+grpo_find/refcoco_testB_find: {"acc": 0.6947988223748773, "mean_iou": 0.5869157428961874, "parse_fail": 0.0005888125613346951, "n": 5095, "images": 750}
+grpo_find ground testB ['find'] in 57s
