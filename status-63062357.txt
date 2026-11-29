@@ -1,8 +1,7 @@
-Sun Nov 29 03:13:52 UTC 2026
+Sun Nov 29 03:17:55 UTC 2026
 job: ft_mine_lr1e-3
-NVIDIA GeForce RTX 4090, 95 %, 18144 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 93 %, 18144 MiB, 24564 MiB
 overlay         120G   64G   57G  53% /
-logit_bias                                                   | UNEXPECTED |  | 
 text_model.head.weight                                       | UNEXPECTED |  | 
 text_model.encoder.layers.{0...11}.layer_norm2.bias          | UNEXPECTED |  | 
 logit_scale                                                  | UNEXPECTED |  | 
@@ -17,3 +16,4 @@ Notes:
 [ft_mine_lr1e-3] 326261 train examples, 5093 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}
 [ft_mine_lr1e-3] step 500/5093 examples=32000.0000 train_loss=1.5914 lr_scale=0.9879 grad_norm=0.2983 gpu_minutes=3.5449 val_find=1.1023 val_describe=2.7893 val_caption=2.0567 val_loss=1.5639
 [ft_mine_lr1e-3] step 1000/5093 examples=64000.0000 train_loss=1.5537 lr_scale=0.9292 grad_norm=0.2971 gpu_minutes=7.0373 val_find=1.0794 val_describe=2.6070 val_caption=2.0215 val_loss=1.5144
+[ft_mine_lr1e-3] step 1500/5093 examples=96000.0000 train_loss=1.5146 lr_scale=0.8276 grad_norm=0.2718 gpu_minutes=10.5273 val_find=1.0462 val_describe=2.4939 val_caption=1.9968 val_loss=1.4710
