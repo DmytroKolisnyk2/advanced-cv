@@ -1,6 +1,6 @@
-Sun Nov 29 01:44:16 UTC 2026
+Sun Nov 29 01:48:21 UTC 2026
 job: grpo_lr1e-4
-NVIDIA GeForce RTX 4090, 83 %, 13694 MiB, 24564 MiB
+NVIDIA GeForce RTX 4090, 100 %, 13694 MiB, 24564 MiB
 overlay         120G   63G   58G  53% /
 text_model.head.weight                                       | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
