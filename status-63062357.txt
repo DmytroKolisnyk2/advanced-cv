@@ -1,19 +1,19 @@
-Sun Nov 29 02:57:39 UTC 2026
-job: ft_mine_find_lr1e-3
-NVIDIA GeForce RTX 4090, 27 %, 7188 MiB, 24564 MiB
-overlay         120G   63G   58G  53% /
-text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm1.weight        | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.k_proj.bias     | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
+Sun Nov 29 03:01:43 UTC 2026
+job: ctrl_sup_find
+NVIDIA GeForce RTX 4090, 78 %, 8864 MiB, 24564 MiB
+overlay         120G   64G   57G  53% /
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
+text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
+text_model.head.bias                                         | UNEXPECTED |  | 
+text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
+logit_bias                                                   | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
-text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
+text_model.head.weight                                       | UNEXPECTED |  | 
 logit_scale                                                  | UNEXPECTED |  | 
+text_model.final_layer_norm.bias                             | UNEXPECTED |  | 
 
 Notes:
 - UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  17%|█▋        | 50/290 [00:00<00:00, 496.45it/s]Loading weights:  35%|███▌      | 102/290 [00:00<00:00, 509.02it/s]Loading weights:  53%|█████▎    | 153/290 [00:00<00:00, 509.17it/s]Loading weights:  70%|███████   | 204/290 [00:00<00:00, 485.67it/s]Loading weights:  87%|████████▋ | 253/290 [00:00<00:00, 474.35it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 473.21it/s]
-[ft_mine_find_lr1e-3] 120624 train examples, 5093 steps of 64, parameters {'connector': 11796480, 'lora': 3276800, 'trainable': 15073280, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}
+Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  51%|█████     | 148/290 [00:00<00:00, 1479.20it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1535.85it/s]
+[ctrl_sup_find] 120624 train examples, 400 steps of 32, parameters {'lora': 3276800, 'trainable': 3276800, 'vision': 86433024, 'lm': 365097920, 'image_tokens': 64}

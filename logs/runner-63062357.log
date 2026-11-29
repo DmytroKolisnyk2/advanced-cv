@@ -66,3 +66,9 @@ Checked 78 packages in 2ms
 11-29T02:08:07 finished final_grpo exit 0
 11-29T02:08:12 start ft_mine_find_lr1e-3
 11-29T02:59:20 finished ft_mine_find_lr1e-3 exit 0
+remote: warning: See https://gh.io/lfs for more information.        
+remote: warning: File ckpt/ft_mine_find_lr1e-3/final.pt is 57.56 MB; this is larger than GitHub's recommended maximum file size of 50.00 MB        
+remote: warning: GH001: Large files detected. You may want to try Git Large File Storage - https://git-lfs.github.com.        
+11-29T02:59:34 code version 92dccbdc
+Checked 78 packages in 2ms
+11-29T02:59:35 start ctrl_sup_find
