@@ -64,6 +64,7 @@ grpo:
   group: 8
   prompts: 32
   steps: 400
+  update_batch: 64
   temperature: 1.0
   advantage: grpo
   length_normalised: false
