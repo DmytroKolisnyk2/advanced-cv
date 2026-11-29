@@ -34,3 +34,4 @@ Notes:
 [grpo_find] step 50/400 val acc 0.7400 iou 0.6198 reward 0.662 skipped 0.006
 [grpo_find] step 100/400 val acc 0.7327 iou 0.6178 reward 0.685 skipped 0.010
 [grpo_find] step 150/400 val acc 0.7433 iou 0.6210 reward 0.695 skipped 0.010
+[grpo_find] step 200/400 val acc 0.7333 iou 0.6186 reward 0.696 skipped 0.016
