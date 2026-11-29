@@ -1,19 +1,4 @@
-Sun Nov 29 01:28:20 UTC 2026
-job: final_ft_base
-NVIDIA GeForce RTX 4090, 72 %, 7174 MiB, 24564 MiB
+Sun Nov 29 01:32:23 UTC 2026
+job: final_ft_ready
+NVIDIA GeForce RTX 4090, 0 %, 1 MiB, 24564 MiB
 overlay         120G   61G   60G  51% /
-text_model.encoder.layers.{0...11}.mlp.fc1.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.layer_norm1.bias          | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.mlp.fc2.bias              | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.q_proj.bias     | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.bias   | UNEXPECTED |  | 
-text_model.encoder.layers.{0...11}.self_attn.out_proj.weight | UNEXPECTED |  | 
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
-logit_scale                                                  | UNEXPECTED |  | 
-text_model.head.weight                                       | UNEXPECTED |  | 
-text_model.head.bias                                         | UNEXPECTED |  | 
-
-Notes:
-- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
-Loading weights:   0%|          | 0/290 [00:00<?, ?it/s]Loading weights:  54%|█████▍    | 158/290 [00:00<00:00, 1169.61it/s]Loading weights:  97%|█████████▋| 282/290 [00:00<00:00, 1204.40it/s]Loading weights: 100%|██████████| 290/290 [00:00<00:00, 1222.44it/s]
