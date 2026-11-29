@@ -106,3 +106,6 @@ Checked 78 packages in 0.89ms
 11-29T01:24:01 finished grpo_lr1e-4 exit 1
 11-29T01:24:07 start tp_scr_pool_s1
 11-29T01:34:03 finished tp_scr_pool_s1 exit 0
+11-29T01:34:08 code version 63eb0c0e
+Checked 78 packages in 0.94ms
+11-29T01:34:10 start grpo_lr1e-4
