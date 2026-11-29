@@ -37,3 +37,4 @@ Notes:
 [ft_mine_lr1e-3] step 2000/5093 examples=128000.0000 train_loss=1.4970 lr_scale=0.6931 grad_norm=0.2681 gpu_minutes=13.9977 val_find=1.0231 val_describe=2.4212 val_caption=1.9682 val_loss=1.4392
 [ft_mine_lr1e-3] step 2500/5093 examples=160000.0000 train_loss=1.4193 lr_scale=0.5392 grad_norm=0.2656 gpu_minutes=17.4072 val_find=1.0034 val_describe=2.3624 val_caption=1.9599 val_loss=1.4161
 [ft_mine_lr1e-3] step 3000/5093 examples=192000.0000 train_loss=1.4225 lr_scale=0.3814 grad_norm=0.2642 gpu_minutes=20.8339 val_find=0.9889 val_describe=2.3321 val_caption=1.9483 val_loss=1.3998
+[ft_mine_lr1e-3] step 3500/5093 examples=224000.0000 train_loss=1.4153 lr_scale=0.2356 grad_norm=0.2811 gpu_minutes=24.2790 val_find=0.9770 val_describe=2.3082 val_caption=1.9355 val_loss=1.3859
