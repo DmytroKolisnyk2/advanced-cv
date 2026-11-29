@@ -1,9 +1,7 @@
-Sun Nov 29 04:22:39 UTC 2026
+Sun Nov 29 04:26:42 UTC 2026
 job: grpo_find
 NVIDIA GeForce RTX 4090, 100 %, 13698 MiB, 24564 MiB
 overlay         120G   64G   57G  53% /
-text_model.embeddings.position_embedding.weight              | UNEXPECTED |  | 
-logit_bias                                                   | UNEXPECTED |  | 
 text_model.embeddings.token_embedding.weight                 | UNEXPECTED |  | 
 text_model.head.weight                                       | UNEXPECTED |  | 
 text_model.final_layer_norm.weight                           | UNEXPECTED |  | 
@@ -17,3 +15,5 @@ Notes:
 [grpo_find] step 100/400 val acc 0.7327 iou 0.6178 reward 0.685 skipped 0.010
 [grpo_find] step 150/400 val acc 0.7433 iou 0.6210 reward 0.695 skipped 0.010
 [grpo_find] step 200/400 val acc 0.7333 iou 0.6186 reward 0.696 skipped 0.016
+[grpo_find] step 250/400 val acc 0.7353 iou 0.6208 reward 0.704 skipped 0.009
+[grpo_find] step 300/400 val acc 0.7300 iou 0.6186 reward 0.699 skipped 0.012
