@@ -1,0 +1,15 @@
+loaded 399 uni bags in 54s
+[uni/abmil] seed 0 fold 0: auc 1.0000  126s  501 MB
+[uni/abmil] CV AUC 1.0000 +- 0.0000 (seeds), fold std 0.0000
+[uni/transmil] seed 0 fold 0: auc 0.9957  1529s  3071 MB
+[uni/transmil] CV AUC 0.9957 +- 0.0000 (seeds), fold std 0.0000
+[uni/dsmil] seed 0 fold 0: auc 0.9986  159s  459 MB
+[uni/dsmil] CV AUC 0.9986 +- 0.0000 (seeds), fold std 0.0000
+[uni/clam_sb] seed 0 fold 0: auc 1.0000  138s  483 MB
+[uni/clam_sb] CV AUC 1.0000 +- 0.0000 (seeds), fold std 0.0000
+[uni/asmil] seed 0 fold 0: auc 0.9986  252s  441 MB
+[uni/asmil] CV AUC 0.9986 +- 0.0000 (seeds), fold std 0.0000
+[uni/maxmil] seed 0 fold 0: auc 1.0000  68s  282 MB
+[uni/maxmil] CV AUC 1.0000 +- 0.0000 (seeds), fold std 0.0000
+[uni/ours] seed 0 fold 0: auc 0.9929  290s  704 MB
+[uni/ours] CV AUC 0.9929 +- 0.0000 (seeds), fold std 0.0000

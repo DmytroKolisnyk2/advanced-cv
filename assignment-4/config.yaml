@@ -14,7 +14,7 @@ cv:
 seeds: [0, 1, 2]
 
 train:                                # identical budget for every MIL method
-  epochs: 50
+  epochs: 30
   lr: 1.0e-4
   weight_decay: 1.0e-4
   clip: 5.0
@@ -23,7 +23,7 @@ train:                                # identical budget for every MIL method
   max_patches: null
 
 record:
-  attn_epochs: [1, 2, 5, 10, 20, 30, 40, 50]   # val attention saved at these epochs ...
+  attn_epochs: [1, 2, 3, 5, 10, 15, 20, 30]   # val attention saved at these epochs ...
   attn_epoch_seeds: [0]                        # ... for these seeds (attention stability over training)
   checkpoint_seeds: [0]                        # fold models saved for these seeds (used on the EDA slides)
 

@@ -1,0 +1,2 @@
+seed,fold,auc,pr_auc,bal_acc,f1,spec_at_sens95,brier,nll,auc_c0,auc_c1,train_time_s,peak_mem_mb,n_params
+0,0,1.0,1.0,1.0,1.0,1.0,0.003940668679522862,0.012746800662953103,1.0,1.0,68.06140422821045,282.06396484375,525313

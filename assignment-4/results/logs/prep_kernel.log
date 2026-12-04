@@ -1,0 +1,35 @@
+name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+2.11.0+cu130
+
+gpu0 exit code 0 after 174s
+gpu1 exit code 0 after 2658s
+===== gpu0 log tail =====
+resnet50 done 399
+uni done 399
+
+===== gpu1 log tail =====
+loaded 399 uni bags in 54s
+[uni/abmil] seed 0 fold 0: auc 1.0000  126s  501 MB
+[uni/abmil] CV AUC 1.0000 +- 0.0000 (seeds), fold std 0.0000
+[uni/transmil] seed 0 fold 0: auc 0.9957  1529s  3071 MB
+[uni/transmil] CV AUC 0.9957 +- 0.0000 (seeds), fold std 0.0000
+[uni/dsmil] seed 0 fold 0: auc 0.9986  159s  459 MB
+[uni/dsmil] CV AUC 0.9986 +- 0.0000 (seeds), fold std 0.0000
+[uni/clam_sb] seed 0 fold 0: auc 1.0000  138s  483 MB
+[uni/clam_sb] CV AUC 1.0000 +- 0.0000 (seeds), fold std 0.0000
+[uni/asmil] seed 0 fold 0: auc 0.9986  252s  441 MB
+[uni/asmil] CV AUC 0.9986 +- 0.0000 (seeds), fold std 0.0000
+[uni/maxmil] seed 0 fold 0: auc 1.0000  68s  282 MB
+[uni/maxmil] CV AUC 1.0000 +- 0.0000 (seeds), fold std 0.0000
+[uni/ours] seed 0 fold 0: auc 0.9929  290s  704 MB
+[uni/ours] CV AUC 0.9929 +- 0.0000 (seeds), fold std 0.0000
+
+done
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 307836 bytes to __results__.html

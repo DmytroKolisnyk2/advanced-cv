@@ -1,0 +1,61 @@
+{
+  "n_seeds": 1,
+  "cv_auc_mean": 1.0,
+  "cv_auc_std_seeds": 0.0,
+  "cv_auc_std_folds": 0.0,
+  "train_time_s_per_fold": 137.6842544078827,
+  "peak_mem_mb": 482.685546875,
+  "n_params": 790278,
+  "oof_auc_mean": 1.0,
+  "oof_auc_std": 0.0,
+  "oof_pr_auc_mean": 0.9999999999999999,
+  "oof_pr_auc_std": 0.0,
+  "oof_bal_acc_mean": 1.0,
+  "oof_bal_acc_std": 0.0,
+  "oof_f1_mean": 1.0,
+  "oof_f1_std": 0.0,
+  "oof_spec_at_sens95_mean": 1.0,
+  "oof_spec_at_sens95_std": 0.0,
+  "oof_brier_mean": 5.350721430799581e-06,
+  "oof_brier_std": 0.0,
+  "oof_nll_mean": 0.00035502179847568186,
+  "oof_nll_std": 0.0,
+  "oof_auc_c0_mean": 1.0,
+  "oof_auc_c0_std": 0.0,
+  "oof_auc_c1_mean": 1.0,
+  "oof_auc_c1_std": 0.0,
+  "oof_fold_auc_mean_mean": 1.0,
+  "oof_fold_auc_mean_std": 0.0,
+  "oof_seed_ensemble_auc": 1.0,
+  "encoder": "uni",
+  "run": "clam_sb",
+  "method": "clam_sb",
+  "model_kwargs": {
+    "k_sample": 8,
+    "bag_weight": 0.7
+  },
+  "train": {
+    "epochs": 50,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "clip": 5.0,
+    "warmup_epochs": 1,
+    "patch_drop": 0.0,
+    "max_patches": null,
+    "attn_epochs": [
+      1,
+      2,
+      5,
+      10,
+      20,
+      30,
+      40,
+      50
+    ]
+  },
+  "seeds_done": [
+    0
+  ],
+  "device": "cuda",
+  "gpu": "Tesla T4"
+}

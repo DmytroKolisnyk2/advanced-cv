@@ -1,0 +1,63 @@
+{
+  "n_seeds": 1,
+  "cv_auc_mean": 0.9985795454545454,
+  "cv_auc_std_seeds": 0.0,
+  "cv_auc_std_folds": 0.0,
+  "train_time_s_per_fold": 251.9368634223938,
+  "peak_mem_mb": 441.00244140625,
+  "n_params": 729089,
+  "oof_auc_mean": 0.9985795454545454,
+  "oof_auc_std": 0.0,
+  "oof_pr_auc_mean": 0.9980237154150197,
+  "oof_pr_auc_std": 0.0,
+  "oof_bal_acc_mean": 0.9772727272727273,
+  "oof_bal_acc_std": 0.0,
+  "oof_f1_mean": 0.9767441860465116,
+  "oof_f1_std": 0.0,
+  "oof_spec_at_sens95_mean": 1.0,
+  "oof_spec_at_sens95_std": 0.0,
+  "oof_brier_mean": 0.022062071167124137,
+  "oof_brier_std": 0.0,
+  "oof_nll_mean": 0.1713389621920175,
+  "oof_nll_std": 0.0,
+  "oof_auc_c0_mean": 0.9964285714285714,
+  "oof_auc_c0_std": 0.0,
+  "oof_auc_c1_mean": 1.0,
+  "oof_auc_c1_std": 0.0,
+  "oof_fold_auc_mean_mean": 0.9985795454545454,
+  "oof_fold_auc_mean_std": 0.0,
+  "oof_seed_ensemble_auc": 0.9985795454545454,
+  "encoder": "uni",
+  "run": "asmil",
+  "method": "asmil",
+  "model_kwargs": {
+    "dim": 128,
+    "n_token": 8,
+    "n_drop": 2,
+    "temp": 0.5
+  },
+  "train": {
+    "epochs": 50,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "clip": 5.0,
+    "warmup_epochs": 1,
+    "patch_drop": 0.0,
+    "max_patches": null,
+    "attn_epochs": [
+      1,
+      2,
+      5,
+      10,
+      20,
+      30,
+      40,
+      50
+    ]
+  },
+  "seeds_done": [
+    0
+  ],
+  "device": "cuda",
+  "gpu": "Tesla T4"
+}
