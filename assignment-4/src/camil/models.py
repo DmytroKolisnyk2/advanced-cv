@@ -139,13 +139,15 @@ class NystromAttention(nn.Module):
         l = x.shape[1] // self.m
         q_l = q.reshape(b, self.h, self.m, l, -1).mean(3)
         k_l = k.reshape(b, self.h, self.m, l, -1).mean(3)
-        attn1 = torch.softmax(q @ k_l.transpose(-1, -2), -1)
-        attn2 = torch.softmax(q_l @ k_l.transpose(-1, -2), -1)
-        attn3 = torch.softmax(q_l @ k.transpose(-1, -2), -1)
-        out = (attn1 @ moore_penrose_pinv(attn2, self.iters)) @ (attn3 @ v)
-        out = out + self.res_conv(v)
-        if self.keep_cls_attn:  # token 0 of the unpadded sequence is the class token
-            self.cls_attn = torch.softmax(q[:, :, pad:pad + 1] @ k[:, :, pad:].transpose(-1, -2), -1)[0, :, 0].mean(0)
+        with torch.autocast(x.device.type, enabled=False):  # the iterative pseudo-inverse needs float32
+            q, k, v, q_l, k_l = (t.float() for t in (q, k, v, q_l, k_l))
+            attn1 = torch.softmax(q @ k_l.transpose(-1, -2), -1)
+            attn2 = torch.softmax(q_l @ k_l.transpose(-1, -2), -1)
+            attn3 = torch.softmax(q_l @ k.transpose(-1, -2), -1)
+            out = (attn1 @ moore_penrose_pinv(attn2, self.iters)) @ (attn3 @ v)
+            out = out + self.res_conv(v)
+            if self.keep_cls_attn:  # token 0 of the unpadded sequence is the class token
+                self.cls_attn = torch.softmax(q[:, :, pad:pad + 1] @ k[:, :, pad:].transpose(-1, -2), -1)[0, :, 0].mean(0)
         out = out.transpose(1, 2).reshape(b, x.shape[1], -1)
         return self.to_out(out)[:, -n:]
 

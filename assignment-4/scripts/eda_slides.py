@@ -21,6 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import openslide  # noqa: E402
+import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
 from camil import wsi  # noqa: E402
@@ -126,9 +127,70 @@ def figures():
         print("figures", name, flush=True)
 
 
+def load_eda(enc):
+    """All patches of the EDA slides that have features of this encoder."""
+    rows, feats = [], []
+    for name in SLIDES:
+        with h5py.File(OUT / f"{name}.h5", "r") as h:
+            if f"features_{enc}" not in h:
+                continue
+            f = h[f"features_{enc}"][()].astype(np.float32)
+            feats.append(f)
+            rows.append(pd.DataFrame({"slide": name, "center": int(h.attrs["center"]), "tumour_frac": h["tumour_frac"][()]}))
+    return np.concatenate(feats), pd.concat(rows, ignore_index=True)
+
+
+def umap_fig(encoders):
+    """Patch features of the EDA slides: UMAP coloured by tumour annotation and by center, plus how well a linear
+    probe separates tumour from normal patches when trained on the other tumour slides (leave-one-slide-out)."""
+    import umap
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import roc_auc_score, silhouette_score
+    from sklearn.preprocessing import StandardScaler
+    FIG.mkdir(parents=True, exist_ok=True)
+    encoders = [e for e in encoders if all(f"features_{e}" in h5py.File(OUT / f"{n}.h5", "r") for n in SLIDES)]
+    fig, ax = plt.subplots(len(encoders), 2, figsize=(13, 5.5 * len(encoders)), squeeze=False)
+    rows = []
+    for i, enc in enumerate(encoders):
+        X, meta = load_eda(enc)
+        tum = (meta.tumour_frac > 0.5).values
+        amb = (meta.tumour_frac > 0) & (meta.tumour_frac <= 0.5)
+        Z = umap.UMAP(n_neighbors=30, min_dist=0.1, random_state=0).fit_transform(StandardScaler().fit_transform(X))
+        ax[i, 0].scatter(*Z[~tum & ~amb].T, s=2, c="lightgray", label="non-tumour")
+        ax[i, 0].scatter(*Z[amb].T, s=3, c="orange", label="tumour border (0 < frac <= 0.5)")
+        ax[i, 0].scatter(*Z[tum].T, s=3, c="red", label="tumour (frac > 0.5)")
+        ax[i, 0].legend(markerscale=4, fontsize=8)
+        ax[i, 0].set_title(f"{enc}: UMAP of EDA-slide patches by tumour annotation")
+        for c, col in ((0, "C0"), (1, "C1")):
+            m = (meta.center == c).values
+            ax[i, 1].scatter(*Z[m].T, s=2, c=col, alpha=0.5, label=f"center {c}")
+        ax[i, 1].legend(markerscale=4, fontsize=8)
+        ax[i, 1].set_title(f"{enc}: same UMAP by center")
+        # leave-one-tumour-slide-out linear probe on patches with clear labels (frac 0 or > 0.5)
+        clear = (meta.tumour_frac == 0) | tum
+        aucs = []
+        for held in [s for s in SLIDES if s.startswith("tumor")]:
+            tr = clear & (meta.slide != held).values
+            te = clear & (meta.slide == held).values
+            sc = StandardScaler().fit(X[tr])
+            clf = LogisticRegression(C=0.01, max_iter=3000).fit(sc.transform(X[tr]), tum[tr])
+            aucs.append(roc_auc_score(tum[te], clf.predict_proba(sc.transform(X[te]))[:, 1]))
+        sub = np.random.default_rng(0).choice(np.where(clear)[0], min(4000, clear.sum()), replace=False)
+        rows.append({"encoder": enc, "n_patches": len(X), "n_tumour": int(tum.sum()),
+                     "probe_auc_leave_slide_out": float(np.mean(aucs)), "probe_auc_per_slide": np.round(aucs, 3).tolist(),
+                     "silhouette_tumour_umap": float(silhouette_score(Z[sub], tum[sub])),
+                     "silhouette_center_umap": float(silhouette_score(Z, meta.center.values))})
+    fig.tight_layout()
+    fig.savefig(FIG / "umap_encoders.png", dpi=110)
+    out = pd.DataFrame(rows)
+    Path("results/tables").mkdir(parents=True, exist_ok=True)
+    out.to_csv("results/tables/eda_slides_encoders.csv", index=False)
+    print(out.to_string())
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["extract", "figures"])
+    ap.add_argument("action", choices=["extract", "figures", "umap"])
     ap.add_argument("--encoders", nargs="+", default=["resnet50"])
     a = ap.parse_args()
-    extract(a.encoders) if a.action == "extract" else figures()
+    {"extract": lambda: extract(a.encoders), "figures": figures, "umap": lambda: umap_fig(a.encoders)}[a.action]()
