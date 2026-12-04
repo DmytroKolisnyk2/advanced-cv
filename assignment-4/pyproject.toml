@@ -1,0 +1,43 @@
+[project]
+name = "camil"
+version = "0.1.0"
+description = "AI401 Assignment 4: multiple instance learning for CAMELYON-16 whole-slide images on frozen ResNet-50 and UNI patch features"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.4",
+    "numpy",
+    "pandas",
+    "h5py",
+    "scikit-learn",
+    "scipy",
+    "matplotlib",
+    "pyyaml",
+    "requests",
+    "umap-learn",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+slides = ["torchvision", "openslide-python", "openslide-bin", "timm>=1.0.20", "huggingface_hub", "pillow", "opencv-python-headless"]
+
+[tool.uv]
+package = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/camil"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

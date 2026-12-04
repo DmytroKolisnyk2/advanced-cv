@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+data/
+cache/
+runs/
+*.pt
+*.pth
+.ipynb_checkpoints/
+remote/build/
+results/kaggle_raw/
+results/**/attention_*.npz
+results/cache/

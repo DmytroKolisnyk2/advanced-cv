@@ -1,0 +1,51 @@
+# Every (encoder, run) experiment is reproducible from this file:
+#   python scripts/run_cv.py --encoder uni --runs abmil
+# A run = a method from src/camil/models.py or own.py + model kwargs + optional train overrides.
+
+data:
+  root: /kaggle/input/competitions/multi-instance-learning-on-camelyon-16   # or env CAMIL_DATA
+  encoders: [resnet50, uni]
+
+cv:
+  k: 5
+  fold_seed: 0
+  folds_file: results/folds.csv      # created once, reused by every experiment
+
+seeds: [0, 1, 2]
+
+train:                                # identical budget for every MIL method
+  epochs: 50
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  clip: 5.0
+  warmup_epochs: 1
+  patch_drop: 0.0
+  max_patches: null
+
+record:
+  attn_epochs: [1, 2, 5, 10, 20, 30, 40, 50]   # val attention saved at these epochs ...
+  attn_epoch_seeds: [0]                        # ... for these seeds (attention stability over training)
+  checkpoint_seeds: [0]                        # fold models saved for these seeds (used on the EDA slides)
+
+baselines:
+  lr_C_grid: [0.0001, 0.001, 0.01, 0.1, 1.0]
+  mlp: {hidden: 256, dropout: 0.25, epochs: 200, lr: 1.0e-3, weight_decay: 1.0e-3}
+
+runs:
+  # ---- Task 2: MIL methods (default hyperparameters of the papers, shared budget)
+  maxmil:   {method: maxmil}
+  abmil:    {method: abmil}
+  clam_sb:  {method: clam_sb, model: {k_sample: 8, bag_weight: 0.7}}
+  transmil: {method: transmil}
+  dsmil:    {method: dsmil}
+  # ---- Task 3: ASMIL reference (settings of the released scripts: 8 tokens, drop 2, temperature 0.5)
+  asmil:    {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5}}
+  asmil_frozen_anchor: {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5, ema_update: false}}
+  # ---- Task 3: our modification and its ablations
+  ours:              {method: ours, model: {spatial: true, topk: 8}, train: {patch_drop: 0.5}}
+  ours_no_spatial:   {method: ours, model: {spatial: false, topk: 8}, train: {patch_drop: 0.5}}
+  ours_no_topk:      {method: ours, model: {spatial: true, topk: 0}, train: {patch_drop: 0.5}}
+  ours_no_drop:      {method: ours, model: {spatial: true, topk: 8}}
+  ours_spatial_only: {method: ours, model: {spatial: true, topk: 0}}
+  ours_topk_only:    {method: ours, model: {spatial: false, topk: 8}}
+  abmil_drop_only:   {method: ours, model: {spatial: false, topk: 0}, train: {patch_drop: 0.5}}
