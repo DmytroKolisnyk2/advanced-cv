@@ -8,6 +8,10 @@ component can be ablated on its own:
   topk     - a bag-size-invariant instance branch: a linear patch classifier, slide score = mean of its top-k
              patch logits, trained with its own BCE; the slide logit is the mean of the attention and top-k
              logits. Softmax attention dilutes a small tumour as the bag grows; the top-k mean does not.
+  slide_norm - standardise every feature dimension within the slide (subtract the slide mean, divide by the slide
+             std over its patches) before the network. Scanner/stain/batch effects are mostly slide-level offsets
+             and scales of the features; after this the two centers are no longer separable at patch level
+             (center AUC 1.00 -> 0.50, EDA), while a tumour patch still differs from its own slide's background.
   patch_drop (in the train config) - random removal of up to a fraction of the patches of every training bag,
              against over-concentration of attention on a few memorised patches.
 
@@ -48,8 +52,9 @@ class OursMIL(MILModel):
     uses_grid = True
 
     def __init__(self, d_in: int, hidden: int = 512, attn_dim: int = 256, dropout: float = 0.25,
-                 spatial: bool = True, topk: int = 0, kernel: int = 3):
+                 spatial: bool = True, topk: int = 0, kernel: int = 3, slide_norm: bool = False):
         super().__init__()
+        self.slide_norm = slide_norm
         self.fc = nn.Sequential(nn.Linear(d_in, hidden), nn.ReLU(), nn.Dropout(dropout))
         self.spatial = SpatialContext(hidden, kernel) if spatial else None
         self.attention = GatedAttention(hidden, attn_dim, dropout, gated=True)
@@ -59,6 +64,8 @@ class OursMIL(MILModel):
 
     def forward(self, x):
         x, grid = x[:, :-2], x[:, -2:].round().long()
+        if self.slide_norm:
+            x = (x - x.mean(0, keepdim=True)) / (x.std(0, keepdim=True, unbiased=False) + 1e-3)
         h = self.fc(x)
         if self.spatial is not None:
             h = self.spatial(h, grid)

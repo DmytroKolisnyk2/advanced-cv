@@ -133,7 +133,7 @@ def errors(enc, runs):
         ax[1].legend(fontsize=7)
         ax[1].set_title("prediction vs attention entropy")
         groups = [df[df.err == e].entropy for e in ("correct", "FN", "FP")]
-        ax[2].boxplot(groups, labels=[f"correct ({len(groups[0])})", f"FN ({len(groups[1])})", f"FP ({len(groups[2])})"])
+        ax[2].boxplot(groups, tick_labels=[f"correct ({len(groups[0])})", f"FN ({len(groups[1])})", f"FP ({len(groups[2])})"])
         ax[2].set_ylabel("attention entropy")
         ax[2].set_title("entropy by outcome")
         fig.tight_layout()

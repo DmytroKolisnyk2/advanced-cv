@@ -23,9 +23,12 @@ def main():
     ap.add_argument("--seeds", nargs="+", type=int, default=None)
     ap.add_argument("--out", default="results/runs")
     ap.add_argument("--device", default=None)
+    ap.add_argument("--folds-file", default=None, help="other fold assignment, e.g. results/folds_loco.csv")
     ap.add_argument("--folds", nargs="+", type=int, default=None, help="only these folds (timing checks)")
     a = ap.parse_args()
     cfg = load_config(a.config)
+    if a.folds_file:
+        cfg["cv"]["folds_file"] = a.folds_file
     device = torch.device(a.device) if a.device else None
     t = time.time()
     bags = load_bags(cfg["data"]["root"], a.encoder)

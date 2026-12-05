@@ -41,3 +41,50 @@ slides with high attention concentration on a few patches (artefacts).
 **H9. The public leaderboard (38 slides) correlates weakly with CV.** With ~15 positive slides in the public
 part, one slide changes the public AUC by up to ~0.03; CV over 270 slides should be the better predictor of the
 private score.
+
+## Outcomes of blocks 1–2 (added after the Task 2 grid, statements above unchanged)
+
+- **H1 confirmed.** UNI 0.983–0.996 vs ResNet-50 0.61–0.89 CV AUC (gap 0.10–0.38).
+- **H2 confirmed.** Spread between MIL aggregators: UNI 0.013, ResNet-50 0.28; encoder gap ≥ 0.10 for every aggregator.
+- **H3 rejected.** Both encoders separate the two centers perfectly (slide-mean and patch-level center AUC 1.00);
+  UNI has an even larger standardised mean difference (1.64 vs 1.18). Unexpected: center 1 consists of two scanner
+  calibrations (patch side 564.11 / 565.57 level-0 px) whose label rates differ (16 % vs 61 % tumour), and the
+  center-1 *test* slides are a separate batch (train-vs-test AUC 0.99–1.00 within the same calibration).
+- **H4 partly rejected.** Bag size alone gives AUC 0.60 (0.67 in center 0, 0.52 in center 1).
+- **H5 confirmed for UNI, strongly for ResNet-50.** MaxMIL is the best UNI method (0.996) and the worst ResNet-50
+  MIL method (0.66).
+- **H6 confirmed.** Mean-pool + LR 0.77 / 0.80, max-pool + LR 0.79 / 0.87, attention MIL 0.88 / 0.99.
+- **H7 rejected.** TransMIL is the best ResNet-50 method (0.894) and second on UNI (0.994), at 20x the cost of ABMIL.
+- **H8 rejected for the dilution part, confirmed for the concentration part.** False negatives have *smaller* bags
+  than true positives (median 4.9k vs 8.2k patches on UNI; p = 0.003 for ResNet-50 ABMIL) and, with ResNet-50,
+  *diffuse* attention (entropy 0.62 vs 0.28 for TP): the model does not find the tumour. False positives have very
+  concentrated attention (UNI ABMIL entropy 0.17 vs 0.73 for true negatives). All UNI errors are in center 0.
+- **ASMIL (not hypothesised):** collapses on ResNet-50 (0.61, train AUC ≈ 0.5 for 30 epochs: it does not fit).
+
+## Block 3 — our modification (written before the Task 3 runs)
+
+Failure modes from Tasks 1–2 and the component aimed at each:
+
+| failure mode (evidence) | component |
+|---|---|
+| scanner/batch shift: centers and the center-1 test batch perfectly separable; per-slide standardisation removes the center signal at patch level (AUC 1.00 → 0.50) | **slide_norm**: standardise features within each slide |
+| ResNet-50 false negatives: tumour not found, diffuse attention, smaller bags | **topk**: top-k instance branch (bag-size invariant, max-like) |
+| false positives with attention concentrated on a few patches (artefacts) | **spatial**: context from tissue neighbours on the real grid; **patch_drop**: random patch removal |
+
+**H10. slide_norm improves leave-one-center-out AUC** (train on one center, test on the other) for both encoders,
+because the classifier can no longer rely on center-specific feature offsets; on the standard CV it costs at most
+0.005 AUC on UNI (where in-distribution CV is saturated) and helps on ResNet-50 (stain differences dominate
+ImageNet features).
+
+**H11. topk reduces ResNet-50 false negatives** (higher sensitivity at the same specificity, better PR-AUC) and
+improves CV AUC on ResNet-50 over ABMIL by ≥ 0.01; on UNI it is neutral (MaxMIL already works there).
+
+**H12. spatial and patch_drop reduce false positives and raise attention entropy of negatives**; their effect on
+CV AUC is within the fold-to-fold noise (±0.01 on UNI, ±0.05 on ResNet-50).
+
+**H13. The full model beats ASMIL on both encoders** (ASMIL fails on ResNet-50), but on UNI no difference larger
+than the fold-to-fold std will be found: UNI CV is saturated (≥ 0.99), so the comparison is decided by
+ResNet-50, by leave-one-center-out, and by calibration (Brier/NLL).
+
+**H14. ASMIL's collapse on ResNet-50 comes from the attention distillation:** without the KD term (kd_weight 0)
+it trains like ABMIL. The frozen-anchor variant (as in the released code) behaves like ASMIL.

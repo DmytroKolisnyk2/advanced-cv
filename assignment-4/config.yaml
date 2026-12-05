@@ -41,11 +41,15 @@ runs:
   # ---- Task 3: ASMIL reference (settings of the released scripts: 8 tokens, drop 2, temperature 0.5)
   asmil:    {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5}}
   asmil_frozen_anchor: {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5, ema_update: false}}
-  # ---- Task 3: our modification and its ablations
-  ours:              {method: ours, model: {spatial: true, topk: 8}, train: {patch_drop: 0.5}}
-  ours_no_spatial:   {method: ours, model: {spatial: false, topk: 8}, train: {patch_drop: 0.5}}
-  ours_no_topk:      {method: ours, model: {spatial: true, topk: 0}, train: {patch_drop: 0.5}}
-  ours_no_drop:      {method: ours, model: {spatial: true, topk: 8}}
-  ours_spatial_only: {method: ours, model: {spatial: true, topk: 0}}
-  ours_topk_only:    {method: ours, model: {spatial: false, topk: 8}}
-  abmil_drop_only:   {method: ours, model: {spatial: false, topk: 0}, train: {patch_drop: 0.5}}
+  asmil_no_kd:         {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5, kd_weight: 0.0}}
+  # ---- Task 3: our modification = ABMIL + slide_norm + spatial + topk + patch_drop; every component ablated
+  #      alone on top of ABMIL ("+x") and removed from the full model ("ours_no_x")
+  ours:            {method: ours, model: {slide_norm: true, spatial: true, topk: 8}, train: {patch_drop: 0.5}}
+  ours_no_norm:    {method: ours, model: {slide_norm: false, spatial: true, topk: 8}, train: {patch_drop: 0.5}}
+  ours_no_spatial: {method: ours, model: {slide_norm: true, spatial: false, topk: 8}, train: {patch_drop: 0.5}}
+  ours_no_topk:    {method: ours, model: {slide_norm: true, spatial: true, topk: 0}, train: {patch_drop: 0.5}}
+  ours_no_drop:    {method: ours, model: {slide_norm: true, spatial: true, topk: 8}}
+  abmil_norm:      {method: ours, model: {slide_norm: true, spatial: false, topk: 0}}
+  abmil_spatial:   {method: ours, model: {slide_norm: false, spatial: true, topk: 0}}
+  abmil_topk:      {method: ours, model: {slide_norm: false, spatial: false, topk: 8}}
+  abmil_drop:      {method: ours, model: {slide_norm: false, spatial: false, topk: 0}, train: {patch_drop: 0.5}}
