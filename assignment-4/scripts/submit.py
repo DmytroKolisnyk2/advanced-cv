@@ -77,7 +77,7 @@ def submit(name: str, info: dict | None = None) -> None:
                       json={"competitionName": COMP, "blobFileTokens": r["token"], "submissionDescription": desc}).json()
     print(s)
     log = SUB / "log.csv"
-    row = pd.DataFrame([{**info, "name": name, "description": desc, "submitted_at": pd.Timestamp.utcnow().isoformat(),
+    row = pd.DataFrame([{**info, "name": name, "description": desc, "submitted_at": pd.Timestamp.now("UTC").isoformat(),
                          "ref": s.get("ref", "")}])
     pd.concat([pd.read_csv(log), row]).to_csv(log, index=False) if log.exists() else row.to_csv(log, index=False)
 

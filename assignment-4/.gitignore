@@ -2,7 +2,7 @@
 __pycache__/
 data/
 cache/
-runs/
+/runs/
 *.pt
 *.pth
 .ipynb_checkpoints/
