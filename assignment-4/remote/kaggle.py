@@ -88,12 +88,13 @@ def bundle() -> str:
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def push(name: str, gpu0: list[str], gpu1: list[str], internet: bool = False, machine: str | None = None) -> None:
+def push(name: str, gpu0: list[str], gpu1: list[str], internet: bool = False, machine: str | None = None,
+         cpu: bool = False) -> None:
     text = TEMPLATE.format(code=bundle(), jobs=[gpu0, gpu1], competition=COMPETITION, name=name)
     (ROOT / "remote" / "build").mkdir(exist_ok=True)
     (ROOT / "remote" / "build" / f"{name}.py").write_text(text)
     body = {"slug": f"{USER}/camil-{name}", "newTitle": f"camil-{name}", "text": text, "language": "python",
-            "kernelType": "script", "isPrivate": True, "enableGpu": True, "enableInternet": internet,
+            "kernelType": "script", "isPrivate": True, "enableGpu": not cpu, "enableInternet": internet,
             "competitionDataSources": [COMPETITION]}
     if machine:  # e.g. NvidiaTeslaP100 (one GPU) or NvidiaTeslaT4 (default: 2x T4)
         body["machineShape"] = machine
@@ -143,9 +144,10 @@ def main():
     ap.add_argument("--gpu1", nargs="*", default=[])
     ap.add_argument("--internet", action="store_true")
     ap.add_argument("--machine", default=None, help="NvidiaTeslaP100 / NvidiaTeslaT4")
+    ap.add_argument("--cpu", action="store_true", help="CPU-only notebook (no GPU queue, 4 cores)")
     a = ap.parse_args()
     if a.action == "push":
-        push(a.name, a.gpu0, a.gpu1, a.internet, a.machine)
+        push(a.name, a.gpu0, a.gpu1, a.internet, a.machine, a.cpu)
     elif a.action == "status":
         print(status(a.name))
     elif a.action == "wait":
