@@ -78,7 +78,20 @@ is driven by a minority of instances, as the standard MIL assumption describes.
 **Which encoder separates tumour patches better?** UMAP of all 9 426 patches, coloured by annotation and by center,
 and a linear probe trained on two tumour slides and tested on the third (leave-one-slide-out):
 
-<!-- EDA_ENCODERS -->
+| | ResNet-50 | UNI |
+|---|---|---|
+| linear probe, tumour vs normal patch, leave-one-tumour-slide-out AUC (tumor_091 / 084 / 065) | 0.903 (0.82 / 0.89 / 1.00) | **0.9998** (1.00 / 1.00 / 1.00) |
+| UMAP silhouette by tumour annotation | −0.14 | **0.10** |
+| UMAP silhouette by center | 0.72 | 0.50 |
+
+![umap](results/figures/eda_slides/umap_encoders.png)
+
+**UNI separates tumour patches far better.** A linear classifier trained on the patches of two slides finds the
+tumour patches of the third slide almost perfectly with UNI (AUC 0.9998, also for the 4-patch micro-metastasis of
+tumor_065), but only at 0.82–0.89 with ResNet-50 on the two Utrecht slides. In the ResNet-50 UMAP the patches
+cluster by center (silhouette 0.72) and tumour patches are scattered; in the UNI UMAP the tumour patches form their
+own regions, and the center is less dominant, though still linearly readable (section 2.2). This is the patch-level
+explanation of the gap between the encoders in section 5.
 
 ### 2.2 Competition data
 
@@ -299,7 +312,41 @@ ResNet-50: `results/figures/attention/resnet50/heatmaps.png`.
 
 ### 6.2 Attention as weak segmentation on the EDA slides
 
-<!-- EDA_ATTENTION -->
+`scripts/eda_attention.py`: the five fold models (seed 0) of each run applied to the features we extracted from the
+EDA slides, attention and slide probability averaged over folds, compared with the rasterised annotation
+(tumour patch = tumour fraction > 0.5). These training slides are part of the competition training data, so this is
+a qualitative check, not a test score. Full table: `results/tables/eda_attention_vs_annotation.csv`.
+
+| encoder / run | attention AUC (091 / 084 / 065) | attention mass on tumour (091 / 084 / 065) | P@10 (091 / 084 / 065) |
+|---|---|---|---|
+| tumour share of the patches | | 0.066 / 0.028 / 0.002 | max 1 / 1 / 0.4 |
+| UNI MaxMIL | 0.998 / 0.998 / 1.000 | 0.91 / 0.88 / 0.36 | 1.0 / 1.0 / 0.4 |
+| UNI ABMIL | 0.998 / 0.995 / 0.999 | **0.96 / 0.93 / 0.56** | 1.0 / 0.9 / 0.4 |
+| UNI CLAM-SB | 0.997 / 0.996 / 0.999 | 0.95 / 0.91 / 0.55 | 1.0 / 0.9 / 0.4 |
+| UNI DSMIL | 0.997 / 0.994 / 0.999 | 0.88 / 0.67 / 0.32 | 1.0 / 0.6 / 0.4 |
+| UNI TransMIL | 0.85 / 0.83 / 0.91 | 0.08 / 0.03 / 0.00 | 0.6 / 0.0 / 0.0 |
+| UNI ASMIL | 0.997 / 0.993 / 0.999 | 0.55 / 0.18 / 0.05 | 1.0 / 0.7 / 0.4 |
+| ResNet-50 ABMIL | 0.96 / 0.88 / 0.99 | 1.00 / 0.68 / 0.41 | 1.0 / 1.0 / 0.2 |
+| ResNet-50 TransMIL | 0.42 / 0.53 / 0.33 | 0.06 / 0.03 / 0.00 | 0.0 / 0.0 / 0.0 |
+
+![attention vs annotation](results/figures/eda_slides/attention_vs_annotation_uni.png)
+
+* **With UNI, attention is a good weak segmentation.** ABMIL, CLAM and MaxMIL rank tumour patches above normal ones
+  with AUC ≥ 0.995 and put 88–96 % of their attention on tumour that covers 3–7 % of the tissue. On tumor_065,
+  a micro-metastasis of 4 patches among 2485, ABMIL puts 56 % of the attention on those 4 patches and all of them
+  are in its top-10 (P@10 = 0.4 is the maximum possible).
+* **ASMIL ranks patches as well (AUC ≥ 0.993) but spreads the mass** (18–55 % on tumour): the normalised-sigmoid
+  anchor deliberately prevents concentration. Good for stability (section 6.4), worse as a segmentation.
+* **TransMIL's class-token attention is not a segmentation** (AUC 0.83–0.91 with UNI, below 0.5 with ResNet-50,
+  attention mass equal to the area share), even though its slide predictions are correct.
+* **ResNet-50 ABMIL finds the large metastases** (tumor_091 mass 1.00) but its slide probabilities are moderate
+  (0.67–0.95), and the micro-metastasis gets 0.67.
+* Normal slides: every UNI model gives p ≤ 0.006; ResNet-50 models give 0.15–0.56.
+
+**Limitations of attention-as-segmentation.** The resolution is one patch (128 µm); attention is relative within a
+slide (it sums to 1, so a normal slide also has "hot" patches, see the FP in 6.1); it is trained only to serve the
+slide label, so it may highlight the most discriminative part of a tumour rather than all of it; and it varies
+between seeds (6.4).
 
 ### 6.3 Error analysis
 

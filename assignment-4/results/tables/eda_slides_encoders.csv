@@ -1,2 +1,3 @@
 encoder,n_patches,n_tumour,probe_auc_leave_slide_out,probe_auc_per_slide,silhouette_tumour_umap,silhouette_center_umap
 resnet50,9426,254,0.9029161084640954,"[0.822, 0.888, 0.998]",-0.1386270374059677,0.7156977653503418
+uni,9426,254,0.9998249706566157,"[1.0, 1.0, 1.0]",0.10170827060937881,0.5005083680152893
