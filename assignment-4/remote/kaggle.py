@@ -99,7 +99,7 @@ def push(name: str, gpu0: list[str], gpu1: list[str], internet: bool = False) ->
 
 def status(name: str) -> str:
     r = call("kernels.KernelsApiService", "GetKernelSessionStatus", {"userName": USER, "kernelSlug": f"camil-{name}"})
-    return r.get("status", "?") + (f" {r['failureMessage']}" if r.get("failureMessage") else "")
+    return r.get("status", "QUEUED") + (f" {r['failureMessage']}" if r.get("failureMessage") else "")
 
 
 def wait(name: str, every: int = 60) -> str:
