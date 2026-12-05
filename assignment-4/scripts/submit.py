@@ -88,7 +88,9 @@ def scores() -> pd.DataFrame:
     subs = pd.DataFrame(r.get("submissions", []))
     log = pd.read_csv(SUB / "log.csv")
     if len(subs):
-        subs["name"] = subs.description.str.split(" | ").str[0]
+        subs["name"] = subs.description.str.split(" | ", regex=False).str[0]
+        for c in ("publicScore", "privateScore"):
+            subs[c] = pd.to_numeric(subs.get(c), errors="coerce") if c in subs else np.nan
         score = subs.groupby("name").agg(public_auc=("publicScore", "first"), private_auc=("privateScore", "first"),
                                          status=("status", "first"))
         log = log.drop(columns=[c for c in ("public_auc", "private_auc", "status") if c in log], errors="ignore")

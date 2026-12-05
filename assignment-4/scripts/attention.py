@@ -32,11 +32,22 @@ def oof_ensemble(enc, run):
                                        n_patches=("n_patches", "first"), fold=("fold", "first"), prob=("prob", "mean"))
 
 
-def heat(grid, a, shape=None):
+def heat(grid, a, shape=None, crop=True):
+    """Attention on the patch grid. Crops to the 0.5-99.5 percentile box of the patches (isolated specks at the
+    slide border would otherwise shrink the tissue to a few pixels)."""
     H, W = (grid[:, 1].max() + 1, grid[:, 0].max() + 1) if shape is None else shape
     img = np.full((H, W), np.nan)
     img[grid[:, 1], grid[:, 0]] = a
+    if crop and len(grid) > 50:
+        lo = np.maximum(np.percentile(grid, 0.5, axis=0).astype(int) - 3, 0)
+        hi = np.percentile(grid, 99.5, axis=0).astype(int) + 4
+        img = img[lo[1]:hi[1], lo[0]:hi[0]]
     return img
+
+
+def log_attn(a):
+    """log10 of attention relative to its maximum, clipped at -3 (1/1000 of the top patch)."""
+    return np.clip(np.log10(a / a.max() + 1e-12), -3, 0)
 
 
 def topk_overlap(a, b, k=K):
@@ -69,15 +80,20 @@ def heatmaps(enc, runs):
             ax = axes[i, j]
             a = atts[r][f"s0/{sid}"].astype(np.float32)
             p = oof_ensemble(enc, r).loc[sid, "prob"]
-            ax.imshow(heat(g, a / a.max()), cmap="inferno", vmin=0, vmax=1, interpolation="nearest")
+            img = heat(g, log_attn(a), crop=False)
+            lo = np.maximum(np.percentile(g, 0.5, axis=0).astype(int) - 3, 0)
+            hi = np.percentile(g, 99.5, axis=0).astype(int) + 4
+            ax.imshow(img, cmap="inferno", vmin=-3, vmax=0, interpolation="nearest")
             top = np.argsort(-a)[:K]
-            ax.scatter(g[top, 0], g[top, 1], s=12, facecolors="none", edgecolors="cyan", lw=0.8)
+            ax.scatter(g[top, 0], g[top, 1], s=14, facecolors="none", edgecolors="cyan", lw=0.9)
+            ax.set_xlim(lo[0], hi[0])
+            ax.set_ylim(hi[1], lo[1])
             ax.set_title(f"{r}: p={p:.2f}, H={attention_entropy(a):.2f}", fontsize=8)
             ax.set_xticks([])
             ax.set_yticks([])
             if j == 0:
                 ax.set_ylabel(f"{kind}\n{sid} (c{int(row.center)}, n={int(row.n_patches)})", fontsize=8)
-    fig.suptitle(f"{enc}: attention (seed 0, OOF), max-normalised; cyan = top-{K} patches; H = normalised entropy",
+    fig.suptitle(f"{enc}: attention (seed 0, OOF), log10(a / max a) from -3 to 0; cyan = top-{K} patches; H = normalised entropy",
                  fontsize=10)
     fig.tight_layout()
     fig.savefig(out / "heatmaps.png", dpi=110)

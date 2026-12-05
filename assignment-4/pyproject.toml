@@ -17,7 +17,10 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "pytest",
+    "tabulate>=0.10.0",
+]
 slides = ["torchvision", "openslide-python", "openslide-bin", "timm>=1.0.20", "huggingface_hub", "pillow", "opencv-python-headless"]
 
 [tool.uv]

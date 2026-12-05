@@ -40,6 +40,43 @@ def cv_auc(X, y, groups=None, seed=0):
     return roc_auc_score(y, p)
 
 
+def batch_shift(train, test):
+    """Scanner calibrations (patch side in level-0 px) inside center 1, their label rates, the train-vs-test shift
+    inside one calibration, and the effect of per-slide feature standardisation on center separability."""
+    z = np.load("results/cache/pooled_uni.npz")
+    ps = pd.Series(z["patch_size_level0"].round(2), index=z["slide_ids"], name="patch_side")
+    a = pd.concat([train.assign(split="train"), test.assign(split="test")]).join(ps, on="slide_id")
+    tab = a.pivot_table(index=["split", "center", "patch_side"], columns="label", values="slide_id", aggfunc="count",
+                        fill_value=0, dropna=False)
+    tab.to_csv(TAB / "eda_scanner_batches.csv")
+    print("scanner calibration x split x label (label -1 = test)\n", tab)
+    rows = []
+    for enc in ("resnet50", "uni"):
+        z = np.load(f"results/cache/pooled_{enc}.npz")
+        idx = {s: i for i, s in enumerate(z["slide_ids"])}
+        M, S, SD = z["mean"], z["sample"].astype(np.float32), z["std"]
+        t1 = [idx[s] for s in train.slide_id if ps[s] == 565.57]
+        e1 = [idx[s] for s in test.slide_id if ps[s] == 565.57]
+        c1 = train[train.center == 1]
+        nrm = c1[c1.label == 0]
+        r = {"encoder": enc,
+             "train_vs_test_auc_batch_565.57": cv_auc(np.r_[M[t1], M[e1]], np.r_[np.zeros(len(t1)), np.ones(len(e1))]),
+             "batch_auc_center1_normals": cv_auc(M[[idx[s] for s in nrm.slide_id]], (ps[nrm.slide_id] == 565.57).values.astype(int))}
+        ti = np.array([idx[s] for s in train.slide_id])
+        yc = train.center.values
+        for name, X in (("raw", S[ti]), ("slide_standardised", (S[ti] - M[ti][:, None]) / (SD[ti][:, None] + 1e-6))):
+            Xp = X.reshape(-1, X.shape[-1])
+            yp = np.repeat(yc, X.shape[1])
+            g = np.repeat(np.arange(len(ti)) % 5, X.shape[1])
+            p = np.zeros(len(yp))
+            for f in range(5):
+                clf = make_pipeline(StandardScaler(), LogisticRegression(C=0.01, max_iter=2000)).fit(Xp[g != f], yp[g != f])
+                p[g == f] = clf.predict_proba(Xp[g == f])[:, 1]
+            r[f"center_auc_patch_{name}"] = roc_auc_score(yp, p)
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
 def main():
     FIG.mkdir(parents=True, exist_ok=True)
     TAB.mkdir(parents=True, exist_ok=True)
@@ -143,6 +180,7 @@ def main():
         plt.close(fig)
 
     shift = pd.DataFrame(rows)
+    shift = shift.merge(batch_shift(train, test), on="encoder")
     shift.to_csv(TAB / "eda_feature_shift.csv", index=False)
     print(shift.round(3).T)
     print(json.dumps({k: round(v, 3) for k, v in out.items()}, indent=1))
