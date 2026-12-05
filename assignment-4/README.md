@@ -404,13 +404,81 @@ patch happens to win the argmax.
 
 ## 7. Validation vs leaderboard
 
-<!-- LB_TABLE -->
+Every submission is logged with its CV score in `results/submissions/log.csv` (`scripts/submit.py`); the CV of a
+submission is the AUC of its OOF predictions averaged in the same way as its test predictions.
 
-<!-- TASK3 -->
+<!-- LB_ROWS -->
+
+**The public part cannot rank models.** All UNI submissions score exactly 1.000 on the 38 public slides
+(≈ 15 tumour): with near-perfect features a perfect ranking of 38 slides is easy, and the course baseline is also at
+1.000. A single swapped (tumour, normal) pair among ≈ 15 × 23 pairs changes the public AUC by 0.003, so even
+non-saturated public scores would be noisy at the precision that separates our UNI models (≤ 0.013 CV AUC).
+The private part has 91 slides; given the train/test shift of center 1 (section 2.2) we expect the private AUC to be
+below the CV AUC, and we select the final submissions by CV (and by leave-one-center-out robustness), never by
+public score.
+
+## 8. Task 3: our modification
+
+### 8.1 Motivation: failure modes found in Tasks 1–2
+
+| failure mode | evidence | component |
+|---|---|---|
+| scanner / stain / batch shift | centers and center-1 scan batches separable with AUC 1.00; center-1 test slides are a new batch (2.2) | **slide_norm** |
+| tumour not found (ResNet-50 FN) | FN have diffuse attention (entropy 0.62 vs 0.28) and smaller bags (6.3) | **topk** |
+| attention concentrated on isolated patches (FP) | FP entropy 0.03–0.17; hot patches scattered, not a region (6.1, 6.3) | **spatial**, **patch_drop** |
+
+The hypotheses (H10–H14 in [HYPOTHESES.md](HYPOTHESES.md)) were committed before any Task 3 run.
+
+### 8.2 Method (`src/camil/own.py`)
+
+Gated ABMIL (section 4) with four switchable components:
+
+1. **slide_norm** — per-slide feature standardisation before the network:
+   x̃_k = (x_k − μ_X) / (σ_X + ε), with μ_X, σ_X the mean and std of each feature dimension over the patches of the
+   slide. A scanner or stain change that shifts or scales the features of a whole slide is removed; what remains is
+   how a patch differs from the rest of its own slide, which is what a metastasis is. On the competition features it
+   drops the patch-level center AUC from 1.00 to 0.50. It needs no statistics of the test set and works per slide,
+   so it also applies to a new scan batch.
+2. **spatial** — context from tissue neighbours on the real grid g_k = coords_k / patch_size_level0:
+   the embeddings h_k are scattered to a dense H × W map, a depthwise 3 × 3 convolution (initialised to the mean)
+   averages each patch with its neighbours, normalised by the number of tissue neighbours, and the result is added
+   back through a linear layer initialised to zero: h'_k = h_k + P · ReLU(mean_{j ∈ N(k)} D_j h_j). At initialisation
+   the model is exactly ABMIL. Unlike TransMIL's PPEG, the neighbourhood is the true spatial one.
+3. **topk** — a bag-size-invariant instance branch: s_k = wᵀ h'_k, Ŷ_inst = mean of the 8 largest s_k, trained with
+   its own BCE; the slide logit is (Ŷ_att + Ŷ_inst) / 2 and L = BCE(Ŷ_att, Y) + BCE(Ŷ_inst, Y). It adds the
+   max-like sensitivity of MaxMIL (best on UNI) to attention pooling (best on ResNet-50), with k = 8 instead of 1 to
+   be less sensitive to a single noisy patch.
+4. **patch_drop** — during training a random fraction r ~ U[0, 0.5] of the patches of every bag is removed, so the
+   model cannot rely on a few memorised patches (against over-concentrated attention, cf. ACMIL's masking).
+
+**Ablations.** Each component alone on top of ABMIL (`abmil_norm`, `abmil_spatial`, `abmil_topk`, `abmil_drop`)
+and each component removed from the full model (`ours_no_norm`, `ours_no_spatial`, `ours_no_topk`,
+`ours_no_drop`); same folds, seeds and budget as Task 2. ASMIL diagnostics: `asmil_no_kd` (no anchor distillation)
+and `asmil_frozen_anchor` (anchor never updated, as in the released code). Robustness to the scanner shift:
+leave-one-center-out (train on one center, test on the other) for the main methods.
+
+<!-- TASK3_RESULTS -->
 
 <!-- CONCLUSIONS -->
 
-<!-- FAILED -->
+## 10. Failed ideas and surprises
+
+* **ASMIL does not train on ResNet-50 features** within the shared budget (CV AUC 0.61, train AUC ≈ 0.5 for 30
+  epochs), while it is among the best on UNI. Diagnosed in section 8.
+* **MaxMIL on ResNet-50** (0.66): the standard MIL assumption implemented literally is the worst MIL method when patch
+  features are not discriminative; one false-positive patch decides a normal slide.
+* **Fixed pooling + MLP is worse than + LR** on ResNet-50 (mean 0.74 vs 0.77): with 216 training slides per fold a
+  1024 → 256 MLP overfits the pooled vector.
+* **H3 rejected:** we expected UNI to be more stain-invariant than ResNet-50; both separate the centers perfectly and
+  UNI even more strongly (standardised mean difference 1.64 vs 1.18).
+* **H8 (dilution) rejected:** false negatives are small bags with diffuse attention, not large bags.
+* **TransMIL attention is not interpretable** although TransMIL is the best ResNet-50 model and second on UNI.
+* **The public leaderboard is saturated** (every UNI submission scores 1.000 on 38 slides), so it cannot be used
+  for model selection at all (section 7).
+* **ASMIL's released code** never updates its EMA anchor (it only does so when the weights contain NaN).
+* **Engineering:** TransMIL took 25 min per fold in float32 (12 min with float16 autocast, Nyström pseudo-inverse
+  kept in float32); the full grid would not fit a 12-hour Kaggle session without autocast and the 50 → 30 epoch
+  budget (justified by the curves: every method had converged by epoch 10–15).
 
 ## 11. Reproduction
 
