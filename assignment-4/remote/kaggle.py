@@ -68,7 +68,11 @@ print("done", flush=True)
 
 
 def call(service: str, method: str, body: dict) -> dict:
-    r = requests.post(f"{API}/{service}/{method}", headers=HEADERS, json=body, timeout=120)
+    for attempt in range(6):  # back off on rate limiting (HTTP 429)
+        r = requests.post(f"{API}/{service}/{method}", headers=HEADERS, json=body, timeout=120)
+        if r.status_code != 429:
+            break
+        time.sleep(60 * 2 ** attempt)
     if r.status_code != 200:
         raise SystemExit(f"{method}: HTTP {r.status_code} {r.text[:500]}")
     return r.json() if r.text.strip() else {}
@@ -102,7 +106,7 @@ def status(name: str) -> str:
     return r.get("status", "QUEUED") + (f" {r['failureMessage']}" if r.get("failureMessage") else "")
 
 
-def wait(name: str, every: int = 60) -> str:
+def wait(name: str, every: int = 300) -> str:
     while True:
         s = status(name)
         if not s.startswith(("RUNNING", "QUEUED")):
