@@ -955,6 +955,10 @@ uv run python scripts/compare.py --pairs ft_ready:ft_mine grpo_lr1e-4:ft_mine --
 uv run python scripts/report.py                   # results/tables, results/figures
 ```
 
+`notebooks/assignment3.ipynb` is executed and keeps its outputs: it walks through all results from `results/`
+on CPU (tables, intervals, McNemar tests, tensor shapes and parameter counts, box formats, the unit tests and the
+exercises). Re-run it with `uv run jupyter nbconvert --to notebook --execute --inplace notebooks/assignment3.ipynb`.
+
 `scripts/evaluate.py` writes one JSON with the metrics and one JSONL with the per-example predictions for every
 evaluation (`results/<run>/<name>.json` and `.jsonl`). `remote/queue_*.txt` list all jobs in the order they were
 run. `configs/debug/` holds a tiny CPU configuration (SmolLM2-135M, a few dozen examples) that goes through every
@@ -962,6 +966,7 @@ code path in a few minutes.
 
 | Path | What |
 |---|---|
+| `notebooks/assignment3.ipynb` | executed walkthrough of all results for the defence (CPU, no checkpoints needed) |
 | `src/ownvlm/model.py` | the VLM: image tokens, sequence building, loss on the answer tokens, generation, location tokens |
 | `src/ownvlm/connectors.py` | pixel shuffle + linear / MLP, average pooling + MLP, resampler |
 | `src/ownvlm/lora.py` | LoRA, LoRA at the image positions, merging |
