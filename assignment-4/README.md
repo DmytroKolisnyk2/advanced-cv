@@ -281,10 +281,9 @@ loss creeps up slightly (overconfidence) while the AUC stays flat; with ResNet-5
 ![curves](results/figures/curves/resnet50_abmil.png)
 
 **ASMIL on ResNet-50 does not train** (train AUC ≈ 0.5 for all 30 epochs, figure `curves/resnet50_asmil.png`),
-while on UNI it trains, only later than ABMIL (val AUC 0.80 at epoch 5, 0.995 at epoch 10). The query tokens are
-initialised at ~1e-6, so the attention starts uniform, and the distillation target of the anchor is also near
-uniform; with weak features the gradient that would break the symmetry is too small within our budget. Checked in
-section 8 with `asmil_no_kd` (no distillation) and `asmil_frozen_anchor`.
+while on UNI it trains, only later than ABMIL (val AUC 0.80 at epoch 5, 0.995 at epoch 10). Our first guess, the
+near-uniform distillation target of the anchor, was wrong: ASMIL without distillation fails in exactly the same way.
+The cause is the scale of the ResNet-50 features (section 8.6).
 
 ## 6. Deeper analysis
 
@@ -457,14 +456,133 @@ and each component removed from the full model (`ours_no_norm`, `ours_no_spatial
 and `asmil_frozen_anchor` (anchor never updated, as in the released code). Robustness to the scanner shift:
 leave-one-center-out (train on one center, test on the other) for the main methods.
 
-<!-- TASK3_RESULTS -->
+### 8.3 Ablation
+
+Same folds, seeds and budget as Task 2. Δ = mean over the 15 (seed, fold) pairs of the variant's fold AUC minus
+ABMIL's fold AUC on the same seed and fold; w/t/l = pairs where the variant wins / ties / loses. Time per fold on a
+Tesla T4 (ResNet-50; UNI is the same). Full table: `results/tables/task3.md` (`scripts/report.py task3`).
+
+| variant | ResNet-50 CV AUC | Δ vs ABMIL (w/t/l) | PR AUC | spec @ sens 95 | Brier | UNI CV AUC | Δ vs ABMIL (w/t/l) | UNI Brier | s / fold |
+|---|---|---|---|---|---|---|---|---|---|
+| ABMIL (base) | 0.884 ± 0.005 | | 0.876 | 0.138 | 0.124 | 0.991 ± 0.002 | | 0.015 | 34 |
+| + slide_norm | **0.924 ± 0.012** | **+0.039 (12/0/3)** | 0.904 | **0.526** | 0.115 | 0.990 ± 0.005 | −0.001 (3/9/3) | **0.011** | 36 |
+| + spatial | 0.868 ± 0.013 | −0.016 (5/0/10) | 0.872 | 0.212 | 0.140 | 0.989 ± 0.003 | −0.003 (2/10/3) | 0.021 | 109 |
+| + top-k branch | 0.873 ± 0.026 | −0.011 (10/0/5) | 0.847 | 0.270 | 0.148 | 0.996 ± 0.000 | +0.005 (5/10/0) | 0.016 | 35 |
+| + patch_drop | 0.885 ± 0.006 | +0.001 (7/2/6) | 0.878 | 0.157 | 0.122 | 0.995 ± 0.000 | +0.004 (5/8/2) | 0.014 | 34 |
+| full model (all four) | 0.892 ± 0.004 | +0.007 (7/0/8) | 0.894 | 0.218 | 0.118 | 0.991 ± 0.006 | −0.001 (4/7/4) | 0.018 | 119 |
+| full − slide_norm | 0.822 ± 0.032 | −0.062 (6/0/9) | 0.818 | 0.214 | 0.160 | **0.997 ± 0.001** | +0.005 (5/7/3) | 0.017 | 100 |
+| full − spatial | 0.920 ± 0.005 | +0.036 (13/0/2) | **0.915** | 0.296 | **0.108** | **0.997 ± 0.001** | +0.005 (5/8/2) | 0.017 | 42 |
+| full − top-k | 0.890 ± 0.016 | +0.006 (6/0/9) | 0.883 | 0.258 | 0.131 | 0.994 ± 0.004 | +0.003 (4/10/1) | 0.011 | 102 |
+| full − patch_drop | 0.884 ± 0.005 | +0.000 (6/0/9) | 0.888 | 0.247 | 0.134 | 0.994 ± 0.005 | +0.003 (4/8/3) | 0.021 | 119 |
+
+![paired ablation](results/figures/task3/ablation_paired.png)
+
+**ResNet-50: one component carries everything.**
+
+* **slide_norm** is the only component that helps, and it helps on every metric: +0.039 AUC over ABMIL (better
+  in 12 of 15 paired folds), PR AUC 0.876 → 0.904, specificity at 95 % sensitivity 0.14 → 0.53 (at the screening
+  operating point it clears half of the normal slides instead of one in seven), better calibration, both centers
+  (per-center AUC 0.838 → 0.908 and 0.874 → 0.943). False negatives drop from 35 to 21 of 111
+  (`results/tables/errors_resnet50_task3.csv`). **ABMIL + slide_norm is the best ResNet-50 model of the study**,
+  above TransMIL (0.894) at 1/20 of its training time. Removing slide_norm from the full model costs 0.069, the
+  largest effect in the table.
+* **spatial hurts**: −0.016 on its own, and removing it from the full model gives +0.028 (14 of 15 pairs), at 3× the
+  training time. It does what it was built for, attention entropy of normal slides goes up (0.66 → 0.88), but this
+  does not reduce false positives (9 vs 6) and the smoothing blurs small tumours (FN 36 vs 35).
+* **top-k branch**: −0.011 on its own with 5× the seed std (one fold of seed 0 collapses to 0.62); neutral inside the full
+  model. It does not reduce false negatives (40 vs 35).
+* **patch_drop**: neutral (+0.001; +0.007 inside the full model).
+* **Interactions.** Without slide_norm, spatial + top-k + patch_drop together are worse than ABMIL (0.822); with
+  slide_norm they are harmless. The full model as pre-registered (0.892) only matches TransMIL, because the two
+  components that hurt eat most of slide_norm's gain.
+
+**UNI: everything within the noise.** All variants are within ±0.006 of ABMIL, below the fold std (0.013). The
+max-like components help a little (top-k +0.005 with no losing fold, patch_drop +0.004): ABMIL + top-k reaches
+MaxMIL's 0.996, consistent with MaxMIL being the best UNI method. slide_norm does not change the ranking but gives,
+together with `ours_no_topk` (which also contains it), the best calibration of all UNI models (Brier 0.011).
+
+**Attention.** On the annotated EDA slides (section 6.2), slide_norm turns ResNet-50 attention into a sharp weak
+segmentation: ABMIL + slide_norm puts 99.9 / 99.4 / 99.7 % of its attention on tumour (tumor_091 / 084 / 065) vs
+100 / 68 / 41 % for ABMIL, and gives p = 1.00 to the micro-metastasis tumor_065 (ABMIL 0.67). The price is
+reproducibility: attention rankings agree less between seeds (Spearman 0.94 → 0.59 on ResNet-50 normal slides,
+0.85 → 0.06 on UNI normal slides; `stability_seeds_<encoder>_task3.csv`). On a normal slide there is no target, and
+after standardisation every patch is "average", so which patches get the attention is arbitrary; on tumour slides
+the top-10 overlap stays at 0.64–0.68.
+
+### 8.4 Comparison with ASMIL and the best Task 2 method
+
+Paired over the same 15 (seed, fold) pairs: Δ ± standard error, w/t/l, Wilcoxon signed-rank p (the 15 pairs are
+not independent, the 3 seeds share folds, so p is optimistic), the fold-to-fold std of the first model, and the
+difference of the pooled OOF AUC (seed ensemble) with a 95 % bootstrap CI over slides.
+
+| encoder | comparison | Δ AUC ± SE | w/t/l | Wilcoxon p | fold std | OOF Δ [95 % CI] |
+|---|---|---|---|---|---|---|
+| ResNet-50 | ours (full) − ASMIL | +0.281 ± 0.029 | 15/0/0 | <0.001 | 0.077 | +0.314 [+0.236, +0.397] |
+| ResNet-50 | ours (full) − TransMIL | −0.002 ± 0.012 | 9/1/5 | 0.73 | 0.077 | −0.033 [−0.073, +0.003] |
+| ResNet-50 | ABMIL + slide_norm − ABMIL | +0.039 ± 0.012 | 12/0/3 | 0.010 | 0.063 | +0.072 [+0.036, +0.113] |
+| ResNet-50 | ABMIL + slide_norm − TransMIL | +0.030 ± 0.010 | 12/0/3 | 0.010 | 0.063 | +0.006 [−0.030, +0.043] |
+| ResNet-50 | ABMIL + slide_norm − ASMIL | +0.313 ± 0.027 | 15/0/0 | <0.001 | 0.063 | +0.354 [+0.279, +0.431] |
+| UNI | ours (full) − ASMIL | −0.003 ± 0.005 | 7/5/3 | 0.54 | 0.018 | +0.005 [−0.002, +0.018] |
+| UNI | ours (full) − MaxMIL | −0.005 ± 0.006 | 2/6/7 | 0.17 | 0.018 | −0.000 [−0.003, +0.002] |
+| UNI | ABMIL + slide_norm − ASMIL | −0.003 ± 0.003 | 8/3/4 | 0.94 | 0.017 | +0.004 [−0.007, +0.018] |
+| UNI | MaxMIL − ASMIL | +0.002 ± 0.002 | 11/3/1 | 0.033 | 0.009 | +0.006 [−0.001, +0.018] |
+
+**Does the difference exceed the fold variance?** Only the differences to ASMIL on ResNet-50 (+0.28 to +0.31)
+are larger than the fold-to-fold std (0.06–0.08). The fold std, however, is mostly *shared* difficulty: a hard fold
+is hard for every method, so it cancels in a paired comparison. The right yardstick for "is A better than B on
+these data" is the spread of the paired differences, and by that ABMIL + slide_norm beats ABMIL and TransMIL on
+ResNet-50 consistently (12 of 15 pairs, Δ ≈ 3 SE), although by less than one fold std; the pooled OOF difference to
+TransMIL is not significant (CI includes 0) because TransMIL's fold-wise probabilities are less consistently
+calibrated across folds. On UNI no comparison between ours, ASMIL, MaxMIL and ABMIL is resolved by our data: all
+|Δ| ≤ 0.006, below both the fold std and 2 SE. A caveat on selection: ABMIL + slide_norm was picked as the best of
+10 ablation variants on the same CV, so its 0.924 is slightly optimistic; the leaderboard is an independent check
+(public 0.898 vs 0.836 for ABMIL and 0.863 for TransMIL, section 7), and so is leave-one-center-out (8.5).
+
+<!-- LOCO -->
+
+### 8.6 Why ASMIL fails on ResNet-50
+
+| run | ResNet-50 CV AUC | UNI CV AUC |
+|---|---|---|
+| ASMIL (EMA anchor, as in the paper) | 0.611 ± 0.008 | 0.993 ± 0.002 |
+| ASMIL, frozen anchor (as in the released code) | 0.609 ± 0.007 | 0.993 ± 0.002 |
+| ASMIL, no distillation (`kd_weight 0`) | 0.610 ± 0.004 | 0.993 ± 0.001 |
+<!-- ASMIL_NORM_ROWS -->
+
+**H14 rejected: the anchor is not the cause.** Without the distillation term ASMIL on ResNet-50 is exactly as bad,
+and on UNI none of the three variants differs (the anchor neither helps nor hurts the AUC in our setting; its effect
+is on attention stability, section 6.4).
+
+**H15: the input scale.** ResNet-50 patch features (mean of post-ReLU layer-3 maps) have norm 2.3 and per-dimension
+std 0.06; UNI features have norm 39 and std 1.2 (`results/cache/pooled_*.npz`). In ASMIL the features go through a
+bias-free 1024 → 128 projection and then through the key/value projections of the token attention, whose biases
+(≈ ±0.09 at initialisation) are larger than the patch-dependent part of the keys and values. The token attention is
+therefore uniform and the pooled token features are nearly identical for every slide, so the classifier sees a
+constant and the model stays at the constant solution (train AUC 0.5, train loss above the entropy of the labels for
+30 epochs). A quick check on 64 random patches per slide (CPU, 15 epochs, all 270 training slides; it measures only
+whether the model can fit the training set):
+
+| ASMIL input | train AUC after 1 / 5 / 10 / 15 epochs | std of the slide logits |
+|---|---|---|
+| raw ResNet-50 features | 0.61 / 0.64 / 0.68 / 0.67 | 0.02 |
+| per-slide standardisation | 0.74 / 0.85 / 0.95 / 1.00 | 3.7 |
+| per-patch LayerNorm | 0.62 / 0.69 / 0.85 / 0.89 | 2.1 |
+| (ABMIL, raw features) | 0.61 / 0.75 / 0.84 / 0.89 | 1.4 |
+
+The raw-feature ASMIL outputs nearly the same logit for every slide (std 0.02), exactly as predicted; standardising
+the input lets it fit. ABMIL starts from the same features but its gated tanh/sigmoid attention and a classifier
+directly on the attention-pooled embedding escape the constant solution after ≈ 5 epochs (its train AUC is also
+≈ 0.5 for the first 3–5 epochs, section 5).
+<!-- ASMIL_NORM_TEXT -->
+
+<!-- H16 -->
 
 <!-- CONCLUSIONS -->
 
 ## 10. Failed ideas and surprises
 
 * **ASMIL does not train on ResNet-50 features** within the shared budget (CV AUC 0.61, train AUC ≈ 0.5 for 30
-  epochs), while it is among the best on UNI. Diagnosed in section 8.
+  epochs), while it is among the best on UNI. Not the distillation (H14 rejected), but the feature scale (section 8.6).
 * **MaxMIL on ResNet-50** (0.66): the standard MIL assumption implemented literally is the worst MIL method when patch
   features are not discriminative; one false-positive patch decides a normal slide.
 * **Fixed pooling + MLP is worse than + LR** on ResNet-50 (mean 0.74 vs 0.77): with 216 training slides per fold a
