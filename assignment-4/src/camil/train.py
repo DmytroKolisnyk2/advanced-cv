@@ -63,6 +63,8 @@ def train_fold(method: str, mkw: dict, cfg: TrainConfig, bags: dict, train_ids, 
     set_seed(seed)
     d_in = next(iter(bags.values())).shape[1] - (2 if uses_grid(method) else 0)
     model = build_model(method, d_in, **mkw).to(device)
+    if getattr(model, "needs_input_stats", False):  # global standardisation from the training slides only
+        model.set_input_stats(bags[i] for i in train_ids)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay)
     steps = cfg.epochs * len(train_ids)

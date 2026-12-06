@@ -56,3 +56,6 @@ runs:
   abmil_spatial:   {method: ours, model: {slide_norm: false, spatial: true, topk: 0}}
   abmil_topk:      {method: ours, model: {slide_norm: false, spatial: false, topk: 8}}
   abmil_drop:      {method: ours, model: {slide_norm: false, spatial: false, topk: 0}, train: {patch_drop: 0.5}}
+  # controls for slide_norm (H16): scale fix without removing slide-level offsets
+  abmil_gstd:      {method: ours, model: {spatial: false, topk: 0, in_norm: global}}
+  abmil_ln:        {method: ours, model: {spatial: false, topk: 0, in_norm: layernorm}}

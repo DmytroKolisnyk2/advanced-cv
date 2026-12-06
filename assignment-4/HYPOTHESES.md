@@ -104,3 +104,17 @@ its gated tanh/sigmoid attention and a direct classifier on the pooled embedding
 AUC is also ≈ 0.5 for the first 3–5 epochs). Prediction: standardising the input, either per slide (`asmil_norm`,
 the slide_norm component of our model) or with a per-patch LayerNorm (`asmil_ln`), makes ASMIL train on ResNet-50
 to a CV AUC ≥ 0.85; on UNI it changes the CV AUC by less than the fold std.
+
+### Why does slide_norm help on ResNet-50? (written after the Task 3 ablation, before the runs that test it)
+
+Ablation result that prompted this: ABMIL + slide_norm 0.924 vs ABMIL 0.884 on ResNet-50 (12 of 15 paired folds
+better), no effect on UNI (0.990 vs 0.991). Per-slide standardisation changes two things at once: (a) it removes
+slide-level offsets of the features (scanner, stain, batch: the center becomes unpredictable at patch level), and
+(b) it rescales the features to unit variance (ResNet-50 features have per-dimension std 0.06, UNI 1.2).
+
+**H16. The ResNet-50 gain of slide_norm comes mostly from removing slide-level offsets (a), not from the scale
+(b).** Controls with the same ABMIL: `abmil_gstd` (standardise each dimension with the mean/std of all training
+patches of the fold: fixes the scale, keeps the offsets) and `abmil_ln` (per-patch LayerNorm: fixes the scale of
+each patch, keeps most of the offsets). Prediction: both stay below 0.905 on ResNet-50, i.e. recover less than
+half of the +0.04; under leave-one-center-out, slide_norm is better than both. If instead `abmil_gstd` reaches
+≈ 0.92, the gain is an optimisation (scale) effect, the same mechanism as H15 for ASMIL.

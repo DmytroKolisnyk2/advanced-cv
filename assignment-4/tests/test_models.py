@@ -136,7 +136,7 @@ def test_run_cv_end_to_end(tmp_path):
     cfg["cv"]["k"] = 3
     cfg["train"]["epochs"] = 2
     cfg["record"]["attn_epochs"] = [1, 2]
-    for run in ["abmil", "ours", "asmil", "transmil"]:
+    for run in ["abmil", "ours", "asmil", "transmil", "abmil_gstd", "abmil_ln", "asmil_norm"]:
         s = run_cv(cfg, "resnet50", run, tmp_path / "out", seeds=[0, 1], device=torch.device("cpu"))
         d = tmp_path / "out" / "resnet50" / run
         oof = pd.read_csv(d / "oof.csv")
@@ -146,3 +146,15 @@ def test_run_cv_end_to_end(tmp_path):
         assert 0 <= s["cv_auc_mean"] <= 1
         att = np.load(d / "attention_epochs.npz")
         assert any(k.startswith("s0/e2/") for k in att.files)
+
+
+def test_global_input_stats():
+    torch.manual_seed(0)
+    m = OursMIL(D, hidden=16, spatial=False, in_norm="global")
+    grid = torch.zeros(40, 2)
+    bags = [torch.cat([3 + 0.1 * torch.randn(40, D), grid], 1) for _ in range(5)]
+    m.set_input_stats(bags)
+    allx = torch.cat([b[:, :-2] for b in bags])
+    assert torch.allclose(m.mu, allx.mean(0), atol=1e-5)
+    assert torch.allclose(m.sd, allx.std(0, unbiased=False), atol=1e-4)
+    assert torch.isfinite(m(bags[0])["logit"])
