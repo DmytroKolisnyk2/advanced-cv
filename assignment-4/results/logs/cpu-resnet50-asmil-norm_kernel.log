@@ -1,0 +1,29 @@
+2.11.0+cpu
+
+gpu0 exit code 0 after 40820s
+===== gpu0 log tail =====
+loaded 399 resnet50 bags in 41s
+[resnet50/asmil_norm] seed 0 fold 0: auc 0.9134  2711s  nan MB
+[resnet50/asmil_norm] seed 0 fold 1: auc 0.8778  2667s  nan MB
+[resnet50/asmil_norm] seed 0 fold 2: auc 0.8594  2577s  nan MB
+[resnet50/asmil_norm] seed 0 fold 3: auc 0.8722  2641s  nan MB
+[resnet50/asmil_norm] seed 0 fold 4: auc 0.7980  2669s  nan MB
+[resnet50/asmil_norm] seed 1 fold 0: auc 0.9261  2695s  nan MB
+[resnet50/asmil_norm] seed 1 fold 1: auc 0.8594  2673s  nan MB
+[resnet50/asmil_norm] seed 1 fold 2: auc 0.8466  2636s  nan MB
+[resnet50/asmil_norm] seed 1 fold 3: auc 0.8849  2670s  nan MB
+[resnet50/asmil_norm] seed 1 fold 4: auc 0.8331  2753s  nan MB
+[resnet50/asmil_norm] seed 2 fold 0: auc 0.9190  2763s  nan MB
+[resnet50/asmil_norm] seed 2 fold 1: auc 0.8665  2733s  nan MB
+[resnet50/asmil_norm] seed 2 fold 2: auc 0.8622  2671s  nan MB
+[resnet50/asmil_norm] seed 2 fold 3: auc 0.8580  2717s  nan MB
+[resnet50/asmil_norm] seed 2 fold 4: auc 0.8050  2692s  nan MB
+[resnet50/asmil_norm] CV AUC 0.8654 +- 0.0033 (seeds), fold std 0.0357
+
+done
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 344491 bytes to __results__.html

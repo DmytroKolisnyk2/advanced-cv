@@ -130,3 +130,8 @@ half of the +0.04; under leave-one-center-out, slide_norm is better than both. I
   from it on UNI (−0.003 ± 0.005), as predicted. But the full model only matches the best Task 2 method on ResNet-50
   (TransMIL, −0.002 ± 0.012). The component that works, slide_norm, alone on top of ABMIL beats TransMIL by
   +0.030 ± 0.010 (12 of 15 folds), and is the best ResNet-50 model of the study (public LB 0.898 vs 0.863).
+* **H15 confirmed** (full protocol, 3 seeds × 5 folds). Standardising ASMIL's input makes it train on ResNet-50:
+  per-slide standardisation 0.611 → 0.865 (+0.255 ± 0.026, 15 of 15 paired folds), per-patch LayerNorm → 0.848
+  (+0.237 ± 0.019, 15/15). The threshold ≥ 0.85 is met by the first and missed by 0.002 (within one seed std) by
+  the second. Balanced accuracy rises from 0.50 (constant output) to 0.83 / 0.78. The fixed ASMIL is still below
+  ABMIL (0.884) and ABMIL + slide_norm (0.924).

@@ -560,7 +560,8 @@ calibrated across folds. On UNI no comparison between ours, ASMIL, MaxMIL and AB
 | ASMIL (EMA anchor, as in the paper) | 0.611 ± 0.008 | 0.993 ± 0.002 |
 | ASMIL, frozen anchor (as in the released code) | 0.609 ± 0.007 | 0.993 ± 0.002 |
 | ASMIL, no distillation (`kd_weight 0`) | 0.610 ± 0.004 | 0.993 ± 0.001 |
-<!-- ASMIL_NORM_ROWS -->
+| ASMIL + per-slide standardisation (`asmil_norm`, the slide_norm of our model) | 0.865 ± 0.003 | <!-- UNI_ASMIL_NORM --> |
+| ASMIL + per-patch LayerNorm (`asmil_ln`) | 0.848 ± 0.003 | not run |
 
 **H14 rejected: the anchor is not the cause.** Without the distillation term ASMIL on ResNet-50 is exactly as bad,
 and on UNI none of the three variants differs (the anchor neither helps nor hurts the AUC in our setting; its effect
@@ -586,7 +587,23 @@ The raw-feature ASMIL outputs nearly the same logit for every slide (std 0.02), 
 the input lets it fit. ABMIL starts from the same features but its gated tanh/sigmoid attention and a classifier
 directly on the attention-pooled embedding escape the constant solution after ≈ 5 epochs (its train AUC is also
 ≈ 0.5 for the first 3–5 epochs, section 5).
-<!-- ASMIL_NORM_TEXT -->
+**H15 confirmed by the full protocol.** We tested it with the same protocol as every other run (3 seeds × 5 folds, 30
+epochs). The two ResNet-50 runs above were trained on Kaggle CPU sessions while the GPU queue was blocked, so they
+can differ from a T4 run by about the seed noise. Standardising the input is enough for ASMIL to train:
+
+| ResNet-50, vs plain ASMIL | Δ AUC ± SE (15 pairs) | w/t/l | OOF Δ [95 % CI] | balanced acc. | Brier | spec@sens95 |
+|---|---|---|---|---|---|---|
+| plain ASMIL | | | | 0.500 | 0.266 | 0.02 |
+| + per-slide standardisation | +0.255 ± 0.026 | 15/0/0 | +0.289 [+0.208, +0.371] | 0.825 | 0.154 | 0.22 |
+| + per-patch LayerNorm | +0.237 ± 0.019 | 15/0/0 | +0.266 [+0.186, +0.348] | 0.775 | 0.174 | 0.23 |
+
+The pre-registered threshold was CV AUC ≥ 0.85. The per-slide variant meets it (0.865); the LayerNorm variant misses
+it by 0.002, which is within one seed std. Balanced accuracy 0.50 means the model outputs one class for every slide;
+standardisation removes that collapse. The mechanism is therefore the input scale, not the distillation loss.
+
+The fixed ASMIL is still not a good ResNet-50 model. It stays below ABMIL with the same input fix (0.865 vs 0.924)
+and below plain ABMIL (0.884). The scale explains why ASMIL fails on ResNet-50 features. It does not make ASMIL
+better than ABMIL on them. On UNI, whose features already have unit-order scale, <!-- UNI_ASMIL_NORM_TEXT -->
 
 <!-- H16 -->
 
@@ -595,7 +612,8 @@ directly on the attention-pooled embedding escape the constant solution after �
 ## 10. Failed ideas and surprises
 
 * **ASMIL does not train on ResNet-50 features** within the shared budget (CV AUC 0.61, train AUC ≈ 0.5 for 30
-  epochs), while it is among the best on UNI. Not the distillation (H14 rejected), but the feature scale (section 8.6).
+  epochs), while it is among the best on UNI. Not the distillation (H14 rejected), but the feature scale (section 8.6): with
+  standardised input the same ASMIL reaches 0.865 (H15 confirmed), still below ABMIL.
 * **MaxMIL on ResNet-50** (0.66): the standard MIL assumption implemented literally is the worst MIL method when patch
   features are not discriminative; one false-positive patch decides a normal slide.
 * **Fixed pooling + MLP is worse than + LR** on ResNet-50 (mean 0.74 vs 0.77): with 216 training slides per fold a
