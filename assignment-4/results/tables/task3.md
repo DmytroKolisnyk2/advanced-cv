@@ -47,6 +47,25 @@
 | uni       | abmil_norm − asmil     | -0.0034 ± 0.0033             | 0.0169     | no                  | 8/3/4   | 0.937        | +0.0035 [-0.0070, +0.0185] |
 | uni       | ours_no_spatial − ours | +0.0059 ± 0.0046             | 0.0066     | no                  | 6/8/1   | 0.128        | +0.0018 [-0.0006, +0.0062] |
 | uni       | abmil_spatial − abmil  | -0.0028 ± 0.0041             | 0.0255     | no                  | 2/10/3  | 0.498        | -0.0026 [-0.0093, +0.0019] |
+| uni       | asmil_norm − asmil     | +0.0001 ± 0.0023             | 0.0124     | no                  | 7/4/4   | 0.859        | +0.0013 [-0.0096, +0.0157] |
+
+### Leave-one-center-out (AUC mean ± std over 3 seeds; in-distribution = per-center OOF AUC of the stratified CV)
+
+| encoder   | run        | train c1 → test c0   | in-distribution c0   | bal acc c0   | train c0 → test c1   | in-distribution c1   | bal acc c1   |
+|:----------|:-----------|:---------------------|:---------------------|:-------------|:---------------------|:---------------------|:-------------|
+| resnet50  | transmil   | 0.695 ± 0.093        | 0.875                | 0.660        | 0.832 ± 0.039        | 0.932                | 0.781        |
+| resnet50  | asmil      | 0.496 ± 0.003        | 0.587                | 0.500        | 0.509 ± 0.005        | 0.514                | 0.500        |
+| resnet50  | asmil_norm | 0.713 ± 0.043        | 0.844                | 0.594        | 0.846 ± 0.016        | 0.871                | 0.772        |
+| uni       | transmil   | 0.816 ± 0.061        | 0.988                | 0.760        | 0.942 ± 0.018        | 1.000                | 0.867        |
+| uni       | asmil      | 0.699 ± 0.056        | 0.980                | 0.519        | 0.979 ± 0.009        | 1.000                | 0.905        |
+| uni       | asmil_norm | 0.822 ± 0.090        | 0.982                | 0.576        | 0.998 ± 0.003        | 1.000                | 0.981        |
+
+### Leave-one-center-out, paired (Δ = first − second, mean ± std over 3 seeds)
+
+| encoder   | comparison         | pairs   | w/t/l   | Δ test c0      | Δ test c1      |
+|:----------|:-------------------|:--------|:--------|:---------------|:---------------|
+| resnet50  | asmil_norm − asmil | 6       | 6/0/0   | +0.217 ± 0.040 | +0.336 ± 0.015 |
+| uni       | asmil_norm − asmil | 6       | 5/0/1   | +0.123 ± 0.113 | +0.019 ± 0.010 |
 
 ### ASMIL diagnostics
 
@@ -62,3 +81,4 @@
 | uni       | asmil               | 0.993 ± 0.002 | 0.007      | 0.027   | 213             | Tesla T4 |
 | uni       | asmil_frozen_anchor | 0.993 ± 0.002 | 0.007      | 0.027   | 183             | Tesla T4 |
 | uni       | asmil_no_kd         | 0.993 ± 0.001 | 0.007      | 0.028   | 155             | Tesla T4 |
+| uni       | asmil_norm          | 0.994 ± 0.002 | 0.012      | 0.022   | 190             | Tesla T4 |

@@ -560,7 +560,7 @@ calibrated across folds. On UNI no comparison between ours, ASMIL, MaxMIL and AB
 | ASMIL (EMA anchor, as in the paper) | 0.611 ± 0.008 | 0.993 ± 0.002 |
 | ASMIL, frozen anchor (as in the released code) | 0.609 ± 0.007 | 0.993 ± 0.002 |
 | ASMIL, no distillation (`kd_weight 0`) | 0.610 ± 0.004 | 0.993 ± 0.001 |
-| ASMIL + per-slide standardisation (`asmil_norm`, the slide_norm of our model) | 0.865 ± 0.003 | <!-- UNI_ASMIL_NORM --> |
+| ASMIL + per-slide standardisation (`asmil_norm`, the slide_norm of our model) | 0.865 ± 0.003 | 0.994 ± 0.002 |
 | ASMIL + per-patch LayerNorm (`asmil_ln`) | 0.848 ± 0.003 | not run |
 
 **H14 rejected: the anchor is not the cause.** Without the distillation term ASMIL on ResNet-50 is exactly as bad,
@@ -603,7 +603,9 @@ standardisation removes that collapse. The mechanism is therefore the input scal
 
 The fixed ASMIL is still not a good ResNet-50 model. It stays below ABMIL with the same input fix (0.865 vs 0.924)
 and below plain ABMIL (0.884). The scale explains why ASMIL fails on ResNet-50 features. It does not make ASMIL
-better than ABMIL on them. On UNI, whose features already have unit-order scale, <!-- UNI_ASMIL_NORM_TEXT -->
+better than ABMIL on them. On UNI, whose features already have unit-order scale, per-slide
+standardisation changes nothing: 0.994 vs 0.993, Δ +0.000 ± 0.002, 7/4/4 pairs. This is the second half of the
+prediction, and it holds. Under leave-one-center-out it does change UNI ASMIL (section 8.5).
 
 <!-- H16 -->
 
