@@ -109,7 +109,7 @@ def bundle() -> str:
 
 
 def push(name: str, gpu0: list[str], gpu1: list[str], internet: bool = False, machine: str | None = None,
-         cpu: bool = False) -> None:
+         cpu: bool = False, timeout: int | None = None) -> None:
     text = TEMPLATE.format(code=bundle(), jobs=[gpu0, gpu1], competition=COMPETITION, name=name)
     (ROOT / "remote" / "build").mkdir(exist_ok=True)
     (ROOT / "remote" / "build" / f"{name}.py").write_text(text)
@@ -118,6 +118,8 @@ def push(name: str, gpu0: list[str], gpu1: list[str], internet: bool = False, ma
             "competitionDataSources": [COMPETITION]}
     if machine:  # e.g. NvidiaTeslaP100 (one GPU) or NvidiaTeslaT4 (default: 2x T4)
         body["machineShape"] = machine
+    if timeout:  # stop the session after this many seconds (below the 12-hour maximum)
+        body["sessionTimeoutSeconds"] = timeout
     r = call("kernels.KernelsApiService", "SaveKernel", body)
     if r.get("error"):
         raise SystemExit(r["error"])
@@ -165,11 +167,16 @@ def main():
     ap.add_argument("--internet", action="store_true")
     ap.add_argument("--machine", default=None, help="NvidiaTeslaP100 / NvidiaTeslaT4")
     ap.add_argument("--cpu", action="store_true", help="CPU-only notebook (no GPU queue, 4 cores)")
+    ap.add_argument("--timeout", type=int, default=None, help="session time limit in seconds")
+    ap.add_argument("--delete", action="store_true", help="with status: delete the kernel (cancels a stuck queue)")
     a = ap.parse_args()
     if a.action == "push":
-        push(a.name, a.gpu0, a.gpu1, a.internet, a.machine, a.cpu)
+        push(a.name, a.gpu0, a.gpu1, a.internet, a.machine, a.cpu, a.timeout)
     elif a.action == "status":
         print(status(a.name))
+        if a.delete:  # the API exposes no session id to cancel a queued session; deleting the kernel does
+            call("kernels.KernelsApiService", "DeleteKernel", {"userName": USER, "kernelSlug": f"camil-{a.name}"})
+            print("deleted")
     elif a.action == "wait":
         print(wait(a.name))
     else:
