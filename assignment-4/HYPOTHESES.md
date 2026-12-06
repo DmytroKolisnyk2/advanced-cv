@@ -118,3 +118,15 @@ patches of the fold: fixes the scale, keeps the offsets) and `abmil_ln` (per-pat
 each patch, keeps most of the offsets). Prediction: both stay below 0.905 on ResNet-50, i.e. recover less than
 half of the +0.04; under leave-one-center-out, slide_norm is better than both. If instead `abmil_gstd` reaches
 ≈ 0.92, the gain is an optimisation (scale) effect, the same mechanism as H15 for ASMIL.
+
+## Outcomes of Block 3
+
+* **H11 rejected.** The top-k branch does not reduce ResNet-50 false negatives (40 vs 35 for ABMIL) and lowers the
+  CV AUC (0.873 vs 0.884, 5× the seed std); on UNI it is neutral to slightly positive (+0.005), as predicted.
+* **H12 half right.** spatial raises the attention entropy of normal slides (0.66 → 0.88 on ResNet-50) but does not
+  reduce false positives (9 vs 6), and its cost on CV AUC is larger than "within noise" on ResNet-50 (−0.016 alone;
+  removing it from the full model +0.028 in 14 of 15 paired folds). patch_drop: neutral, as predicted.
+* **H13 partly confirmed.** The full model beats ASMIL on ResNet-50 by +0.28 (15 of 15 folds) and does not differ
+  from it on UNI (−0.003 ± 0.005), as predicted. But the full model only matches the best Task 2 method on ResNet-50
+  (TransMIL, −0.002 ± 0.012). The component that works, slide_norm, alone on top of ABMIL beats TransMIL by
+  +0.030 ± 0.010 (12 of 15 folds), and is the best ResNet-50 model of the study (public LB 0.898 vs 0.863).
