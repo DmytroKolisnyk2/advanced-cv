@@ -164,13 +164,13 @@ def paired(enc, a, b, root=RUNS, n_boot=2000):
     oa, ob = _oof_mean(root, enc, a), _oof_mean(root, enc, b).reindex(_oof_mean(root, enc, a).index)
     y, pa, pb = oa.label.values, oa.prob.values, ob.prob.values
     rng = np.random.default_rng(0)
-    boots = []
+    boots = [np.nan]
     for _ in range(n_boot):
         i = rng.integers(0, len(y), len(y))
         if y[i].min() == y[i].max():
             continue
         boots.append(roc_auc_score(y[i], pa[i]) - roc_auc_score(y[i], pb[i]))
-    lo, hi = np.percentile(boots, [2.5, 97.5])
+    lo, hi = np.nanpercentile(boots, [2.5, 97.5]) if n_boot else (np.nan, np.nan)
     fold_std = m.groupby("seed").auc_a.std().mean()  # fold-to-fold std of a, averaged over seeds
     return {"delta_auc": d.mean(), "delta_sd": d.std(), "se": d.std() / np.sqrt(len(d)), "wins": int((d > 0).sum()),
             "ties": int((d == 0).sum()), "losses": int((d < 0).sum()), "wilcoxon_p": p_w, "fold_std_a": fold_std,
@@ -199,7 +199,7 @@ def task3():
             r = _row(RUNS, enc, run)
             if r is None:
                 continue
-            pa, pf = paired(enc, run, "abmil"), paired(enc, run, "ours")
+            pa, pf = paired(enc, run, "abmil", n_boot=0), paired(enc, run, "ours", n_boot=0)
             rows.append({"encoder": enc, "run": run, "variant": label, **r,
                          "d_vs_abmil": pa["delta_auc"] if pa and run != "abmil" else np.nan,
                          "w/t/l_vs_abmil": f"{pa['wins']}/{pa['ties']}/{pa['losses']}" if pa and run != "abmil" else "",
@@ -218,13 +218,15 @@ def task3():
     # 2. ours vs ASMIL vs best Task 2 method (and vs ABMIL), paired
     rows = []
     for enc in ("resnet50", "uni"):
-        for b in ("asmil", BEST_T2[enc], "abmil"):
-            p = paired(enc, "ours", b)
+        best = BEST_T2[enc]
+        pairs = [("ours", "asmil"), ("ours", best), ("ours", "abmil"), (best, "asmil"),  # pre-registered (H13)
+                 ("abmil_norm", "abmil"), ("abmil_norm", best), ("abmil_norm", "asmil"),  # the component that works
+                 ("ours_no_spatial", "ours"), ("abmil_spatial", "abmil"), ("asmil_norm", "asmil"),
+                 ("asmil_ln", "asmil")]
+        for a_, b_ in pairs:
+            p = paired(enc, a_, b_)
             if p:
-                rows.append({"encoder": enc, "comparison": f"ours − {b}", **p})
-        p = paired(enc, BEST_T2[enc], "asmil")
-        if p:
-            rows.append({"encoder": enc, "comparison": f"{BEST_T2[enc]} − asmil", **p})
+                rows.append({"encoder": enc, "comparison": f"{a_} − {b_}", **p})
     cmp_ = pd.DataFrame(rows)
     cmp_.to_csv(TAB / "task3_comparison.csv", index=False)
     if len(cmp_):
@@ -236,7 +238,8 @@ def task3():
         md["OOF Δ [95% bootstrap CI]"] = [f"{a:+.4f} [{lo:+.4f}, {hi:+.4f}]" for a, lo, hi in
                                           zip(cmp_.oof_delta, cmp_.boot_lo, cmp_.boot_hi)]
         md["Δ beyond fold std"] = cmp_.exceeds_fold_std.map({True: "yes", False: "no"})
-        out.append("### Paired comparisons (Δ = first − second; ± is the standard error over pairs)\n\n" + md[
+        out.append("### Paired comparisons (Δ = first − second; ± is the standard error over the 15 pairs; fold std ="
+                   " std of the first run's fold AUCs within a seed, averaged over seeds)\n\n" + md[
             ["encoder", "comparison", "Δ AUC (15 seed×fold pairs)", "fold std", "Δ beyond fold std", "w/t/l",
              "Wilcoxon p", "OOF Δ [95% bootstrap CI]"]].to_markdown(index=False, disable_numparse=True))
 
@@ -278,12 +281,13 @@ def task3():
     # 4. ASMIL diagnostics
     rows = []
     for enc in ("resnet50", "uni"):
-        for run in ("abmil", "asmil", "asmil_frozen_anchor", "asmil_no_kd"):
+        for run in ("abmil", "asmil", "asmil_frozen_anchor", "asmil_no_kd", "asmil_norm", "asmil_ln"):
             r = _row(RUNS, enc, run)
             if r:
+                dev = json.load(open(RUNS / enc / run / "summary.json")).get("gpu", "")
                 rows.append({"encoder": enc, "run": run, "CV AUC": pm(r["cv_auc"], r["seed_std"]),
                              "fold std": f"{r['fold_std']:.3f}", "brier": f"{r['brier']:.3f}",
-                             "time/fold (s)": f"{r['time_s']:.0f}"})
+                             "time/fold (s)": f"{r['time_s']:.0f}", "device": dev})
     if rows:
         out.append("### ASMIL diagnostics\n\n" + pd.DataFrame(rows).to_markdown(index=False, disable_numparse=True))
     text = "\n\n".join(out)

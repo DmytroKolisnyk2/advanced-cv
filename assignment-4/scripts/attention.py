@@ -101,7 +101,7 @@ def heatmaps(enc, runs):
     print("cases:", [(k, s) for k, s, _ in cases])
 
 
-def errors(enc, runs):
+def errors(enc, runs, tag=""):
     rows, per_slide = [], []
     for r in runs:
         df = oof_ensemble(enc, r)
@@ -158,17 +158,17 @@ def errors(enc, runs):
         plt.close(fig)
     res = pd.DataFrame(rows)
     TAB.mkdir(parents=True, exist_ok=True)
-    res.to_csv(TAB / f"errors_{enc}.csv", index=False)
+    res.to_csv(TAB / f"errors_{enc}{tag}.csv", index=False)
     allp = pd.concat(per_slide)
-    allp.to_csv(TAB / f"errors_per_slide_{enc}.csv")
+    allp.to_csv(TAB / f"errors_per_slide_{enc}{tag}.csv")
     hard = allp[allp.err != "correct"].groupby(level=0).agg(n_runs_wrong=("run", "count"), label=("label", "first"),
                                                             center=("center", "first"), n_patches=("n_patches", "first"))
-    hard.sort_values("n_runs_wrong", ascending=False).to_csv(TAB / f"hard_slides_{enc}.csv")
+    hard.sort_values("n_runs_wrong", ascending=False).to_csv(TAB / f"hard_slides_{enc}{tag}.csv")
     print(res.round(3).T.to_string())
     print("slides wrong for most runs:\n", hard.sort_values("n_runs_wrong", ascending=False).head(12))
 
 
-def stability(enc, runs):
+def stability(enc, runs, tag=""):
     rows = []
     fig, ax = plt.subplots(1, 2, figsize=(12, 4))
     for i, r in enumerate(runs):
@@ -204,12 +204,12 @@ def stability(enc, runs):
         a.legend(fontsize=7)
     fig.tight_layout()
     (FIG / enc).mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIG / enc / "stability_epochs.png", dpi=110)
+    fig.savefig(FIG / enc / f"stability_epochs{tag}.png", dpi=110)
     plt.close(fig)
     st = pd.DataFrame(rows)
     tab = st.groupby(["run", "label"])[["spearman", "top10_overlap"]].mean().unstack("label")
     tab.columns = [f"{m}_{'tumour' if l else 'normal'}" for m, l in tab.columns]
-    tab.to_csv(TAB / f"stability_seeds_{enc}.csv")
+    tab.to_csv(TAB / f"stability_seeds_{enc}{tag}.csv")
     print(tab.round(3))
 
 
@@ -218,5 +218,9 @@ if __name__ == "__main__":
     ap.add_argument("action", choices=["heatmaps", "errors", "stability"])
     ap.add_argument("--encoder", default="uni")
     ap.add_argument("--runs", nargs="+", default=["maxmil", "abmil", "clam_sb", "dsmil", "transmil"])
+    ap.add_argument("--tag", default="", help="suffix of the output files, e.g. _task3")
     a = ap.parse_args()
-    {"heatmaps": heatmaps, "errors": errors, "stability": stability}[a.action](a.encoder, a.runs)
+    if a.action == "heatmaps":
+        heatmaps(a.encoder, a.runs)
+    else:
+        {"errors": errors, "stability": stability}[a.action](a.encoder, a.runs, a.tag)
