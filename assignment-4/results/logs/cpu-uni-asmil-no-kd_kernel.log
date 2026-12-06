@@ -1,0 +1,29 @@
+2.11.0+cpu
+
+gpu0 exit code 0 after 24887s
+===== gpu0 log tail =====
+loaded 399 uni bags in 67s
+[uni/asmil_no_kd] seed 0 fold 0: auc 0.9986  1614s  nan MB
+[uni/asmil_no_kd] seed 0 fold 1: auc 1.0000  1591s  nan MB
+[uni/asmil_no_kd] seed 0 fold 2: auc 0.9943  1598s  nan MB
+[uni/asmil_no_kd] seed 0 fold 3: auc 0.9972  1623s  nan MB
+[uni/asmil_no_kd] seed 0 fold 4: auc 0.9804  1630s  nan MB
+[uni/asmil_no_kd] seed 1 fold 0: auc 0.9986  1653s  nan MB
+[uni/asmil_no_kd] seed 1 fold 1: auc 1.0000  1642s  nan MB
+[uni/asmil_no_kd] seed 1 fold 2: auc 0.9957  1611s  nan MB
+[uni/asmil_no_kd] seed 1 fold 3: auc 0.9986  1658s  nan MB
+[uni/asmil_no_kd] seed 1 fold 4: auc 0.9719  1643s  nan MB
+[uni/asmil_no_kd] seed 2 fold 0: auc 1.0000  1666s  nan MB
+[uni/asmil_no_kd] seed 2 fold 1: auc 1.0000  1653s  nan MB
+[uni/asmil_no_kd] seed 2 fold 2: auc 1.0000  1634s  nan MB
+[uni/asmil_no_kd] seed 2 fold 3: auc 0.9986  1675s  nan MB
+[uni/asmil_no_kd] seed 2 fold 4: auc 0.9874  1669s  nan MB
+[uni/asmil_no_kd] CV AUC 0.9947 +- 0.0018 (seeds), fold std 0.0081
+
+done
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 340843 bytes to __results__.html
