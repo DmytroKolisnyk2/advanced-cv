@@ -294,11 +294,17 @@ class ASMIL(MILModel):
       L_kd = -mean(A_anchor * log A_student).
     The released code only updates the EMA when the student weights contain NaN (so the anchor stays at its
     random initialisation); ``ema_update=False`` reproduces that, the default follows the paper.
+    ``in_norm`` (diagnostic, not part of ASMIL): "slide" standardises every feature over the patches of the slide,
+    "layernorm" applies a learnable LayerNorm to every patch; the anchor sees the same normalised input.
     """
 
     def __init__(self, d_in: int, dim: int = 128, n_token: int = 8, n_drop: int = 2, heads: int = 8,
-                 temp: float = 0.5, ema_decay: float = 0.999, ema_update: bool = True, kd_weight: float = 1.0):
+                 temp: float = 0.5, ema_decay: float = 0.999, ema_update: bool = True, kd_weight: float = 1.0,
+                 in_norm: str = "none"):
         super().__init__()
+        assert in_norm in ("none", "slide", "layernorm")
+        self.in_norm = in_norm
+        self.ln = nn.LayerNorm(d_in) if in_norm == "layernorm" else nn.Identity()
         self.part = _TokenAttention(d_in, dim, n_token, heads)
         self.bag_attention = MHAPool(dim, heads)
         self.cls = nn.Parameter(torch.zeros(1, dim))
@@ -315,13 +321,16 @@ class ASMIL(MILModel):
         return self
 
     def forward(self, x):
+        if self.in_norm == "slide":
+            x = (x - x.mean(0, keepdim=True)) / (x.std(0, keepdim=True) + 1e-3)
+        x = self.ln(x)
         _, feats, logits = self.part(x)
         if self.training and self.n_drop > 0:
             keep = torch.randperm(self.n_token, device=x.device)[self.n_drop:]
             feats = feats[keep]
         z, _ = self.bag_attention(self.cls, feats)
         a = torch.softmax(logits, -1).mean((0, 1))
-        return {"logit": self.classifier(z).squeeze(), "attn": a / a.sum(), "attn_logit": logits, "x": x}
+        return {"logit": self.classifier(z).squeeze(), "attn": a / a.sum(), "attn_logit": logits, "x": x.detach()}
 
     def loss(self, out, y):
         loss = bce(out["logit"], y)

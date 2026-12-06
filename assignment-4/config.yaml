@@ -42,6 +42,9 @@ runs:
   asmil:    {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5}}
   asmil_frozen_anchor: {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5, ema_update: false}}
   asmil_no_kd:         {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5, kd_weight: 0.0}}
+  # diagnostic (H15): ASMIL with standardised input; ResNet-50 features have patch norm 2.3 vs 39 for UNI
+  asmil_norm:          {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5, in_norm: slide}}
+  asmil_ln:            {method: asmil, model: {dim: 128, n_token: 8, n_drop: 2, temp: 0.5, in_norm: layernorm}}
   # ---- Task 3: our modification = ABMIL + slide_norm + spatial + topk + patch_drop; every component ablated
   #      alone on top of ABMIL ("+x") and removed from the full model ("ours_no_x")
   ours:            {method: ours, model: {slide_norm: true, spatial: true, topk: 8}, train: {patch_drop: 0.5}}

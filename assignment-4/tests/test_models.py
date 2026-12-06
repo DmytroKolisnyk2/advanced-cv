@@ -75,6 +75,21 @@ def test_asmil_anchor_ema_and_frozen():
         assert not any(p is q for p in m.parameters() for q in m.anchor[0].parameters())
 
 
+def test_asmil_input_norm_is_scale_invariant():
+    torch.manual_seed(0)
+    x = bag(30)
+    s, t = torch.rand(D) + 0.5, torch.randn(D)  # a per-dimension affine change (scanner/stain-like)
+    for norm in ("slide", "layernorm"):
+        m = ASMIL(D, dim=32, n_token=4, n_drop=1, heads=4, in_norm=norm).eval()
+        with torch.no_grad():
+            assert torch.allclose(m(x)["logit"], m(0.5 * x + 3.0)["logit"], atol=1e-2)  # global scale and shift
+            same = torch.allclose(m(x)["logit"], m(x * s + t)["logit"], atol=1e-2)
+        assert same == (norm == "slide")  # only the per-slide standardisation removes a per-dimension change
+        m.train()
+        out = m(x)
+        m.loss(out, torch.tensor(1)).backward()
+
+
 def test_spatial_context_uses_neighbours():
     torch.manual_seed(0)
     m = OursMIL(D, hidden=16, spatial=True, topk=2).eval()

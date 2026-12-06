@@ -1,0 +1,17 @@
+loaded 399 resnet50 bags in 73s
+[resnet50/asmil_no_kd] seed 0 fold 0: auc 0.4901  1595s  nan MB
+[resnet50/asmil_no_kd] seed 0 fold 1: auc 0.6108  1501s  nan MB
+[resnet50/asmil_no_kd] seed 0 fold 2: auc 0.6733  1477s  nan MB
+[resnet50/asmil_no_kd] seed 0 fold 3: auc 0.6918  1557s  nan MB
+[resnet50/asmil_no_kd] seed 0 fold 4: auc 0.6059  1529s  nan MB
+[resnet50/asmil_no_kd] seed 1 fold 0: auc 0.4886  1529s  nan MB
+[resnet50/asmil_no_kd] seed 1 fold 1: auc 0.6108  1552s  nan MB
+[resnet50/asmil_no_kd] seed 1 fold 2: auc 0.6832  1503s  nan MB
+[resnet50/asmil_no_kd] seed 1 fold 3: auc 0.7131  1545s  nan MB
+[resnet50/asmil_no_kd] seed 1 fold 4: auc 0.5652  1531s  nan MB
+[resnet50/asmil_no_kd] seed 2 fold 0: auc 0.4858  1551s  nan MB
+[resnet50/asmil_no_kd] seed 2 fold 1: auc 0.6037  1535s  nan MB
+[resnet50/asmil_no_kd] seed 2 fold 2: auc 0.6534  1476s  nan MB
+[resnet50/asmil_no_kd] seed 2 fold 3: auc 0.7003  1532s  nan MB
+[resnet50/asmil_no_kd] seed 2 fold 4: auc 0.5736  1542s  nan MB
+[resnet50/asmil_no_kd] CV AUC 0.6100 +- 0.0048 (seeds), fold std 0.0751

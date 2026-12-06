@@ -88,3 +88,19 @@ ResNet-50, by leave-one-center-out, and by calibration (Brier/NLL).
 
 **H14. ASMIL's collapse on ResNet-50 comes from the attention distillation:** without the KD term (kd_weight 0)
 it trains like ABMIL. The frozen-anchor variant (as in the released code) behaves like ASMIL.
+
+### First Block 3 result and a new hypothesis (written before the runs that test it)
+
+**H14 rejected.** Without the distillation term ASMIL on ResNet-50 is exactly as bad (`asmil_no_kd` CV AUC
+0.610 ± 0.005 vs 0.611 ± 0.008); train AUC stays at 0.5 for 30 epochs in both. The anchor is not the cause.
+
+**H15. ASMIL fails on ResNet-50 because of the scale of the input features, not because of its loss.** ResNet-50
+patch features (mean of post-ReLU layer-3 maps) have norm 2.3 and per-dimension std 0.06; UNI features have norm 39
+and std 1.2. In ASMIL the features go through a bias-free 1024 → 128 projection and then through the key/value
+projections of the token attention, whose biases (≈ ±0.09 at initialisation) are larger than the patch-dependent
+part of the keys and values. The attention is therefore uniform and the pooled token features are almost the same
+for every slide, so the classifier sees a constant and stays at the constant solution. ABMIL has the same input but
+its gated tanh/sigmoid attention and a direct classifier on the pooled embedding escape after ≈ 5 epochs (its train
+AUC is also ≈ 0.5 for the first 3–5 epochs). Prediction: standardising the input, either per slide (`asmil_norm`,
+the slide_norm component of our model) or with a per-patch LayerNorm (`asmil_ln`), makes ASMIL train on ResNet-50
+to a CV AUC ≥ 0.85; on UNI it changes the CV AUC by less than the fold std.
