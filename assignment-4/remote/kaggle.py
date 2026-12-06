@@ -5,7 +5,7 @@
     python remote/kaggle.py wait NAME        # poll until the session ends
     python remote/kaggle.py pull NAME        # download out.tar.gz, extract into results/, save the log
 
-The code (src/, scripts/, config.yaml, results/folds.csv) is zipped into the notebook source, so the notebook
+The code (src/, scripts/, config.yaml, results/folds*.csv) is zipped into the notebook source, so the notebook
 needs no internet. Commands for one GPU run sequentially; the two GPUs run in parallel. Everything written to
 results/ inside the notebook comes back in out.tar.gz, which is also refreshed every 20 minutes so that a session
 stopped at the 12-hour limit keeps the runs finished so far (run_cv writes its files after every seed).
@@ -103,7 +103,8 @@ def bundle() -> str:
         for p in list((ROOT / "src").rglob("*.py")) + list((ROOT / "scripts").rglob("*.py")):
             z.write(p, p.relative_to(ROOT))
         z.write(ROOT / "config.yaml", "config.yaml")
-        z.write(ROOT / "results" / "folds.csv", "results/folds.csv")
+        for f in sorted((ROOT / "results").glob("folds*.csv")):  # folds.csv and folds_loco.csv
+            z.write(f, f"results/{f.name}")
     return base64.b64encode(buf.getvalue()).decode()
 
 

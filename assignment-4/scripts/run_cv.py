@@ -27,7 +27,9 @@ def main():
     ap.add_argument("--folds", nargs="+", type=int, default=None, help="only these folds (timing checks)")
     a = ap.parse_args()
     cfg = load_config(a.config)
-    if a.folds_file:
+    if a.folds_file:  # must exist: a missing file would silently become a new stratified split
+        if not Path(a.folds_file).exists():
+            raise SystemExit(f"fold file {a.folds_file} not found")
         cfg["cv"]["folds_file"] = a.folds_file
     device = torch.device(a.device) if a.device else None
     t = time.time()
