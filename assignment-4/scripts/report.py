@@ -3,6 +3,7 @@
     python scripts/report.py summary        # results/tables/summary.{csv,md}
     python scripts/report.py curves         # train/val loss and AUC per epoch for each fold
     python scripts/report.py lb             # CV vs public AUC scatter and correlation
+    python scripts/report.py task3          # ablation table, paired comparisons, leave-one-center-out table
 """
 import json
 import sys
@@ -20,8 +21,14 @@ from scipy.stats import pearsonr, spearmanr  # noqa: E402
 
 RUNS, TAB, FIG = Path("results/runs"), Path("results/tables"), Path("results/figures")
 ORDER = ["meanpool_lr", "maxpool_lr", "meanpool_mlp", "maxpool_mlp", "maxmil", "abmil", "clam_sb", "dsmil", "transmil",
-         "asmil", "asmil_frozen_anchor", "ours", "ours_no_spatial", "ours_no_topk", "ours_no_drop", "ours_spatial_only",
-         "ours_topk_only", "abmil_drop_only"]
+         "asmil", "asmil_frozen_anchor", "asmil_no_kd", "abmil_norm", "abmil_spatial", "abmil_topk", "abmil_drop", "ours",
+         "ours_no_norm", "ours_no_spatial", "ours_no_topk", "ours_no_drop"]
+# Task 3: add-one-component (to ABMIL) and leave-one-component-out (from the full model) ablations
+ABLATION = [("abmil", "ABMIL (base)"), ("abmil_norm", "+ slide_norm"), ("abmil_spatial", "+ spatial"),
+            ("abmil_topk", "+ top-k branch"), ("abmil_drop", "+ patch_drop"), ("ours", "full model (all four)"),
+            ("ours_no_norm", "full − slide_norm"), ("ours_no_spatial", "full − spatial"), ("ours_no_topk", "full − top-k"),
+            ("ours_no_drop", "full − patch_drop")]
+BEST_T2 = {"resnet50": "transmil", "uni": "maxmil"}  # best Task 2 method by CV AUC
 
 
 def pm(m, s, d=3):
@@ -118,5 +125,158 @@ def lb():
               " private vs public spearman", spearmanr(z.public_auc, z.private_auc)[0])
 
 
+def _fold(root, enc, run):
+    f = root / enc / run / "fold_metrics.csv"
+    return pd.read_csv(f) if f.exists() else None
+
+
+def _oof_mean(root, enc, run):
+    o = pd.read_csv(root / enc / run / "oof.csv")
+    return o.groupby("slide_id").agg(label=("label", "first"), center=("center", "first"), prob=("prob", "mean"))
+
+
+def paired(enc, a, b, root=RUNS, n_boot=2000):
+    """a minus b on the same (seed, fold) pairs, plus a paired slide bootstrap of the seed-ensemble OOF AUC."""
+    from scipy.stats import wilcoxon
+    from sklearn.metrics import roc_auc_score
+    fa, fb = _fold(root, enc, a), _fold(root, enc, b)
+    if fa is None or fb is None:
+        return None
+    m = fa.merge(fb, on=["seed", "fold"], suffixes=("_a", "_b"))
+    d = m.auc_a - m.auc_b
+    try:
+        p_w = wilcoxon(d).pvalue if (d != 0).any() else 1.0
+    except ValueError:
+        p_w = np.nan
+    oa, ob = _oof_mean(root, enc, a), _oof_mean(root, enc, b).reindex(_oof_mean(root, enc, a).index)
+    y, pa, pb = oa.label.values, oa.prob.values, ob.prob.values
+    rng = np.random.default_rng(0)
+    boots = []
+    for _ in range(n_boot):
+        i = rng.integers(0, len(y), len(y))
+        if y[i].min() == y[i].max():
+            continue
+        boots.append(roc_auc_score(y[i], pa[i]) - roc_auc_score(y[i], pb[i]))
+    lo, hi = np.percentile(boots, [2.5, 97.5])
+    fold_std = m.groupby("seed").auc_a.std().mean()  # fold-to-fold std of a, averaged over seeds
+    return {"delta_auc": d.mean(), "delta_sd": d.std(), "se": d.std() / np.sqrt(len(d)), "wins": int((d > 0).sum()),
+            "ties": int((d == 0).sum()), "losses": int((d < 0).sum()), "wilcoxon_p": p_w, "fold_std_a": fold_std,
+            "exceeds_fold_std": abs(d.mean()) > fold_std, "oof_delta": roc_auc_score(y, pa) - roc_auc_score(y, pb),
+            "boot_lo": lo, "boot_hi": hi}
+
+
+def _row(root, enc, run):
+    f = root / enc / run / "summary.json"
+    if not f.exists():
+        return None
+    s = json.load(open(f))
+    return {"cv_auc": s["cv_auc_mean"], "seed_std": s["cv_auc_std_seeds"], "fold_std": s["cv_auc_std_folds"],
+            "pr_auc": s["oof_pr_auc_mean"], "spec@sens95": s["oof_spec_at_sens95_mean"], "brier": s["oof_brier_mean"],
+            "nll": s["oof_nll_mean"], "auc_c0": s["oof_auc_c0_mean"], "auc_c1": s["oof_auc_c1_mean"],
+            "time_s": s["train_time_s_per_fold"], "params": s.get("n_params")}
+
+
+def task3():
+    TAB.mkdir(parents=True, exist_ok=True)
+    out = []
+    # 1. ablation table, deltas paired against ABMIL and against the full model
+    rows = []
+    for enc in ("resnet50", "uni"):
+        for run, label in ABLATION:
+            r = _row(RUNS, enc, run)
+            if r is None:
+                continue
+            pa, pf = paired(enc, run, "abmil"), paired(enc, run, "ours")
+            rows.append({"encoder": enc, "run": run, "variant": label, **r,
+                         "d_vs_abmil": pa["delta_auc"] if pa and run != "abmil" else np.nan,
+                         "w/t/l_vs_abmil": f"{pa['wins']}/{pa['ties']}/{pa['losses']}" if pa and run != "abmil" else "",
+                         "d_vs_full": pf["delta_auc"] if pf and run != "ours" else np.nan})
+    abl = pd.DataFrame(rows)
+    abl.to_csv(TAB / "task3_ablation.csv", index=False)
+    md = abl.copy()
+    md["CV AUC"] = [pm(a, b) for a, b in zip(abl.cv_auc, abl.seed_std)]
+    for c in ("fold_std", "pr_auc", "spec@sens95", "brier", "auc_c0", "d_vs_abmil", "d_vs_full"):
+        md[c] = abl[c].map(lambda v: "" if pd.isna(v) else f"{v:+.3f}" if c.startswith("d_") else f"{v:.3f}")
+    md["time/fold (s)"] = abl.time_s.map("{:.0f}".format)
+    cols = ["encoder", "variant", "CV AUC", "fold_std", "d_vs_abmil", "w/t/l_vs_abmil", "d_vs_full", "pr_auc",
+            "spec@sens95", "brier", "auc_c0", "time/fold (s)"]
+    out.append("### Ablation\n\n" + md[cols].to_markdown(index=False))
+
+    # 2. ours vs ASMIL vs best Task 2 method (and vs ABMIL), paired
+    rows = []
+    for enc in ("resnet50", "uni"):
+        for b in ("asmil", BEST_T2[enc], "abmil"):
+            p = paired(enc, "ours", b)
+            if p:
+                rows.append({"encoder": enc, "comparison": f"ours − {b}", **p})
+        p = paired(enc, BEST_T2[enc], "asmil")
+        if p:
+            rows.append({"encoder": enc, "comparison": f"{BEST_T2[enc]} − asmil", **p})
+    cmp_ = pd.DataFrame(rows)
+    cmp_.to_csv(TAB / "task3_comparison.csv", index=False)
+    if len(cmp_):
+        md = cmp_.copy()
+        md["Δ AUC (15 seed×fold pairs)"] = [f"{a:+.4f} ± {b:.4f}" for a, b in zip(cmp_.delta_auc, cmp_.se)]
+        md["fold std"] = cmp_.fold_std_a.map("{:.4f}".format)
+        md["w/t/l"] = [f"{a}/{b}/{c}" for a, b, c in zip(cmp_.wins, cmp_.ties, cmp_.losses)]
+        md["Wilcoxon p"] = cmp_.wilcoxon_p.map("{:.3f}".format)
+        md["OOF Δ [95% bootstrap CI]"] = [f"{a:+.4f} [{lo:+.4f}, {hi:+.4f}]" for a, lo, hi in
+                                          zip(cmp_.oof_delta, cmp_.boot_lo, cmp_.boot_hi)]
+        md["Δ beyond fold std"] = cmp_.exceeds_fold_std.map({True: "yes", False: "no"})
+        out.append("### Paired comparisons (Δ = first − second; ± is the standard error over pairs)\n\n" + md[
+            ["encoder", "comparison", "Δ AUC (15 seed×fold pairs)", "fold std", "Δ beyond fold std", "w/t/l",
+             "Wilcoxon p", "OOF Δ [95% bootstrap CI]"]].to_markdown(index=False))
+
+    # 3. leave-one-center-out: fold f = trained on the other center, evaluated on center f
+    loco = Path("results/runs_loco")
+    rows = []
+    for f in sorted(loco.glob("*/*/fold_metrics.csv")):
+        enc, run = f.parts[-3], f.parts[-2]
+        d = pd.read_csv(f)
+        g = d.groupby("fold")
+        r = {"encoder": enc, "run": run}
+        for c in (0, 1):
+            if c in g.groups:
+                x = g.get_group(c)
+                r[f"test_c{c}_auc"] = x.auc.mean()
+                r[f"test_c{c}_sd"] = x.auc.std()
+                r[f"test_c{c}_bal_acc"] = x.bal_acc.mean()
+                r[f"test_c{c}_brier"] = x.brier.mean()
+        std_cv = _row(RUNS, enc, run)
+        if std_cv:
+            r["cv_auc_c0"], r["cv_auc_c1"] = std_cv["auc_c0"], std_cv["auc_c1"]
+        rows.append(r)
+    if rows:
+        lo_ = pd.DataFrame(rows)
+        lo_["order"] = lo_.run.map({r: i for i, r in enumerate(ORDER)}).fillna(99)
+        lo_ = lo_.sort_values(["encoder", "order"]).drop(columns="order")
+        lo_.to_csv(TAB / "task3_loco.csv", index=False)
+        md = lo_.copy()
+        for c in (0, 1):
+            md[f"train c{1 - c} → test c{c}"] = [pm(a, b) for a, b in zip(lo_[f"test_c{c}_auc"], lo_[f"test_c{c}_sd"])]
+            md[f"in-distribution c{c}"] = lo_.get(f"cv_auc_c{c}", pd.Series(np.nan, index=lo_.index)).map(
+                lambda v: "" if pd.isna(v) else f"{v:.3f}")
+            md[f"bal acc c{c}"] = lo_[f"test_c{c}_bal_acc"].map("{:.3f}".format)
+        cols = ["encoder", "run", "train c1 → test c0", "in-distribution c0", "bal acc c0", "train c0 → test c1",
+                "in-distribution c1", "bal acc c1"]
+        out.append("### Leave-one-center-out (AUC mean ± std over 3 seeds; in-distribution = per-center OOF AUC of "
+                   "the stratified CV)\n\n" + md[cols].to_markdown(index=False))
+
+    # 4. ASMIL diagnostics
+    rows = []
+    for enc in ("resnet50", "uni"):
+        for run in ("abmil", "asmil", "asmil_frozen_anchor", "asmil_no_kd"):
+            r = _row(RUNS, enc, run)
+            if r:
+                rows.append({"encoder": enc, "run": run, "CV AUC": pm(r["cv_auc"], r["seed_std"]),
+                             "fold std": f"{r['fold_std']:.3f}", "brier": f"{r['brier']:.3f}",
+                             "time/fold (s)": f"{r['time_s']:.0f}"})
+    if rows:
+        out.append("### ASMIL diagnostics\n\n" + pd.DataFrame(rows).to_markdown(index=False))
+    text = "\n\n".join(out)
+    (TAB / "task3.md").write_text(text)
+    print(text)
+
+
 if __name__ == "__main__":
-    {"summary": summary, "curves": curves, "lb": lb}[sys.argv[1]]()
+    {"summary": summary, "curves": curves, "lb": lb, "task3": task3}[sys.argv[1]]()
