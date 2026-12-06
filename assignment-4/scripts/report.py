@@ -70,7 +70,7 @@ def summary():
     if "public_auc" in md:
         md["public"] = df.public_auc.map(lambda v: "" if pd.isna(v) else f"{v:.3f}")
         cols.append("public")
-    (TAB / "summary.md").write_text(md[cols].to_markdown(index=False))
+    (TAB / "summary.md").write_text(md[cols].to_markdown(index=False, disable_numparse=True))
     print(md[cols].to_string(index=False))
     return df
 
@@ -119,6 +119,19 @@ def lb():
     (FIG / "lb").mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG / "lb" / "cv_vs_public.png", dpi=120)
     print(f"n={len(log)} pearson={r_p:.3f} spearman={r_s:.3f}")
+    ns = log[log.public_auc < 1]
+    r_ns = spearmanr(ns.cv_auc_oof_ensemble, ns.public_auc)[0] if len(ns) > 2 else np.nan
+    t = log.sort_values("cv_auc_oof_ensemble", ascending=False)
+    md = pd.DataFrame({"submission": t["name"], "runs": t.runs.str.replace("+", " + ", regex=False),
+                       "CV AUC (OOF, as submitted)": t.cv_auc_oof_ensemble.map("{:.3f}".format),
+                       "CV AUC (fold mean)": t.cv_auc_fold_mean.map("{:.3f}".format),
+                       "public AUC": t.public_auc.map("{:.3f}".format),
+                       "private AUC": t.private_auc.map(lambda v: "" if pd.isna(v) else f"{v:.3f}")})
+    text = (md.to_markdown(index=False, disable_numparse=True) + f"\n\nCV vs public over {len(log)} submissions: Pearson {r_p:.2f}, "
+            f"Spearman {r_s:.2f}; over the {len(ns)} submissions below 1.000: Spearman {r_ns:.2f}. "
+            f"Mean public − CV for those: {(ns.public_auc - ns.cv_auc_oof_ensemble).mean():+.3f}.")
+    (TAB / "lb.md").write_text(text)
+    print(text)
     if "private_auc" in log and log.private_auc.notna().sum() > 2:
         z = log.dropna(subset=["private_auc"])
         print("private vs CV  spearman", spearmanr(z.cv_auc_oof_ensemble, z.private_auc)[0],
@@ -200,7 +213,7 @@ def task3():
     md["time/fold (s)"] = abl.time_s.map("{:.0f}".format)
     cols = ["encoder", "variant", "CV AUC", "fold_std", "d_vs_abmil", "w/t/l_vs_abmil", "d_vs_full", "pr_auc",
             "spec@sens95", "brier", "auc_c0", "time/fold (s)"]
-    out.append("### Ablation\n\n" + md[cols].to_markdown(index=False))
+    out.append("### Ablation\n\n" + md[cols].to_markdown(index=False, disable_numparse=True))
 
     # 2. ours vs ASMIL vs best Task 2 method (and vs ABMIL), paired
     rows = []
@@ -225,7 +238,7 @@ def task3():
         md["Δ beyond fold std"] = cmp_.exceeds_fold_std.map({True: "yes", False: "no"})
         out.append("### Paired comparisons (Δ = first − second; ± is the standard error over pairs)\n\n" + md[
             ["encoder", "comparison", "Δ AUC (15 seed×fold pairs)", "fold std", "Δ beyond fold std", "w/t/l",
-             "Wilcoxon p", "OOF Δ [95% bootstrap CI]"]].to_markdown(index=False))
+             "Wilcoxon p", "OOF Δ [95% bootstrap CI]"]].to_markdown(index=False, disable_numparse=True))
 
     # 3. leave-one-center-out: fold f = trained on the other center, evaluated on center f
     loco = Path("results/runs_loco")
@@ -260,7 +273,7 @@ def task3():
         cols = ["encoder", "run", "train c1 → test c0", "in-distribution c0", "bal acc c0", "train c0 → test c1",
                 "in-distribution c1", "bal acc c1"]
         out.append("### Leave-one-center-out (AUC mean ± std over 3 seeds; in-distribution = per-center OOF AUC of "
-                   "the stratified CV)\n\n" + md[cols].to_markdown(index=False))
+                   "the stratified CV)\n\n" + md[cols].to_markdown(index=False, disable_numparse=True))
 
     # 4. ASMIL diagnostics
     rows = []
@@ -272,7 +285,7 @@ def task3():
                              "fold std": f"{r['fold_std']:.3f}", "brier": f"{r['brier']:.3f}",
                              "time/fold (s)": f"{r['time_s']:.0f}"})
     if rows:
-        out.append("### ASMIL diagnostics\n\n" + pd.DataFrame(rows).to_markdown(index=False))
+        out.append("### ASMIL diagnostics\n\n" + pd.DataFrame(rows).to_markdown(index=False, disable_numparse=True))
     text = "\n\n".join(out)
     (TAB / "task3.md").write_text(text)
     print(text)
