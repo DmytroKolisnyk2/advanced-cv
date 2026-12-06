@@ -21,7 +21,7 @@ from scipy.stats import pearsonr, spearmanr  # noqa: E402
 
 RUNS, TAB, FIG = Path("results/runs"), Path("results/tables"), Path("results/figures")
 ORDER = ["meanpool_lr", "maxpool_lr", "meanpool_mlp", "maxpool_mlp", "maxmil", "abmil", "clam_sb", "dsmil", "transmil",
-         "asmil", "asmil_frozen_anchor", "asmil_no_kd", "abmil_norm", "abmil_spatial", "abmil_topk", "abmil_drop", "ours",
+         "asmil", "asmil_frozen_anchor", "asmil_no_kd", "asmil_norm", "asmil_ln", "abmil_norm", "abmil_gstd", "abmil_ln", "abmil_spatial", "abmil_topk", "abmil_drop", "ours",
          "ours_no_norm", "ours_no_spatial", "ours_no_topk", "ours_no_drop"]
 # Task 3: add-one-component (to ABMIL) and leave-one-component-out (from the full model) ablations
 ABLATION = [("abmil", "ABMIL (base)"), ("abmil_norm", "+ slide_norm"), ("abmil_spatial", "+ spatial"),
@@ -256,7 +256,9 @@ def task3():
         pairs = [("ours", "asmil"), ("ours", best), ("ours", "abmil"), (best, "asmil"),  # pre-registered (H13)
                  ("abmil_norm", "abmil"), ("abmil_norm", best), ("abmil_norm", "asmil"),  # the component that works
                  ("ours_no_spatial", "ours"), ("abmil_spatial", "abmil"), ("asmil_norm", "asmil"),
-                 ("asmil_ln", "asmil")]
+                 ("asmil_ln", "asmil"),
+                 ("abmil_gstd", "abmil"), ("abmil_ln", "abmil"),  # H16: normalisation controls
+                 ("abmil_norm", "abmil_gstd"), ("abmil_norm", "abmil_ln")]
         for a_, b_ in pairs:
             p = paired(enc, a_, b_)
             if p:
@@ -311,6 +313,26 @@ def task3():
                 "in-distribution c1", "bal acc c1"]
         out.append("### Leave-one-center-out (AUC mean ± std over 3 seeds; in-distribution = per-center OOF AUC of "
                    "the stratified CV)\n\n" + md[cols].to_markdown(index=False, disable_numparse=True))
+        # paired by (seed, test center): the same 3 seeds x 2 centers for both runs
+        rows = []
+        for enc in sorted(lo_.encoder.unique()):
+            for a_, b_ in [("abmil_norm", "abmil"), ("abmil_gstd", "abmil"), ("abmil_ln", "abmil"),
+                           ("abmil_norm", "abmil_gstd"), ("abmil_norm", "abmil_ln"), ("ours", "ours_no_norm"),
+                           ("abmil_norm", "transmil"), ("asmil_norm", "asmil")]:
+                fa, fb = loco / enc / a_ / "fold_metrics.csv", loco / enc / b_ / "fold_metrics.csv"
+                if not (fa.exists() and fb.exists()):
+                    continue
+                m = pd.read_csv(fa).merge(pd.read_csv(fb), on=["seed", "fold"], suffixes=("_a", "_b"))
+                d = m.auc_a - m.auc_b
+                r = {"encoder": enc, "comparison": f"{a_} − {b_}", "pairs": len(d), "w/t/l": f"{(d > 1e-4).sum()}/"
+                     f"{(d.abs() <= 1e-4).sum()}/{(d < -1e-4).sum()}"}
+                for c in (0, 1):
+                    dc = d[m.fold == c]
+                    r[f"Δ test c{c}"] = f"{dc.mean():+.3f} ± {dc.std():.3f}" if len(dc) else ""
+                rows.append(r)
+        if rows:
+            out.append("### Leave-one-center-out, paired (Δ = first − second, mean ± std over 3 seeds)\n\n"
+                       + pd.DataFrame(rows).to_markdown(index=False, disable_numparse=True))
 
     # 4. ASMIL diagnostics
     rows = []
