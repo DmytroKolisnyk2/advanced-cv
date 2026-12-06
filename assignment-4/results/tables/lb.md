@@ -4,10 +4,11 @@
 | uni_ens4        | uni/maxmil + uni/transmil + uni/asmil + uni/abmil | 0.993                        | 0.994                | 1.000        |               |
 | uni_transmil    | uni/transmil                                      | 0.993                        | 0.994                | 1.000        |               |
 | uni_abmil       | uni/abmil                                         | 0.990                        | 0.991                | 1.000        |               |
+| r50_abmil_norm  | resnet50/abmil_norm                               | 0.928                        | 0.924                | 0.898        |               |
 | r50_transmil    | resnet50/transmil                                 | 0.922                        | 0.894                | 0.863        |               |
 | r50_abmil       | resnet50/abmil                                    | 0.857                        | 0.884                | 0.836        |               |
 | r50_clam_sb     | resnet50/clam_sb                                  | 0.852                        | 0.871                | 0.797        |               |
 | uni_meanpool_lr | uni/meanpool_lr                                   | 0.797                        | 0.801                | 0.800        |               |
 | r50_maxmil      | resnet50/maxmil                                   | 0.653                        | 0.657                | 0.702        |               |
 
-CV vs public over 9 submissions: Pearson 0.96, Spearman 0.94; over the 5 submissions below 1.000: Spearman 0.90. Mean public − CV for those: -0.017.
+CV vs public over 10 submissions: Pearson 0.96, Spearman 0.96; over the 6 submissions below 1.000: Spearman 0.94. Mean public − CV for those: -0.019.
