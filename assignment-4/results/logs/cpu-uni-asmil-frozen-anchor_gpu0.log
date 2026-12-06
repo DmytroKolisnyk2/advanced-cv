@@ -1,0 +1,17 @@
+loaded 399 uni bags in 36s
+[uni/asmil_frozen_anchor] seed 0 fold 0: auc 0.9972  1576s  nan MB
+[uni/asmil_frozen_anchor] seed 0 fold 1: auc 1.0000  1586s  nan MB
+[uni/asmil_frozen_anchor] seed 0 fold 2: auc 0.9957  1584s  nan MB
+[uni/asmil_frozen_anchor] seed 0 fold 3: auc 0.9943  1623s  nan MB
+[uni/asmil_frozen_anchor] seed 0 fold 4: auc 0.9818  1680s  nan MB
+[uni/asmil_frozen_anchor] seed 1 fold 0: auc 0.9972  1706s  nan MB
+[uni/asmil_frozen_anchor] seed 1 fold 1: auc 1.0000  1696s  nan MB
+[uni/asmil_frozen_anchor] seed 1 fold 2: auc 0.9943  1652s  nan MB
+[uni/asmil_frozen_anchor] seed 1 fold 3: auc 0.9986  1704s  nan MB
+[uni/asmil_frozen_anchor] seed 1 fold 4: auc 0.9818  1709s  nan MB
+[uni/asmil_frozen_anchor] seed 2 fold 0: auc 0.9986  1753s  nan MB
+[uni/asmil_frozen_anchor] seed 2 fold 1: auc 0.9986  1710s  nan MB
+[uni/asmil_frozen_anchor] seed 2 fold 2: auc 0.9986  1701s  nan MB
+[uni/asmil_frozen_anchor] seed 2 fold 3: auc 0.9986  1758s  nan MB
+[uni/asmil_frozen_anchor] seed 2 fold 4: auc 0.9818  1774s  nan MB
+[uni/asmil_frozen_anchor] CV AUC 0.9945 +- 0.0006 (seeds), fold std 0.0066
