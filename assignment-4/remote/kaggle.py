@@ -7,7 +7,8 @@
 
 The code (src/, scripts/, config.yaml, results/folds.csv) is zipped into the notebook source, so the notebook
 needs no internet. Commands for one GPU run sequentially; the two GPUs run in parallel. Everything written to
-results/ inside the notebook comes back in out.tar.gz.
+results/ inside the notebook comes back in out.tar.gz, which is also refreshed every 20 minutes so that a session
+stopped at the 12-hour limit keeps the runs finished so far (run_cv writes its files after every seed).
 """
 from __future__ import annotations
 
@@ -47,6 +48,25 @@ print(subprocess.run("nvidia-smi --query-gpu=name,memory.total --format=csv; pyt
                      shell=True, capture_output=True, text=True).stdout, flush=True)
 os.makedirs("results/logs", exist_ok=True)
 t0 = time.time()
+
+
+def save():  # results/ -> /kaggle/working/out.tar.gz (atomic), so a session stopped at the time limit keeps them
+    with tarfile.open("/kaggle/working/out.tmp.tar.gz", "w:gz") as tar:
+        tar.add("results", arcname="results")
+    os.replace("/kaggle/working/out.tmp.tar.gz", "/kaggle/working/out.tar.gz")
+
+
+def autosave(every=1200):
+    while True:
+        time.sleep(every)
+        try:
+            save()
+        except Exception as e:  # a file being written while archived; the next round catches it
+            print("autosave failed:", e, flush=True)
+
+
+import threading
+threading.Thread(target=autosave, daemon=True).start()
 procs = []
 for gpu, cmds in enumerate(JOBS):
     if not cmds:
@@ -61,8 +81,7 @@ for gpu, p in procs:
 for gpu, _ in procs:
     print(f"===== gpu{{gpu}} log tail =====")
     print("".join(open(f"results/logs/{name}_gpu{{gpu}}.log").readlines()[-60:]), flush=True)
-with tarfile.open("/kaggle/working/out.tar.gz", "w:gz") as tar:
-    tar.add("results", arcname="results")
+save()
 print("done", flush=True)
 '''
 
