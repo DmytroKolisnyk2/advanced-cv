@@ -189,6 +189,40 @@ def _row(root, enc, run):
             "time_s": s["train_time_s_per_fold"], "params": s.get("n_params")}
 
 
+def ablation_figure():
+    """Paired AUC differences of every ablation variant vs ABMIL: one dot per (seed, fold), bar = mean."""
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.6))
+    for ax, enc in zip(axes, ("resnet50", "uni")):
+        base = _fold(RUNS, enc, "abmil")
+        labels = []
+        for i, (run, label) in enumerate([r for r in ABLATION if r[0] != "abmil"]):
+            f = _fold(RUNS, enc, run)
+            if f is None:
+                continue
+            d = f.merge(base, on=["seed", "fold"], suffixes=("", "_b"))
+            dd = (d.auc - d.auc_b).values
+            y = len(labels)
+            jitter = np.random.default_rng(i).uniform(-0.18, 0.18, len(dd))
+            ax.scatter(dd, y + jitter, s=22, color="#257de0", alpha=0.75, edgecolor="white", linewidth=0.6, zorder=3)
+            ax.plot([dd.mean()] * 2, [y - 0.32, y + 0.32], color="#191919", lw=2.5, zorder=4)
+            ax.text(1.01, y, f"{dd.mean():+.3f}", fontsize=8, color="#191919", ha="left", va="center",
+                    transform=ax.get_yaxis_transform())  # mean, in a column right of the plot
+            labels.append(label)
+        ax.axvline(0, color="#999999", lw=1, zorder=1)
+        ax.axhline(3.5, color="#dddddd", lw=1, zorder=1)
+        ax.set_yticks(range(len(labels)), labels, fontsize=8)
+        ax.invert_yaxis()
+        ax.grid(axis="x", color="#eeeeee", lw=0.8, zorder=0)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.set_xlabel("fold AUC minus ABMIL fold AUC (same seed and fold)")
+        ax.set_title(f"{enc}: 15 paired differences per variant (bar and number = mean)", fontsize=10)
+    fig.tight_layout(w_pad=4)
+    (FIG / "task3").mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIG / "task3" / "ablation_paired.png", dpi=130)
+    plt.close(fig)
+
+
 def task3():
     TAB.mkdir(parents=True, exist_ok=True)
     out = []
@@ -290,6 +324,7 @@ def task3():
                              "time/fold (s)": f"{r['time_s']:.0f}", "device": dev})
     if rows:
         out.append("### ASMIL diagnostics\n\n" + pd.DataFrame(rows).to_markdown(index=False, disable_numparse=True))
+    ablation_figure()
     text = "\n\n".join(out)
     (TAB / "task3.md").write_text(text)
     print(text)
