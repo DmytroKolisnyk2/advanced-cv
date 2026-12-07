@@ -21,7 +21,8 @@ from scipy.stats import pearsonr, spearmanr  # noqa: E402
 
 RUNS, TAB, FIG = Path("results/runs"), Path("results/tables"), Path("results/figures")
 ORDER = ["meanpool_lr", "maxpool_lr", "meanpool_mlp", "maxpool_mlp", "maxmil", "abmil", "clam_sb", "dsmil", "transmil",
-         "asmil", "asmil_frozen_anchor", "asmil_no_kd", "asmil_norm", "asmil_ln", "abmil_norm", "abmil_gstd", "abmil_ln", "abmil_spatial", "abmil_topk", "abmil_drop", "ours",
+         "asmil", "asmil_frozen_anchor", "asmil_no_kd", "asmil_norm", "asmil_ln", "maxmil_gstd", "clam_sb_gstd",
+         "dsmil_gstd", "transmil_gstd", "abmil_norm", "abmil_gstd", "abmil_ln", "abmil_spatial", "abmil_topk", "abmil_drop", "ours",
          "ours_no_norm", "ours_no_spatial", "ours_no_topk", "ours_no_drop"]
 # Task 3: add-one-component (to ABMIL) and leave-one-component-out (from the full model) ablations
 ABLATION = [("abmil", "ABMIL (base)"), ("abmil_norm", "+ slide_norm"), ("abmil_spatial", "+ spatial"),
@@ -258,7 +259,9 @@ def task3():
                  ("ours_no_spatial", "ours"), ("abmil_spatial", "abmil"), ("asmil_norm", "asmil"),
                  ("asmil_ln", "asmil"),
                  ("abmil_gstd", "abmil"), ("abmil_ln", "abmil"),  # H16: normalisation controls
-                 ("abmil_norm", "abmil_gstd"), ("abmil_norm", "abmil_ln")]
+                 ("abmil_norm", "abmil_gstd"), ("abmil_norm", "abmil_ln"),
+                 ("maxmil_gstd", "maxmil"), ("clam_sb_gstd", "clam_sb"), ("dsmil_gstd", "dsmil"),  # H17
+                 ("transmil_gstd", "transmil"), ("transmil_gstd", "abmil_gstd"), ("maxmil_gstd", "abmil_gstd")]
         for a_, b_ in pairs:
             p = paired(enc, a_, b_)
             if p:
@@ -318,7 +321,9 @@ def task3():
         for enc in sorted(lo_.encoder.unique()):
             for a_, b_ in [("abmil_norm", "abmil"), ("abmil_gstd", "abmil"), ("abmil_ln", "abmil"),
                            ("abmil_norm", "abmil_gstd"), ("abmil_norm", "abmil_ln"), ("ours", "ours_no_norm"),
-                           ("abmil_norm", "transmil"), ("asmil_norm", "asmil")]:
+                           ("abmil_norm", "transmil"), ("asmil_norm", "asmil"), ("maxmil_gstd", "maxmil"),
+                           ("clam_sb_gstd", "clam_sb"), ("dsmil_gstd", "dsmil"), ("transmil_gstd", "transmil"),
+                           ("maxmil_gstd", "abmil_gstd")]:
                 fa, fb = loco / enc / a_ / "fold_metrics.csv", loco / enc / b_ / "fold_metrics.csv"
                 if not (fa.exists() and fb.exists()):
                     continue
@@ -398,7 +403,10 @@ ENSEMBLES = {
     "resnet50": [["abmil_norm"], ["abmil_gstd"], ["abmil_ln"], ["abmil_norm", "abmil_gstd"],
                  ["abmil_norm", "abmil_gstd", "abmil_ln"], ["abmil_norm", "abmil_gstd", "abmil_ln", "ours"],
                  ["transmil_gstd"], ["abmil_gstd", "transmil_gstd"], ["abmil_norm", "abmil_gstd", "transmil_gstd"],
-                 ["abmil_norm", "abmil_gstd", "abmil_ln", "transmil_gstd"], ["transmil"]],
+                 ["abmil_norm", "abmil_gstd", "abmil_ln", "transmil_gstd"], ["transmil"],
+                 ["maxmil_gstd"], ["clam_sb_gstd"], ["maxmil_gstd", "abmil_gstd"], ["maxmil_gstd", "abmil_norm"],
+                 ["maxmil_gstd", "abmil_norm", "abmil_gstd"], ["maxmil_gstd", "clam_sb_gstd"],
+                 ["maxmil_gstd", "abmil_norm", "abmil_gstd", "clam_sb_gstd"]],
 }
 
 
@@ -434,5 +442,50 @@ def ens():
     print(text)
 
 
+PSEUDO_RUNS = ["maxmil", "abmil", "clam_sb", "dsmil", "transmil", "abmil_norm", "abmil_gstd", "abmil_ln", "ours",
+               "maxmil_gstd", "clam_sb_gstd", "dsmil_gstd", "transmil_gstd", "abmil_norm+abmil_gstd",
+               "maxmil_gstd+abmil_norm"]
+
+
+def pseudo():
+    """ResNet-50 test AUC per test center against pseudo-labels from the UNI models (mean of the UNI MaxMIL and ABMIL
+    test predictions > 0.5; both score 1.000 on the public part). A proxy for the hidden labels on all 129 test
+    slides, including the center-1 slides of the new scan batch (section 2.2); it is checked against the public AUC."""
+    from scipy.stats import rankdata
+    from sklearn.metrics import roc_auc_score
+    t = pd.read_csv("data/test.csv").set_index("slide_id")
+
+    def tp(enc, r):
+        return pd.read_csv(RUNS / enc / r / "test_pred.csv").groupby("slide_id").prob.mean().reindex(t.index)
+
+    u = (tp("uni", "maxmil") + tp("uni", "abmil")) / 2
+    y = (u > 0.5).astype(int)
+    rows = []
+    for name in PSEUDO_RUNS:
+        parts = [tp("resnet50", r) for r in name.split("+")]
+        p = pd.Series(sum(rankdata(x) for x in parts) / len(parts), index=t.index)
+        row = {"run": name.replace("+", " + "), "test AUC (all 129)": roc_auc_score(y, p)}
+        for c in (0, 1):
+            m = t.center == c
+            row[f"test c{c}"] = roc_auc_score(y[m], p[m])
+            row[f"sens@0.5 c{c}"] = (parts[0][m & (y == 1)] > 0.5).mean() if len(parts) == 1 else np.nan
+        rows.append(row)
+    r = pd.DataFrame(rows)
+    lb_ = pd.read_csv("results/submissions/log.csv")
+    lb_ = lb_[lb_.runs.str.startswith("resnet50") & lb_.public_auc.notna()]
+    key = lb_.runs.str.replace("resnet50/", "").str.replace("+", " + ")
+    m = lb_.assign(run=key).merge(r, on="run")
+    rho, rr = spearmanr(m["test AUC (all 129)"], m.public_auc)[0], pearsonr(m["test AUC (all 129)"], m.public_auc)[0]
+    r = r.merge(lb_.assign(run=key)[["run", "public_auc"]], on="run", how="left")
+    r.to_csv(TAB / "test_pseudo.csv", index=False)
+    text = (f"### ResNet-50 test AUC against UNI pseudo-labels ({y.sum()} of {len(y)} positive; "
+            f"{int(((u > 0.2) & (u < 0.8)).sum())} with a UNI score in 0.2-0.8)\n\n"
+            + r.round(3).to_markdown(index=False)
+            + f"\n\nAgreement with the public AUC over {len(m)} ResNet-50 submissions: Spearman {rho:.2f}, "
+              f"Pearson {rr:.2f}.\n")
+    (TAB / "test_pseudo.md").write_text(text)
+    print(text)
+
+
 if __name__ == "__main__":
-    {"summary": summary, "curves": curves, "lb": lb, "task3": task3, "calib": calib, "ens": ens}[sys.argv[1]]()
+    {"summary": summary, "curves": curves, "lb": lb, "task3": task3, "calib": calib, "ens": ens, "pseudo": pseudo}[sys.argv[1]]()

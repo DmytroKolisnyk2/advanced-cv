@@ -174,3 +174,22 @@ unseen center is far below what the AUC allows (UNI ASMIL: AUC 0.70, balanced ac
 correction on the test center fixes most of this: shift the threshold so that the predicted positive rate on the
 test center equals the training prevalence (≈ 0.41). Prediction: this raises the mean leave-one-center-out
 balanced accuracy over all runs, and it does not lower it for any run by more than 0.02.
+
+## Outcomes of Block 4
+
+* **H17 rejected as stated; its premise confirmed more strongly than predicted** (README 8.8).
+  * CLAM-SB +0.047 ± 0.018 (12/0/3) and DSMIL +0.038 ± 0.017 (11/0/4) on the 5-fold CV: as predicted.
+  * MaxMIL +0.277 ± 0.025 (15/0/0, 0.657 → 0.935): the prediction "< 0.02" failed. Its failure was not the max over
+    noisy patch scores. Raw-feature MaxMIL underfits (train AUC 0.73 after 30 epochs).
+  * TransMIL −0.010 ± 0.015 (7/0/8): the prediction "≥ +0.02" failed. It is the only aggregator that already fit
+    the raw features.
+  * Leave-one-center-out: CLAM-SB +0.29 / +0.20 (6/0/0), as predicted. DSMIL +0.02 ± 0.16 (test c0) and +0.25
+    (test c1): only one direction.
+  * Ranking: standardised TransMIL is 0.042 ± 0.017 below standardised ABMIL (2/0/13), outside the predicted ±0.02.
+  * Not predicted: standardised MaxMIL is the best ResNet-50 model by CV and under leave-one-center-out, but scores
+    0.818 on the public part. Pseudo-labels from the UNI models put its loss on the center-1 test slides, a scan
+    batch that no training slide shares (0.951 on test center 0, 0.797 on test center 1).
+* **H18 partly confirmed.** The prior-matched threshold raises the mean leave-one-center-out balanced accuracy
+  (+0.021 ResNet-50, +0.028 UNI, 56 (run, center) cells). The second prediction fails: five ResNet-50 cells lose
+  0.025–0.046 (ABMIL, ABMIL LayerNorm, ours on test c0; ABMIL global std, ours − slide_norm on test c1). Post hoc:
+  the gain grows with the miscalibration of the 0.5 threshold (correlation 0.63).

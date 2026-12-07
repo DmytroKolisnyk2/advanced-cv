@@ -1,0 +1,63 @@
+{
+  "n_seeds": 3,
+  "cv_auc_mean": 0.9003087451261239,
+  "cv_auc_std_seeds": 0.00826131482546821,
+  "cv_auc_std_folds": 0.015501872832283756,
+  "train_time_s_per_fold": 19.30591917037964,
+  "peak_mem_mb": 338.6015625,
+  "n_params": 525313,
+  "oof_auc_mean": 0.8985589362947853,
+  "oof_auc_std": 0.004515409623339045,
+  "oof_pr_auc_mean": 0.8887125902420269,
+  "oof_pr_auc_std": 0.009542250102189183,
+  "oof_bal_acc_mean": 0.8308402742365005,
+  "oof_bal_acc_std": 0.00496272307250943,
+  "oof_f1_mean": 0.7979486122343266,
+  "oof_f1_std": 0.006686677644452614,
+  "oof_spec_at_sens95_mean": 0.41928721174004197,
+  "oof_spec_at_sens95_std": 0.04631178623558599,
+  "oof_brier_mean": 0.12080046128580368,
+  "oof_brier_std": 0.004452177705322714,
+  "oof_nll_mean": 0.4222663803816193,
+  "oof_nll_std": 0.0266360760367611,
+  "oof_auc_c0_mean": 0.8897417840375587,
+  "oof_auc_c0_std": 0.001993785668317926,
+  "oof_auc_c1_mean": 0.9108757062146893,
+  "oof_auc_c1_std": 0.015916017342001692,
+  "oof_fold_auc_mean_mean": 0.9003087451261239,
+  "oof_fold_auc_mean_std": 0.00826131482546821,
+  "oof_seed_ensemble_auc": 0.9043571873760554,
+  "encoder": "resnet50",
+  "run": "maxmil_gstd",
+  "method": "maxmil",
+  "model_kwargs": {
+    "input_std": "global"
+  },
+  "train": {
+    "epochs": 30,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "clip": 5.0,
+    "warmup_epochs": 1,
+    "patch_drop": 0.0,
+    "max_patches": null,
+    "attn_epochs": [
+      1,
+      2,
+      3,
+      5,
+      10,
+      15,
+      20,
+      30
+    ],
+    "amp": true
+  },
+  "seeds_done": [
+    0,
+    1,
+    2
+  ],
+  "device": "cuda",
+  "gpu": "Tesla T4"
+}

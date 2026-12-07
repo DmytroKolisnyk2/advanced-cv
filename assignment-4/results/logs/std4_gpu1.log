@@ -1,0 +1,152 @@
+loaded 399 resnet50 bags in 56s
+[resnet50/dsmil_gstd] seed 0 fold 0: auc 0.8849  48s  523 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 0 fold 1: auc 0.9403  43s  506 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 0 fold 2: auc 0.9233  43s  506 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 0 fold 3: auc 0.8800  43s  506 MB
+[resnet50/dsmil_gstd] seed 0 fold 4: auc 0.8590  43s  458 MB
+[resnet50/dsmil_gstd] seed 1 fold 0: auc 0.8409  43s  506 MB
+[resnet50/dsmil_gstd] seed 1 fold 1: auc 0.9034  43s  506 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 1 fold 2: auc 0.7841  43s  506 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 1 fold 3: auc 0.8622  43s  506 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 1 fold 4: auc 0.8836  43s  458 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 2 fold 0: auc 0.8963  43s  506 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 2 fold 1: auc 0.9339  43s  506 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 2 fold 2: auc 0.9389  43s  506 MB
+[resnet50/dsmil_gstd] seed 2 fold 3: auc 0.9134  43s  506 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 2 fold 4: auc 0.8219  43s  457 MB
+[resnet50/dsmil_gstd] CV AUC 0.8844 +- 0.0210 (seeds), fold std 0.0435
+[resnet50/clam_sb_gstd] seed 0 fold 0: auc 0.9688  45s  439 MB
+[resnet50/clam_sb_gstd] seed 0 fold 1: auc 0.9773  44s  445 MB
+[resnet50/clam_sb_gstd] seed 0 fold 2: auc 0.9304  44s  442 MB
+[resnet50/clam_sb_gstd] seed 0 fold 3: auc 0.8366  44s  442 MB
+[resnet50/clam_sb_gstd] seed 0 fold 4: auc 0.8836  44s  402 MB
+[resnet50/clam_sb_gstd] seed 1 fold 0: auc 0.9503  44s  442 MB
+[resnet50/clam_sb_gstd] seed 1 fold 1: auc 0.9744  44s  440 MB
+[resnet50/clam_sb_gstd] seed 1 fold 2: auc 0.9588  44s  442 MB
+[resnet50/clam_sb_gstd] seed 1 fold 3: auc 0.8239  44s  445 MB
+[resnet50/clam_sb_gstd] seed 1 fold 4: auc 0.8752  44s  400 MB
+[resnet50/clam_sb_gstd] seed 2 fold 0: auc 0.9822  46s  442 MB
+[resnet50/clam_sb_gstd] seed 2 fold 1: auc 0.9616  45s  445 MB
+[resnet50/clam_sb_gstd] seed 2 fold 2: auc 0.9439  46s  442 MB
+[resnet50/clam_sb_gstd] seed 2 fold 3: auc 0.8438  46s  445 MB
+[resnet50/clam_sb_gstd] seed 2 fold 4: auc 0.8689  45s  402 MB
+[resnet50/clam_sb_gstd] CV AUC 0.9186 +- 0.0015 (seeds), fold std 0.0549
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 0 fold 0: auc 0.9716  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 0 fold 1: auc 0.9645  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 0 fold 2: auc 0.9815  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 0 fold 3: auc 0.9034  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 0 fold 4: auc 0.8296  23s  325 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 1 fold 0: auc 0.9759  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 1 fold 1: auc 0.9759  25s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 1 fold 2: auc 0.9773  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 1 fold 3: auc 0.8970  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 1 fold 4: auc 0.8429  23s  325 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 2 fold 0: auc 0.9531  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 2 fold 1: auc 0.9773  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 2 fold 2: auc 0.9744  23s  338 MB
+[resnet50/maxmil_gstd] seed 2 fold 3: auc 0.9048  23s  338 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 2 fold 4: auc 0.8906  23s  325 MB
+[resnet50/maxmil_gstd] CV AUC 0.9347 +- 0.0041 (seeds), fold std 0.0504
+loaded 399 resnet50 bags in 45s
+[resnet50/dsmil_gstd] seed 0 fold 0: auc 0.7765  33s  524 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 0 fold 1: auc 0.8881  40s  402 MB
+[resnet50/dsmil_gstd] seed 1 fold 0: auc 0.6234  33s  506 MB
+[resnet50/dsmil_gstd] seed 1 fold 1: auc 0.8354  40s  402 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 2 fold 0: auc 0.6132  33s  505 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/dsmil_gstd] seed 2 fold 1: auc 0.8231  39s  402 MB
+[resnet50/dsmil_gstd] CV AUC 0.7600 +- 0.0514 (seeds), fold std 0.1053
+[resnet50/clam_sb_gstd] seed 0 fold 0: auc 0.8724  32s  435 MB
+[resnet50/clam_sb_gstd] seed 0 fold 1: auc 0.8818  39s  349 MB
+[resnet50/clam_sb_gstd] seed 1 fold 0: auc 0.8255  32s  435 MB
+[resnet50/clam_sb_gstd] seed 1 fold 1: auc 0.8595  40s  355 MB
+[resnet50/clam_sb_gstd] seed 2 fold 0: auc 0.8706  32s  439 MB
+[resnet50/clam_sb_gstd] seed 2 fold 1: auc 0.8405  39s  350 MB
+[resnet50/clam_sb_gstd] CV AUC 0.8584 +- 0.0143 (seeds), fold std 0.0196
+[resnet50/maxmil_gstd] seed 0 fold 0: auc 0.8877  17s  339 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 0 fold 1: auc 0.8915  21s  325 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 1 fold 0: auc 0.8890  17s  339 MB
+[resnet50/maxmil_gstd] seed 1 fold 1: auc 0.9305  21s  325 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 2 fold 0: auc 0.8925  17s  339 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/maxmil_gstd] seed 2 fold 1: auc 0.9106  22s  325 MB
+[resnet50/maxmil_gstd] CV AUC 0.9003 +- 0.0083 (seeds), fold std 0.0155
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/transmil_gstd] seed 0 fold 0: auc 0.5554  494s  2779 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/transmil_gstd] seed 0 fold 1: auc 0.6930  560s  2209 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/transmil_gstd] seed 1 fold 0: auc 0.5446  486s  2779 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/transmil_gstd] seed 1 fold 1: auc 0.7290  553s  2208 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/transmil_gstd] seed 2 fold 0: auc 0.6404  487s  2781 MB
+/kaggle/temp/camil/src/camil/train.py:109: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[resnet50/transmil_gstd] seed 2 fold 1: auc 0.7532  554s  2210 MB
+[resnet50/transmil_gstd] CV AUC 0.6526 +- 0.0317 (seeds), fold std 0.0805
