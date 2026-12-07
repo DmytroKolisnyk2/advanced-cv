@@ -152,3 +152,25 @@ half of the +0.04; under leave-one-center-out, slide_norm is better than both. I
 * **Not pre-registered (observation).** Under leave-one-center-out, CLAM-SB and DSMIL collapse on ResNet-50 (0.61 /
   0.63 vs 0.87 / 0.85 in CV). On UNI, TransMIL, DSMIL and ASMIL lose 0.17–0.29 on center 0, while ABMIL, CLAM-SB and
   MaxMIL stay ≥ 0.98.
+
+## Block 4: input standardisation for every aggregator (written before the runs that test it)
+
+H16 was rejected: on ResNet-50 the gain of slide_norm (+0.04 for ABMIL) comes from the feature scale. The Task 2
+aggregators were all trained on the raw ResNet-50 features (per-dimension std 0.06). Runs `<method>_gstd`
+standardise every dimension with the mean and std of the training patches of the fold, in front of an unchanged
+aggregator.
+
+**H17. Input standardisation lifts the ResNet-50 aggregators that pool over many patches, and the center-shift
+failures of CLAM-SB and DSMIL are partly a scale effect.**
+* *Prediction for CV:* TransMIL, CLAM-SB and DSMIL each gain ≥ +0.02 CV AUC on ResNet-50. MaxMIL gains < 0.02,
+  because its failure is the max over noisy patch scores (one false-positive patch decides a normal slide), not
+  the scale.
+* *Prediction under leave-one-center-out:* CLAM-SB and DSMIL gain ≥ +0.05 (they are at 0.61 / 0.63 now).
+* *Prediction for the ranking:* standardised TransMIL is still within ±0.02 of standardised ABMIL (0.925), so the
+  aggregator matters less than the input once the scale is fixed.
+
+**H18 (calibration under the center shift, no new training).** At threshold 0.5 the balanced accuracy on the
+unseen center is far below what the AUC allows (UNI ASMIL: AUC 0.70, balanced accuracy 0.52). A label-free
+correction on the test center fixes most of this: shift the threshold so that the predicted positive rate on the
+test center equals the training prevalence (≈ 0.41). Prediction: this raises the mean leave-one-center-out
+balanced accuracy over all runs, and it does not lower it for any run by more than 0.02.

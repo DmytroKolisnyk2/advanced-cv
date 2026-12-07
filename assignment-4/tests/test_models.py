@@ -158,3 +158,28 @@ def test_global_input_stats():
     assert torch.allclose(m.mu, allx.mean(0), atol=1e-5)
     assert torch.allclose(m.sd, allx.std(0, unbiased=False), atol=1e-4)
     assert torch.isfinite(m(bags[0])["logit"])
+
+
+@pytest.mark.parametrize("name", ["maxmil", "clam_sb", "dsmil", "transmil"])
+def test_input_std_wrapper(name):
+    torch.manual_seed(0)
+    kw = {"hidden": 64} if name == "transmil" else {}
+    m = build_model(name, D, input_std="global", **kw)
+    assert m.needs_input_stats
+    bags = [3 + 0.05 * torch.randn(30 + i, D) for i in range(4)]
+    m.set_input_stats(bags)
+    allx = torch.cat(bags)
+    assert torch.allclose(m.mu, allx.mean(0), atol=1e-5)
+    out = m(bags[0])
+    assert out["attn"].shape == (30,)
+    loss = m.loss(out, torch.tensor(1))
+    loss.backward()
+    assert torch.isfinite(loss)
+    # the aggregator sees standardised features: the same bag at another scale gives the same output
+    m.eval()
+    m2 = build_model(name, D, input_std="slide", **kw).eval()
+    m2.inner.load_state_dict(m.inner.state_dict())
+    x = torch.randn(25, D)  # unit-scale bag, so the 1e-3 in the denominator is negligible
+    with torch.no_grad():
+        a, b = m2(x), m2(10 * x - 4)
+    assert torch.allclose(a["logit"], b["logit"], atol=1e-2)

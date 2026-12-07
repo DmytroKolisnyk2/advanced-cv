@@ -59,3 +59,8 @@ runs:
   # controls for slide_norm (H16): scale fix without removing slide-level offsets
   abmil_gstd:      {method: ours, model: {spatial: false, topk: 0, in_norm: global}}
   abmil_ln:        {method: ours, model: {spatial: false, topk: 0, in_norm: layernorm}}
+  # ---- Block 4 (H17): the Task 2 aggregators with globally standardised input (training-fold statistics)
+  maxmil_gstd:     {method: maxmil, model: {input_std: global}}
+  clam_sb_gstd:    {method: clam_sb, model: {k_sample: 8, bag_weight: 0.7, input_std: global}}
+  transmil_gstd:   {method: transmil, model: {input_std: global}}
+  dsmil_gstd:      {method: dsmil, model: {input_std: global}}

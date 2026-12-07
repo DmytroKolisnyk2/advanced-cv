@@ -354,8 +354,49 @@ class ASMIL(MILModel):
 MODELS = {"maxmil": MaxMIL, "abmil": ABMIL, "clam_sb": CLAMSB, "transmil": TransMIL, "dsmil": DSMIL, "asmil": ASMIL}
 
 
+class InputStd(MILModel):
+    """Standardise the patch features in front of an unchanged aggregator (H17, Block 4 of HYPOTHESES.md).
+
+    "global": every dimension with the mean / std of all training patches of the fold (set by set_input_stats
+    from the training bags only); "slide": with the mean / std of the patches of the slide itself.
+    """
+
+    def __init__(self, inner: MILModel, d_in: int, mode: str = "global"):
+        super().__init__()
+        assert mode in ("global", "slide")
+        self.inner, self.mode = inner, mode
+        self.needs_input_stats = mode == "global"
+        self.register_buffer("mu", torch.zeros(d_in))
+        self.register_buffer("sd", torch.ones(d_in))
+
+    def forward(self, x):
+        if self.mode == "slide":
+            x = (x - x.mean(0, keepdim=True)) / (x.std(0, keepdim=True, unbiased=False) + 1e-3)
+        else:
+            x = (x - self.mu) / (self.sd + 1e-3)
+        return self.inner(x)
+
+    def loss(self, out, y):
+        return self.inner.loss(out, y)
+
+    def after_step(self):
+        self.inner.after_step()
+
+    @torch.no_grad()
+    def set_input_stats(self, bags):
+        n, s1, s2 = 0, 0.0, 0.0
+        for x in bags:
+            x = x.float()
+            n, s1, s2 = n + len(x), s1 + x.sum(0), s2 + (x * x).sum(0)
+        mu = s1 / n
+        self.mu.copy_(mu)
+        self.sd.copy_((s2 / n - mu * mu).clamp_min(0).sqrt())
+
+
 def build_model(name: str, d_in: int, **kwargs) -> MILModel:
     from . import own  # registers the own modification(s)
     if name in own.MODELS:
         return own.MODELS[name](d_in, **kwargs)
-    return MODELS[name](d_in, **kwargs)
+    input_std = kwargs.pop("input_std", None)
+    model = MODELS[name](d_in, **kwargs)
+    return InputStd(model, d_in, input_std) if input_std else model
