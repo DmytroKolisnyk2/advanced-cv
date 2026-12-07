@@ -352,5 +352,87 @@ def task3():
     print(text)
 
 
+def calib():
+    """H18: label-free threshold for an unseen center. On each leave-one-center-out test center the threshold is set
+    so that the predicted positive rate equals the tumour prevalence of the training center (no test labels used).
+    Compared with the fixed threshold 0.5 and with the best possible threshold (oracle, uses the labels)."""
+    from sklearn.metrics import balanced_accuracy_score as bacc
+    loco = Path("results/runs_loco")
+    rows = []
+    for f in sorted(loco.glob("*/*/oof.csv")):
+        enc, run = f.parts[-3], f.parts[-2]
+        d = pd.read_csv(f)
+        for (seed, c), g in d.groupby(["seed", "fold"]):
+            y, p = g.label.values, g.prob.values
+            tr = d[(d.seed == seed) & (d.fold != c)]
+            prev = tr.label.mean() if len(tr) else np.nan  # training center = the other fold's test set
+            t = np.quantile(p, 1 - prev)
+            ts = np.unique(np.concatenate([p, [0.5]]))
+            rows.append({"encoder": enc, "run": run, "seed": seed, "test_center": c, "prev_train": prev,
+                         "pos_rate_05": (p > 0.5).mean(), "bal_acc_05": bacc(y, p > 0.5),
+                         "bal_acc_prior": bacc(y, p > t) if np.isfinite(t) else np.nan,
+                         "bal_acc_oracle": max(bacc(y, p >= u) for u in ts)})
+    r = pd.DataFrame(rows)
+    r.to_csv(TAB / "loco_calibration_folds.csv", index=False)
+    agg = r.groupby(["encoder", "run", "test_center"])[["pos_rate_05", "bal_acc_05", "bal_acc_prior",
+                                                         "bal_acc_oracle"]].mean().reset_index()
+    agg["gain"] = agg.bal_acc_prior - agg.bal_acc_05
+    agg["order"] = agg.run.map({x: i for i, x in enumerate(ORDER)}).fillna(99)
+    agg = agg.sort_values(["encoder", "order", "test_center"]).drop(columns="order")
+    agg.to_csv(TAB / "loco_calibration.csv", index=False)
+    md = agg.copy()
+    for c in ("pos_rate_05", "bal_acc_05", "bal_acc_prior", "bal_acc_oracle"):
+        md[c] = agg[c].map("{:.3f}".format)
+    md["gain"] = agg.gain.map("{:+.3f}".format)
+    tot = r.assign(g=r.bal_acc_prior - r.bal_acc_05).groupby(["encoder"]).g.agg(["mean", "min", "max"])
+    text = ("### Label-free threshold on the unseen center (mean over 3 seeds; the true positive rate is 0.40-0.42)\n\n"
+            + md.to_markdown(index=False, disable_numparse=True)
+            + "\n\nGain of the prior threshold over 0.5, per (run, seed, center):\n\n" + tot.round(3).to_markdown())
+    (TAB / "loco_calibration.md").write_text(text)
+    print(text)
+
+
+ENSEMBLES = {
+    "uni": [["maxmil"], ["abmil"], ["maxmil", "abmil"], ["maxmil", "abmil", "clam_sb"], ["maxmil", "abmil_gstd"],
+            ["maxmil", "ours"], ["maxmil", "transmil", "asmil", "abmil"]],
+    "resnet50": [["abmil_norm"], ["abmil_gstd"], ["abmil_ln"], ["abmil_norm", "abmil_gstd"],
+                 ["abmil_norm", "abmil_gstd", "abmil_ln"], ["abmil_norm", "abmil_gstd", "abmil_ln", "ours"],
+                 ["transmil_gstd"], ["abmil_gstd", "transmil_gstd"], ["abmil_norm", "abmil_gstd", "transmil_gstd"],
+                 ["abmil_norm", "abmil_gstd", "abmil_ln", "transmil_gstd"], ["transmil"]],
+}
+
+
+def ens():
+    """Candidate submissions: CV AUC of the rank-averaged OOF predictions (as scripts/submit.py computes it) and the
+    leave-one-center-out AUC of the same rank average, per seed and test center."""
+    from scipy.stats import rankdata
+    from sklearn.metrics import roc_auc_score
+    loco = Path("results/runs_loco")
+    rows = []
+    for enc, cands in ENSEMBLES.items():
+        for runs in cands:
+            if not all((RUNS / enc / r / "oof.csv").exists() for r in runs):
+                continue
+            oofs = [pd.read_csv(RUNS / enc / r / "oof.csv").groupby("slide_id").agg(
+                label=("label", "first"), prob=("prob", "mean")).sort_index() for r in runs]
+            score = sum(rankdata(o.prob) / len(o) for o in oofs) / len(oofs)
+            row = {"encoder": enc, "runs": " + ".join(runs), "CV AUC (OOF)": roc_auc_score(oofs[0].label, score)}
+            if all((loco / enc / r / "oof.csv").exists() for r in runs):
+                ds = [pd.read_csv(loco / enc / r / "oof.csv") for r in runs]
+                for c in (0, 1):
+                    aucs = []
+                    for seed in sorted(ds[0].seed.unique()):
+                        parts = [d[(d.seed == seed) & (d.fold == c)].set_index("slide_id").sort_index() for d in ds]
+                        sc = sum(rankdata(x.prob) for x in parts) / len(parts)
+                        aucs.append(roc_auc_score(parts[0].label, sc))
+                    row[f"LOCO test c{c}"] = np.mean(aucs)
+            rows.append(row)
+    r = pd.DataFrame(rows)
+    r.to_csv(TAB / "ensembles.csv", index=False)
+    text = "### Candidate submissions (rank average of the runs)\n\n" + r.round(3).to_markdown(index=False)
+    (TAB / "ensembles.md").write_text(text)
+    print(text)
+
+
 if __name__ == "__main__":
-    {"summary": summary, "curves": curves, "lb": lb, "task3": task3}[sys.argv[1]]()
+    {"summary": summary, "curves": curves, "lb": lb, "task3": task3, "calib": calib, "ens": ens}[sys.argv[1]]()
