@@ -135,3 +135,20 @@ half of the +0.04; under leave-one-center-out, slide_norm is better than both. I
   (+0.237 ± 0.019, 15/15). The threshold ≥ 0.85 is met by the first and missed by 0.002 (within one seed std) by
   the second. Balanced accuracy rises from 0.50 (constant output) to 0.83 / 0.78. The fixed ASMIL is still below
   ABMIL (0.884) and ABMIL + slide_norm (0.924).
+* **H10 confirmed for ResNet-50 and in direction for UNI, but the stated reason is wrong** (leave-one-center-out,
+  3 seeds).
+  * *ResNet-50:* slide_norm raises the AUC on the unseen center by +0.120 ± 0.015 when training on center 1 and by
+    +0.027 ± 0.056 when training on center 0 (ABMIL; 5 of 6 pairs).
+  * *UNI:* +0.007 for ABMIL and +0.12 for ASMIL on center 0; center 1 is at 1.000 either way.
+  * *The reason:* a global standardisation with the training center's statistics, which keeps the offsets, does as
+    well (−0.003 ± 0.006). So the gain is not "the classifier can no longer use the center offsets" (see H16).
+  * *The standard-CV part of H10 holds:* slide_norm costs nothing on UNI (−0.001) and helps on ResNet-50 (+0.040).
+* **H16 rejected.** Both controls recover the full gain on ResNet-50: global standardisation 0.925 (+0.041 ± 0.016)
+  and per-patch LayerNorm 0.926 (+0.042 ± 0.012), against 0.924 for slide_norm; per-slide − global = −0.001 ± 0.011.
+  Under leave-one-center-out, global standardisation equals slide_norm (0.859 / 0.851 vs 0.856 / 0.844); only
+  LayerNorm is worse on center 0 (0.795). This is the alternative stated in advance: the gain is an optimisation
+  effect of the input scale (ResNet-50 per-dimension std 0.06), the same mechanism as H15 for ASMIL. On UNI all
+  variants are within 0.002.
+* **Not pre-registered (observation).** Under leave-one-center-out, CLAM-SB and DSMIL collapse on ResNet-50 (0.61 /
+  0.63 vs 0.87 / 0.85 in CV). On UNI, TransMIL, DSMIL and ASMIL lose 0.17–0.29 on center 0, while ABMIL, CLAM-SB and
+  MaxMIL stay ≥ 0.98.

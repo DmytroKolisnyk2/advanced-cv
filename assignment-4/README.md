@@ -6,7 +6,18 @@ five MIL aggregators and ASMIL are compared under one validation protocol; atten
 pathologists' tumour annotations on a few original slides; a MIL modification is proposed, motivated by the failure
 modes we found, and ablated component by component.
 
-<!-- SUMMARY -->
+**Summary.**
+* *Task 2: the encoder decides.* UNI features give CV AUC 0.983–0.996 for every MIL method (best: MaxMIL 0.996,
+  public 1.000). ResNet-50 features give 0.61–0.89 (best Task 2 method: TransMIL 0.894, public 0.863).
+* *Task 3: our modification.* ABMIL plus four components motivated by the failure modes we found. The full model
+  only matches TransMIL. Only input standardisation helps: ResNet-50 0.884 → 0.924, public 0.836 → 0.898, robust
+  under leave-one-center-out. The pre-registered controls show that the gain comes from the feature scale, not from
+  removing center differences (H16 rejected).
+* *ASMIL.* Its collapse on ResNet-50 (0.61) has the same cause (H15: 0.865 with standardised input), not its
+  distillation loss (H14 rejected).
+* *Evaluation.* Differences are judged by paired comparisons over 15 (seed, fold) pairs and by a
+  leave-one-center-out stress test. The stress test exposes failures the standard CV hides (TransMIL, DSMIL and
+  ASMIL on UNI; CLAM-SB and DSMIL on ResNet-50) and decided the final submissions: `uni_maxmil` and `uni_abmil`.
 
 ## Contents
 
@@ -256,7 +267,9 @@ embedding level, with and without instance supervision, and with and without pat
 
 **Encoder vs aggregator.** The encoder dominates. UNI lifts every method by 0.10 (TransMIL) to 0.38 (ASMIL)
 AUC, and the six UNI MIL methods are within 0.013 of each other, while on ResNet-50 they span 0.28. Even the
-weakest UNI MIL method (DSMIL, 0.983) beats the best ResNet-50 method (TransMIL, 0.894) by 0.09.
+weakest UNI MIL method (DSMIL, 0.983) beats the best ResNet-50 method (TransMIL, 0.894) by 0.09. Part of the
+ResNet-50 deficit is not the features' content but their scale. The raw ResNet-50 features have per-dimension std
+0.06. Standardising them lifts ABMIL from 0.884 to 0.925 and ASMIL from 0.611 to 0.865 (sections 8.6–8.7).
 
 **The encoder changes the ranking of methods.** MaxMIL is first on UNI and last but one on ResNet-50; TransMIL is
 first on ResNet-50 and second on UNI; ASMIL is third on UNI and collapses on ResNet-50. With UNI a linear patch
@@ -427,7 +440,7 @@ CV vs public over 10 submissions: Pearson 0.96, Spearman 0.96; over the 6 submis
 non-saturated public scores would be noisy at the precision that separates our UNI models (≤ 0.013 CV AUC).
 The private part has 91 slides; given the train/test shift of center 1 (section 2.2) we expect the private AUC to be
 below the CV AUC, and we select the final submissions by CV (and by leave-one-center-out robustness), never by
-public score.
+public score. By both criteria the final pair is `uni_maxmil` and `uni_abmil` (section 8.5).
 
 ## 8. Task 3: our modification
 
@@ -450,7 +463,8 @@ Gated ABMIL (section 4) with four switchable components:
    slide. A scanner or stain change that shifts or scales the features of a whole slide is removed; what remains is
    how a patch differs from the rest of its own slide, which is what a metastasis is. On the competition features it
    drops the patch-level center AUC from 1.00 to 0.50. It needs no statistics of the test set and works per slide,
-   so it also applies to a new scan batch.
+   so it also applies to a new scan batch. (This was the motivation. Section 8.7 shows that its gain on ResNet-50
+   comes from the feature scale, not from removing the offsets.)
 2. **spatial** — context from tissue neighbours on the real grid g_k = coords_k / patch_size_level0:
    the embeddings h_k are scattered to a dense H × W map, a depthwise 3 × 3 convolution (initialised to the mean)
    averages each patch with its neighbours, normalised by the number of tissue neighbours, and the result is added
@@ -551,7 +565,83 @@ calibrated across folds. On UNI no comparison between ours, ASMIL, MaxMIL and AB
 10 ablation variants on the same CV, so its 0.924 is slightly optimistic; the leaderboard is an independent check
 (public 0.898 vs 0.836 for ABMIL and 0.863 for TransMIL, section 7), and so is leave-one-center-out (8.5).
 
-<!-- LOCO -->
+### 8.5 Leave-one-center-out (H10)
+
+Train on all training slides of one center, evaluate on the other center: 3 seeds, same budget, no other change
+(`results/folds_loco.csv`; center 0 has 171 slides, 71 tumour; center 1 has 99 slides, 40 tumour). "In-distribution"
+is the per-center OOF AUC of the stratified 5-fold CV. One caveat applies to the whole table. The model trained on
+center 1 sees only 99 slides, against 216 in a 5-fold training split. So the c1 → c0 direction measures the center
+shift and a smaller training set at once.
+
+| encoder | method | 5-fold CV | train c1 → test c0 | in-distr. c0 | train c0 → test c1 | in-distr. c1 |
+|---|---|---|---|---|---|---|
+| ResNet-50 | ABMIL | 0.884 | 0.736 ± 0.004 | 0.838 | 0.817 ± 0.006 | 0.874 |
+| ResNet-50 | ABMIL + slide_norm | 0.924 | 0.856 ± 0.014 | 0.908 | 0.844 ± 0.056 | 0.943 |
+| ResNet-50 | ABMIL + global standardisation | 0.925 | **0.859 ± 0.007** | 0.920 | **0.851 ± 0.025** | 0.917 |
+| ResNet-50 | ABMIL + per-patch LayerNorm | 0.926 | 0.795 ± 0.056 | 0.918 | 0.825 ± 0.011 | 0.906 |
+| ResNet-50 | ours (full) | 0.892 | **0.869 ± 0.006** | 0.873 | 0.823 ± 0.070 | 0.907 |
+| ResNet-50 | ours − slide_norm | 0.822 | 0.788 ± 0.008 | 0.841 | **0.858 ± 0.020** | 0.814 |
+| ResNet-50 | TransMIL | 0.894 | 0.695 ± 0.093 | 0.875 | 0.832 ± 0.039 | 0.932 |
+| ResNet-50 | CLAM-SB | 0.871 | 0.569 ± 0.061 | 0.840 | 0.659 ± 0.104 | 0.853 |
+| ResNet-50 | DSMIL | 0.846 | 0.651 ± 0.069 | 0.831 | 0.600 ± 0.035 | 0.864 |
+| ResNet-50 | MaxMIL | 0.657 | 0.716 ± 0.100 | 0.651 | 0.667 ± 0.006 | 0.684 |
+| ResNet-50 | ASMIL | 0.611 | 0.496 ± 0.003 | 0.587 | 0.509 ± 0.005 | 0.514 |
+| ResNet-50 | ASMIL + slide_norm | 0.865 | 0.713 ± 0.043 | 0.844 | 0.846 ± 0.016 | 0.871 |
+| UNI | ABMIL | 0.991 | 0.981 ± 0.004 | 0.978 | 1.000 | 1.000 |
+| UNI | ABMIL + slide_norm | 0.990 | 0.988 ± 0.011 | 0.984 | 1.000 | 1.000 |
+| UNI | ABMIL + global standardisation | 0.992 | 0.990 ± 0.006 | 0.985 | 1.000 | 1.000 |
+| UNI | ABMIL + per-patch LayerNorm | 0.992 | 0.979 ± 0.005 | 0.977 | 1.000 | 1.000 |
+| UNI | ours (full) | 0.991 | 0.990 ± 0.005 | 0.985 | 1.000 | 0.993 |
+| UNI | ours − slide_norm | 0.997 | 0.986 ± 0.003 | 0.993 | 1.000 | 1.000 |
+| UNI | MaxMIL | 0.996 | **0.993 ± 0.000** | 0.992 | 1.000 | 1.000 |
+| UNI | CLAM-SB | 0.991 | 0.980 ± 0.006 | 0.980 | 1.000 | 1.000 |
+| UNI | TransMIL | 0.994 | 0.816 ± 0.061 | 0.988 | 0.942 ± 0.018 | 1.000 |
+| UNI | DSMIL | 0.983 | 0.764 ± 0.120 | 0.990 | 0.985 ± 0.022 | 0.990 |
+| UNI | ASMIL | 0.993 | 0.699 ± 0.056 | 0.980 | 0.979 ± 0.009 | 1.000 |
+| UNI | ASMIL + slide_norm | 0.994 | 0.822 ± 0.090 | 0.982 | 0.998 ± 0.003 | 1.000 |
+
+Paired by (seed, test center). The table gives Δ as mean ± std over the 3 seeds; w/t/l counts all 6 pairs.
+
+| encoder | comparison | w/t/l | Δ test c0 | Δ test c1 |
+|---|---|---|---|---|
+| ResNet-50 | ABMIL + slide_norm − ABMIL | 5/0/1 | +0.120 ± 0.015 | +0.027 ± 0.056 |
+| ResNet-50 | ours − (ours − slide_norm) | 4/0/2 | +0.082 ± 0.012 | −0.035 ± 0.051 |
+| ResNet-50 | ABMIL + slide_norm − ABMIL + global std. | 3/0/3 | −0.003 ± 0.006 | −0.007 ± 0.035 |
+| ResNet-50 | ABMIL + slide_norm − TransMIL | 5/0/1 | +0.161 ± 0.107 | +0.012 ± 0.073 |
+| ResNet-50 | ASMIL + slide_norm − ASMIL | 6/0/0 | +0.217 ± 0.040 | +0.336 ± 0.015 |
+| UNI | ABMIL + slide_norm − ABMIL | 3/2/1 | +0.007 ± 0.006 | 0.000 |
+| UNI | ABMIL + slide_norm − TransMIL | 6/0/0 | +0.172 ± 0.053 | +0.057 ± 0.018 |
+| UNI | ASMIL + slide_norm − ASMIL | 5/0/1 | +0.123 ± 0.113 | +0.019 ± 0.010 |
+
+**H10 confirmed for ResNet-50 and in direction for UNI, but not for the stated reason.**
+* *ResNet-50.* Per-slide standardisation raises the AUC on the unseen center by +0.12 when training on center 1
+  (5 of 6 pairs better, a gain 8× its seed std). When training on center 0 the gain is +0.03, within the seed
+  noise. Removing it from the full model costs 0.08 on center 0 and helps on center 1 (−0.035 ± 0.051). So the
+  result is consistent only in the harder direction.
+* *UNI.* The gain is +0.007 for ABMIL; center 1 is already at 1.000. For ASMIL it is +0.12, with a large spread.
+* *The reason.* The hypothesis said slide_norm helps because it removes the center-specific offsets. But a
+  *global* standardisation with the training center's statistics, which leaves the test center's offsets in place,
+  does exactly as well (−0.003 ± 0.006). What helps under the center shift is the feature scale, as on the standard
+  CV (section 8.7).
+
+**Some models fail under the center shift, and CV does not show it.**
+* *ResNet-50.* CLAM-SB and DSMIL drop from 0.87 / 0.85 to 0.61 / 0.63 and fall below MaxMIL. TransMIL drops to
+  0.70 when training on center 1.
+* *UNI.* ABMIL, CLAM-SB and MaxMIL stay ≥ 0.98 on the unseen center. TransMIL (0.82), DSMIL (0.76) and ASMIL (0.70)
+  do not, although all three are ≥ 0.98 in the 5-fold CV.
+* *Calibration.* Balanced accuracy at threshold 0.5 drops more than the AUC: UNI ASMIL has 0.52 on center 0. So
+  even where the ranking survives, the probability scale does not transfer between centers.
+* *A possible reason (observation, not tested).* The three UNI models that fail are the ones whose aggregator
+  lets patches interact beyond a per-patch weight: self-attention in TransMIL, the distance to the critical
+  instance in DSMIL, token cross-attention in ASMIL. That gives them more ways to use center-specific feature
+  combinations.
+
+**Consequence for the final submissions.** The 4-model ensemble `uni_ens4` contains TransMIL and ASMIL.
+Rank-averaging its four runs on the leave-one-center-out predictions gives 0.942 on center 0, against 0.993 for
+MaxMIL alone and 0.981 for ABMIL alone. The train/test shift of center 1 (section 2.2) is a milder version of this
+test. So the two final submissions should be `uni_maxmil` and `uni_abmil`: best and most robust both on CV and under
+the center shift, and both at 1.000 on the public part. They should not be `uni_ens4`, whose CV advantage over
+`uni_abmil` (0.003) is within the seed noise.
 
 ### 8.6 Why ASMIL fails on ResNet-50
 
@@ -607,9 +697,98 @@ better than ABMIL on them. On UNI, whose features already have unit-order scale,
 standardisation changes nothing: 0.994 vs 0.993, Δ +0.000 ± 0.002, 7/4/4 pairs. This is the second half of the
 prediction, and it holds. Under leave-one-center-out it does change UNI ASMIL (section 8.5).
 
-<!-- H16 -->
+### 8.7 Why slide_norm helps: the scale, not the center offsets (H16 rejected)
 
-<!-- CONCLUSIONS -->
+Per-slide standardisation does two things at once: it removes slide-level offsets (scanner, stain, batch) and it
+rescales the features to unit variance. H16 predicted that the first matters. It was written after the ablation
+and before these runs. Two controls on the same ABMIL separate the two effects:
+* `abmil_gstd` standardises every dimension with the mean and std of all training patches of the fold. It fixes the
+  scale and keeps the offsets.
+* `abmil_ln` applies a per-patch LayerNorm. It fixes each patch's scale and keeps most of the offsets.
+
+The 5-fold columns are paired over the 15 (seed, fold) pairs; the leave-one-center-out columns are from 8.5.
+
+| ResNet-50 | CV AUC | Δ vs ABMIL | w/t/l | spec@sens95 | Brier | LOCO c1 → c0 | LOCO c0 → c1 |
+|---|---|---|---|---|---|---|---|
+| ABMIL (raw features) | 0.884 ± 0.005 | | | 0.14 | 0.124 | 0.736 | 0.817 |
+| + per-slide standardisation | 0.924 ± 0.012 | +0.040 ± 0.012 | 12/0/3 | 0.53 | 0.115 | 0.856 | 0.844 |
+| + global standardisation | 0.925 ± 0.004 | +0.041 ± 0.016 | 11/0/4 | 0.35 | 0.095 | 0.859 | 0.851 |
+| + per-patch LayerNorm | 0.926 ± 0.007 | +0.042 ± 0.012 | 12/0/3 | 0.46 | 0.128 | 0.795 | 0.825 |
+
+Per-slide − global: −0.001 ± 0.011 (7/0/8, CV) and −0.003 ± 0.006 (LOCO, test c0). Per-slide − LayerNorm: −0.002 ±
+0.014 (9/0/6). On UNI all four differ by ≤ 0.002 (all |Δ| < 1 SE).
+
+**H16 is rejected.** We pre-registered two predictions, and both failed:
+* *First: both controls stay below 0.905.* They do not. Every way of putting the features on a unit scale recovers
+  the full +0.04.
+* *Second: slide_norm beats both controls under leave-one-center-out.* It does not beat global standardisation,
+  which normalises the unseen center with the *other* center's statistics. Only LayerNorm is worse there (0.795 ±
+  0.056 on center 0).
+
+So the alternative we stated in advance holds: the gain is an optimisation effect of the input scale. It is the
+same mechanism as H15 for ASMIL, only milder, because ABMIL escapes the near-constant start after a few epochs and
+ASMIL does not. The higher specificity at 95 % sensitivity of the per-slide variant (0.53 vs 0.35) has a seed std
+of 0.09, so we do not read it as a real difference.
+
+**What this changes.**
+* *Task 2.* The ResNet-50 MIL baselines (section 5) were trained on raw features with per-dimension std 0.06. Part
+  of their gap to UNI, and the whole ASMIL failure, is an input-scaling problem, not a property of the aggregators.
+  We did not re-run TransMIL, CLAM-SB and DSMIL with standardised input. That is the obvious next experiment.
+* *Our method.* Its one useful component is, in effect, a preprocessing fix. Its stated reason (center invariance)
+  is not supported: the center offsets do not hurt ABMIL once the scale is fixed. The per-slide form keeps one
+  practical advantage: it needs no training statistics, so it applies unchanged to a new scan batch. But in our
+  experiments global statistics transfer just as well.
+
+## 9. Conclusions
+
+1. **The encoder decides most of the result.** With UNI features every MIL method reaches CV AUC 0.983–0.996 and
+   the methods are within 0.013 of each other. With ImageNet ResNet-50 features they span 0.61–0.89. The weakest UNI
+   MIL method beats the best ResNet-50 one by 0.09.
+2. **The best models.**
+   * *UNI:* MaxMIL (CV 0.996, 0.993 / 1.000 on the unseen center, public 1.000). This is the standard MIL
+     assumption taken literally, and it works because UNI's patch scores are almost noise-free.
+   * *ResNet-50:* ABMIL with standardised input (CV 0.924–0.926, 0.85 on the unseen center, public 0.898 against
+     0.863 for the best Task 2 method, TransMIL).
+3. **Our modification: one component works, and for a simpler reason than we proposed.**
+   * *The full model* (slide_norm + spatial context + top-k branch + patch dropout) is not better than the best
+     Task 2 method (ResNet-50: −0.002 ± 0.012 vs TransMIL; UNI: no difference to any method).
+   * *The ablation* shows one helpful component, slide_norm (+0.040 ± 0.012 over ABMIL on ResNet-50, 12 of 15
+     paired folds). The spatial convolution hurts (−0.016 alone, +0.028 when it is removed from the full model),
+     the top-k branch is unstable, and patch dropout is neutral.
+   * *The reason:* the controls of H16 show that any input standardisation gives the same gain. So the gain comes
+     from the feature scale (ResNet-50 per-dimension std 0.06), not from removing center offsets.
+4. **ASMIL.** It does not train on raw ResNet-50 features (0.61). The cause is the same input scale, not its anchor
+   distillation: H14 is rejected and H15 confirmed, 0.611 → 0.865 with standardised input. On UNI it equals the
+   other methods (0.993). Our model beats it only on ResNet-50 (+0.28, 15 of 15 folds), and only because of the
+   input scale.
+5. **Fold variance vs method differences.** The fold-to-fold std (0.05–0.08 on ResNet-50, 0.01–0.02 on UNI) is
+   larger than almost every difference between methods. Only the ASMIL gap on ResNet-50 exceeds it. Most of the
+   fold std is shared difficulty that cancels in a paired comparison, so we judge differences by the paired
+   (seed, fold) spread. By that yardstick, input standardisation is a real ResNet-50 gain. No difference between
+   UNI methods is resolved by 270 training slides.
+6. **What the standard CV does not show.** Leave-one-center-out reveals failures that the stratified CV hides:
+   * *ResNet-50:* CLAM-SB and DSMIL drop to 0.61–0.63.
+   * *UNI:* TransMIL, DSMIL and ASMIL drop to 0.70–0.82 on the unseen center.
+   * *Calibration:* probabilities do not transfer between centers even where the ranking does.
+
+   Robustness to the center shift changed our final submissions from the 4-model ensemble to MaxMIL + ABMIL.
+7. **The leaderboard.** CV and public AUC agree (Pearson 0.96 over 10 submissions; public is 0.02 below CV on
+   average). But the public part is saturated for UNI (every submission 1.000), so it cannot select among the
+   models that matter.
+
+**Limitations.**
+* *Data.* 270 training slides from two centers.
+* *Leave-one-center-out.* In the c1 → c0 direction it confounds the center shift with a smaller training set.
+* *Attention.* It was checked against annotations on only three tumour slides.
+* *Hyperparameters.* No method was tuned beyond its paper defaults; the shared budget was 30 epochs, fixed from
+  one timing fold.
+* *Missing re-run.* The ResNet-50 Task 2 baselines were not re-run with standardised input.
+
+**Next steps.**
+* Re-run TransMIL, CLAM-SB and DSMIL with standardised ResNet-50 features. This tests how much of the Task 2
+  ranking is input scaling.
+* Per-center temperature scaling for the calibration shift.
+* Ensembles restricted to center-robust aggregators.
 
 ## 10. Failed ideas and surprises
 
@@ -623,6 +802,15 @@ prediction, and it holds. Under leave-one-center-out it does change UNI ASMIL (s
 * **H3 rejected:** we expected UNI to be more stain-invariant than ResNet-50; both separate the centers perfectly and
   UNI even more strongly (standardised mean difference 1.64 vs 1.18).
 * **H8 (dilution) rejected:** false negatives are small bags with diffuse attention, not large bags.
+* **H16 rejected: our one working component works for a simpler reason than we proposed.** Per-slide
+  standardisation was motivated by the scanner shift. But a global standardisation, and even a per-patch LayerNorm,
+  gives the same +0.04 on ResNet-50, and the global one is as robust to a new center (section 8.7).
+* **Methods that look equal in CV fail under a center shift.**
+  * *ResNet-50:* CLAM-SB (0.87 CV) and DSMIL (0.85) drop to 0.61–0.63 on the unseen center, below MaxMIL.
+  * *UNI:* TransMIL, DSMIL and ASMIL (≥ 0.98 CV) drop to 0.70–0.82 on center 0, while ABMIL, CLAM-SB and MaxMIL stay
+    ≥ 0.98 (section 8.5).
+* **The spatial context component hurts.** We expected neighbourhood smoothing to suppress isolated false-positive
+  patches. Instead it costs 0.016–0.028 AUC on ResNet-50 and does not reduce false positives (H12).
 * **TransMIL attention is not interpretable** although TransMIL is the best ResNet-50 model and second on UNI.
 * **The public leaderboard is saturated** (every UNI submission scores 1.000 on 38 slides), so it cannot be used
   for model selection at all (section 7).
@@ -635,7 +823,7 @@ prediction, and it holds. Under leave-one-center-out it does change UNI ASMIL (s
 
 ```bash
 uv sync --group dev                     # CPU environment for analysis, tests, baselines
-uv run pytest -q                        # model / pipeline tests (17)
+uv run pytest -q                        # model / pipeline tests (19)
 ```
 
 Training runs on Kaggle GPUs (2× T4) where the competition files are mounted; `remote/kaggle.py` zips `src/`,
@@ -647,6 +835,15 @@ python remote/kaggle.py push grid1 --gpu0 "python scripts/run_cv.py --encoder re
                                    --gpu1 "python scripts/run_cv.py --encoder uni --runs abmil"
 python remote/kaggle.py wait grid1 && python remote/kaggle.py pull grid1
 ```
+
+`--cpu` runs the same notebook on a CPU machine; it is about 11× slower than a T4 and was used for the two ResNet-50
+ASMIL normalisation runs while the GPU queue was blocked. `--timeout SECONDS` caps the session.
+`status NAME --delete` deletes a notebook; the API offers no other way to cancel a queued session.
+A run split by seed over several notebooks is merged with `python scripts/merge_runs.py <encoder>/<run> <dirs...>`.
+
+**Reproducibility check.** 18 runs (9 methods × 2 encoders) were accidentally trained twice on the stratified folds
+in separate T4 sessions (kept in `results/runs_rerun/`). All 270 (seed, fold) AUCs are identical to those in
+`results/runs/`, so a T4 run is reproducible from `config.yaml` and the seed.
 
 Any (encoder, method) run is reproduced from `config.yaml` with
 `python scripts/run_cv.py --encoder <resnet50|uni> --runs <run>`; it writes `results/runs/<encoder>/<run>/`:
@@ -663,4 +860,5 @@ Leave-one-center-out: add `--folds-file results/folds_loco.csv --out results/run
 | attention on the EDA slides | `python scripts/eda_attention.py` |
 | heat-maps, errors, stability | `python scripts/attention.py heatmaps|errors|stability --encoder uni --runs ...` |
 | tables and curves | `python scripts/report.py summary|curves|lb` |
+| Task 3 tables (ablation, paired comparisons, leave-one-center-out, ASMIL diagnostics) | `python scripts/report.py task3` |
 | submissions | `python scripts/submit.py both uni/maxmil --name uni_maxmil`, `python scripts/submit.py scores` |
